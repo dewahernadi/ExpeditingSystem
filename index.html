@@ -208,7 +208,7 @@
             </div>
             <div class="flex-1 min-w-0">
               <label for="inputPr" class="block text-[10px] font-bold uppercase tracking-wider text-stone-400">Nomor PR / PRF</label>
-              <input id="inputPr" type="text" placeholder="Nomor PR (contoh: 15941)"
+              <input id="inputPr" type="text" oninput="handleGeneralLiveInput()" placeholder="Ketik Nomor PR (live search...)"
                 class="w-full text-sm font-semibold text-stone-800 dark:text-stone-100 placeholder-stone-400 bg-transparent focus:outline-none" />
             </div>
             <button type="submit" title="Cari Nomor PR" class="p-2 text-stone-500 hover:text-mms-copper transition-colors">
@@ -230,7 +230,7 @@
             </div>
             <div class="flex-1 min-w-0">
               <label for="inputPo" class="block text-[10px] font-bold uppercase tracking-wider text-stone-400">Nomor PO</label>
-              <input id="inputPo" type="text" placeholder="Nomor PO (contoh: 5997)"
+              <input id="inputPo" type="text" oninput="handleGeneralLiveInput()" placeholder="Ketik Nomor PO (live search...)"
                 class="w-full text-sm font-semibold text-stone-800 dark:text-stone-100 placeholder-stone-400 bg-transparent focus:outline-none" />
             </div>
             <button type="submit" title="Lacak Pengiriman"
@@ -482,9 +482,13 @@
           <svg class="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
           </svg>
-          <input id="globalTableSearch" type="text" oninput="applyTableFilters()"
-            placeholder="Cari cepat di SEMUA kolom (PO, PR, Item, Deskripsi, Supplier, Remarks...)"
-            class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white dark:bg-stone-900 border border-stone-300 dark:border-stone-700 text-xs font-medium text-stone-800 dark:text-stone-100 focus:outline-none focus:border-mms-copper" />
+          <input id="globalTableSearch" type="text" oninput="onLiveTableSearch(this.value)"
+            placeholder="Live Search di SEMUA kolom (PO, PR, Item, Deskripsi, Supplier...)"
+            class="w-full pl-10 pr-8 py-2.5 rounded-xl bg-white dark:bg-stone-900 border border-stone-300 dark:border-stone-700 text-xs font-medium text-stone-800 dark:text-stone-100 focus:outline-none focus:border-mms-copper" />
+          <button id="clearGlobalSearchBtn" type="button" onclick="clearLiveTableSearch()" title="Hapus pencarian"
+            class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-stone-200 dark:bg-stone-700 text-stone-600 dark:text-stone-300 hover:bg-mms-copper hover:text-white text-[10px] font-bold items-center justify-center">
+            ✕
+          </button>
         </div>
 
         <div class="md:col-span-2">
@@ -628,6 +632,8 @@
     let sortDir = 'asc';
     let currentPage = 1;
     let pageSize = 50;
+    let liveSearchTimer = null;
+    let generalLiveTimer = null;
 
     // Sample data bawaan sesuai file Excel Anda (aktif sebelum APPS_SCRIPT_URL dipasang)
     const SAMPLE_DATA = {
@@ -754,16 +760,16 @@
       loadCachedAll();
       fetchBootstrapData(false);
 
-      // Prefetch data MMS di background setelah 1.2 detik agar saat tab MMS diklik langsung instan
+      // Prefetch data MMS & SCM di background secara paralel agar live search langsung instan 0ms
       setTimeout(() => {
         if (!mmsItems.length) prefetchSheetBackground('MMS');
-      }, 1200);
+        if (!scmItems.length) prefetchSheetBackground('SCM');
+      }, 800);
 
       setInterval(() => {
         fetchBootstrapData(true);
-        if (currentTab === 'mms' || currentTab === 'scm') {
-          loadSheetTable(currentTab.toUpperCase(), true);
-        }
+        prefetchSheetBackground('MMS');
+        prefetchSheetBackground('SCM');
       }, AUTO_REFRESH_MS);
     });
 
@@ -773,25 +779,33 @@
         if (cachedBoot) applyBootstrap(JSON.parse(cachedBoot), true);
 
         const cachedMms = localStorage.getItem(CACHE_KEYS.MMS);
-        if (cachedMms) mmsItems = JSON.parse(cachedMms);
+        if (cachedMms) {
+          const parsedMms = JSON.parse(cachedMms);
+          mmsItems = parsedMms.filter(it => String(it.source || 'MMS').toUpperCase() === 'MMS');
+        }
 
         const cachedScm = localStorage.getItem(CACHE_KEYS.SCM);
-        if (cachedScm) scmItems = JSON.parse(cachedScm);
+        if (cachedScm) {
+          const parsedScm = JSON.parse(cachedScm);
+          scmItems = parsedScm.filter(it => String(it.source || 'SCM').toUpperCase() === 'SCM');
+        }
       } catch (e) {}
     }
 
     async function prefetchSheetBackground(source) {
+      const targetSrc = String(source || 'MMS').toUpperCase();
       try {
-        const res = await callApi({ action: 'getSheetData', source, includeCompleted: 'false' });
+        const res = await callApi({ action: 'getSheetData', source: targetSrc, includeCompleted: 'false' });
         if (res && res.ok && Array.isArray(res.items)) {
-          if (source === 'MMS') {
-            mmsItems = res.items;
-            try { localStorage.setItem(CACHE_KEYS.MMS, JSON.stringify(res.items)); } catch (e) {}
+          const cleanItems = res.items.map(it => ({ ...it, source: targetSrc }));
+          if (targetSrc === 'MMS') {
+            mmsItems = cleanItems;
+            try { localStorage.setItem(CACHE_KEYS.MMS, JSON.stringify(cleanItems)); } catch (e) {}
           } else {
-            scmItems = res.items;
-            try { localStorage.setItem(CACHE_KEYS.SCM, JSON.stringify(res.items)); } catch (e) {}
+            scmItems = cleanItems;
+            try { localStorage.setItem(CACHE_KEYS.SCM, JSON.stringify(cleanItems)); } catch (e) {}
           }
-          if (currentTab.toUpperCase() === source) {
+          if (currentTab.toUpperCase() === targetSrc) {
             populateDropdownFilters();
             applyTableFilters();
           }
@@ -913,6 +927,19 @@
     }
 
     // ==================== GENERAL TRACKING (PR / PO SPAWN) ====================
+    function handleGeneralLiveInput() {
+      clearTimeout(generalLiveTimer);
+      const pr = document.getElementById('inputPr').value.trim();
+      const po = document.getElementById('inputPo').value.trim();
+      if (!pr && !po) {
+        document.getElementById('generalResultSection').classList.add('hidden');
+        return;
+      }
+      generalLiveTimer = setTimeout(() => {
+        handleGeneralSearch({ preventDefault: () => {} });
+      }, 220);
+    }
+
     async function handleGeneralSearch(e) {
       e.preventDefault();
       const pr = document.getElementById('inputPr').value.trim();
@@ -930,7 +957,6 @@
       const body = document.getElementById('generalResultBody');
 
       section.classList.remove('hidden');
-      loading.classList.remove('hidden');
       cards.innerHTML = '';
       body.innerHTML = '';
 
@@ -938,25 +964,29 @@
       if (pr) labelParts.push(`PR: "${pr}"`);
       if (po) labelParts.push(`PO: "${po}"`);
       document.getElementById('resultTitle').textContent = `Hasil Pelacakan (${labelParts.join(' • ')})`;
-      document.getElementById('resultSubtitle').textContent = 'Menelusuri database Pronto MMS & SCM...';
 
-      // Cari dulu di memori lokal jika sudah ter-cache agar hasil muncul 0 detik!
+      // 1. PENCARIAN INSTAN DI MEMORI LOKAL (0 ms tanpa tunggu server!)
       const localPool = [...mmsItems, ...scmItems];
-      if (localPool.length > 0) {
-        const prLow = pr.toLowerCase();
-        const poLow = po.toLowerCase();
-        const instantHits = localPool.filter(it =>
-          (prLow ? String(it.prNo || '').toLowerCase().includes(prLow) : true) &&
-          (poLow ? String(it.poNo || '').toLowerCase().includes(poLow) : true)
-        );
-        if (instantHits.length > 0) {
-          loading.classList.add('hidden');
-          generalSearchItems = instantHits;
-          document.getElementById('resultSubtitle').textContent =
-            `Ditemukan ${instantHits.length} item aktif (memverifikasi data terbaru ke server...)`;
-          renderGeneralSpawnResult(instantHits);
-        }
+      const prLow = pr.toLowerCase();
+      const poLow = po.toLowerCase();
+      const instantHits = localPool.filter(it =>
+        (prLow ? String(it.prNo || '').toLowerCase().includes(prLow) : true) &&
+        (poLow ? String(it.poNo || '').toLowerCase().includes(poLow) : true)
+      );
+
+      if (instantHits.length > 0) {
+        loading.classList.add('hidden');
+        generalSearchItems = instantHits;
+        document.getElementById('resultSubtitle').textContent =
+          `Ditemukan ${instantHits.length} item aktif dari sheet Pronto MMS & Pronto SCM`;
+        renderGeneralSpawnResult(instantHits);
+        section.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        return; // Langsung selesai instan!
       }
+
+      // 2. JIKA TIDAK ADA DI CACHE AKTIF (misal item sudah Completed), BARU TANYA SERVER
+      loading.classList.remove('hidden');
+      document.getElementById('resultSubtitle').textContent = 'Mencari di riwayat lengkap Pronto MMS & SCM...';
 
       try {
         const res = await callApi({ action: 'searchTracking', pr, po });
@@ -1081,14 +1111,15 @@
 
     // ==================== MMS & SCM TABLE (SORT + FILTER + SEARCH) ====================
     async function loadSheetTable(source, force) {
+      const targetSrc = String(source || 'MMS').toUpperCase();
       const includeCompleted = document.getElementById('toggleCompleted')?.checked || false;
-      const existing = source === 'MMS' ? mmsItems : scmItems;
-      if (existing.length > 0) {
+      const existing = targetSrc === 'MMS' ? mmsItems : scmItems;
+
+      if (existing.length > 0 && !includeCompleted) {
         populateDropdownFilters();
         applyTableFilters();
         if (!force) {
-          // Tetap perbarui di background secara diam-diam
-          prefetchSheetBackground(source);
+          prefetchSheetBackground(targetSrc);
           return;
         }
       } else {
@@ -1096,7 +1127,7 @@
           <tr>
             <td colspan="${TABLE_COLUMNS.length}" class="py-12 text-center">
               <div class="inline-block w-8 h-8 border-4 border-amber-200 border-t-mms-copper rounded-full animate-spin"></div>
-              <div class="mt-2 text-xs font-semibold text-stone-500">Memuat data ${source} dari Google Spreadsheet...</div>
+              <div class="mt-2 text-xs font-semibold text-stone-500">Memuat data sheet ${targetSrc === 'MMS' ? 'Pronto MMS 2024-2026' : 'Pronto SCM 2023-2026'}...</div>
             </td>
           </tr>`;
       }
@@ -1104,25 +1135,27 @@
       try {
         const res = await callApi({
           action: 'getSheetData',
-          source,
+          source: targetSrc,
           includeCompleted: includeCompleted ? 'true' : 'false'
         });
         if (!res.ok) throw new Error(res.error || 'Gagal memuat tabel');
-        if (source === 'MMS') {
-          mmsItems = res.items || [];
+        const cleanItems = (res.items || []).map(it => ({ ...it, source: targetSrc }));
+
+        if (targetSrc === 'MMS') {
+          mmsItems = cleanItems;
           if (!includeCompleted) {
-            try { localStorage.setItem(CACHE_KEYS.MMS, JSON.stringify(mmsItems)); } catch (e) {}
+            try { localStorage.setItem(CACHE_KEYS.MMS, JSON.stringify(cleanItems)); } catch (e) {}
           }
         } else {
-          scmItems = res.items || [];
+          scmItems = cleanItems;
           if (!includeCompleted) {
-            try { localStorage.setItem(CACHE_KEYS.SCM, JSON.stringify(scmItems)); } catch (e) {}
+            try { localStorage.setItem(CACHE_KEYS.SCM, JSON.stringify(cleanItems)); } catch (e) {}
           }
         }
         populateDropdownFilters();
         applyTableFilters();
       } catch (err) {
-        showToast('Gagal memuat data ' + source + ': ' + err.message);
+        showToast('Gagal memuat data ' + targetSrc + ': ' + err.message);
       }
     }
 
@@ -1146,10 +1179,33 @@
           <input type="text"
             value="${escapeHtml(columnFilters[col.key] || '')}"
             oninput="updateColumnFilter('${col.key}', this.value)"
-            placeholder="Filter..."
+            placeholder="Live filter..."
             class="w-full px-2 py-1 rounded border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 text-[11px] font-normal text-stone-700 dark:text-stone-200 focus:outline-none focus:border-mms-copper" />
         </th>
       `).join('');
+    }
+
+    function onLiveTableSearch(val) {
+      const clearBtn = document.getElementById('clearGlobalSearchBtn');
+      if (val && val.trim().length > 0) {
+        clearBtn.classList.remove('hidden');
+        clearBtn.classList.add('flex');
+      } else {
+        clearBtn.classList.add('hidden');
+        clearBtn.classList.remove('flex');
+      }
+      clearTimeout(liveSearchTimer);
+      liveSearchTimer = setTimeout(() => {
+        currentPage = 1;
+        applyTableFilters();
+      }, 80);
+    }
+
+    function clearLiveTableSearch() {
+      const inp = document.getElementById('globalTableSearch');
+      inp.value = '';
+      onLiveTableSearch('');
+      inp.focus();
     }
 
     function populateDropdownFilters() {
@@ -1172,8 +1228,11 @@
 
     function updateColumnFilter(key, val) {
       columnFilters[key] = val.trim().toLowerCase();
-      currentPage = 1;
-      applyTableFilters();
+      clearTimeout(liveSearchTimer);
+      liveSearchTimer = setTimeout(() => {
+        currentPage = 1;
+        applyTableFilters();
+      }, 80);
     }
 
     function toggleSort(key) {
@@ -1192,6 +1251,7 @@
       document.getElementById('totalSourceCount').textContent = sourceItems.length.toLocaleString('id-ID');
 
       const globalQ = (document.getElementById('globalTableSearch')?.value || '').trim().toLowerCase();
+      const globalTerms = globalQ ? globalQ.split(/\s+/).filter(Boolean) : [];
       const kpiQ = document.getElementById('filterKpi')?.value || '';
       const genQ = document.getElementById('filterGenStatus')?.value || '';
       const projQ = document.getElementById('filterProject')?.value || '';
@@ -1207,9 +1267,10 @@
           if (!cellVal.includes(fVal)) return false;
         }
 
-        if (globalQ) {
-          const found = TABLE_COLUMNS.some(c => String(item[c.key] ?? '').toLowerCase().includes(globalQ));
-          if (!found) return false;
+        if (globalTerms.length > 0) {
+          const rowBlob = TABLE_COLUMNS.map(c => String(item[c.key] ?? '')).join(' ').toLowerCase();
+          const allMatched = globalTerms.every(term => rowBlob.includes(term));
+          if (!allMatched) return false;
         }
         return true;
       });
@@ -1261,12 +1322,13 @@
       tbody.innerHTML = slice.map((it, idx) => {
         const pct = Math.min(100, Number(it.progress || 0));
         const realIdx = start + idx;
+        const hl = (val, colKey) => highlightMatch(val, colKey);
         return `
           <tr onclick="openDetailModal(filteredItems[${realIdx}])" class="cursor-pointer hover:bg-amber-50/40 dark:hover:bg-stone-800/60 transition-colors">
-            <td class="py-2.5 px-3 font-bold text-stone-900 dark:text-white whitespace-nowrap">${escapeHtml(it.poNo)}</td>
-            <td class="py-2.5 px-3 font-semibold text-stone-700 dark:text-stone-300 whitespace-nowrap">${escapeHtml(it.prNo)}</td>
+            <td class="py-2.5 px-3 font-bold text-stone-900 dark:text-white whitespace-nowrap">${hl(it.poNo, 'poNo')}</td>
+            <td class="py-2.5 px-3 font-semibold text-stone-700 dark:text-stone-300 whitespace-nowrap">${hl(it.prNo, 'prNo')}</td>
             <td class="py-2.5 px-3 whitespace-nowrap">${renderKpiBadge(it.kpiStatus)}</td>
-            <td class="py-2.5 px-3 font-semibold text-stone-800 dark:text-stone-200 whitespace-nowrap">${escapeHtml(it.generalStatus)}</td>
+            <td class="py-2.5 px-3 font-semibold text-stone-800 dark:text-stone-200 whitespace-nowrap">${hl(it.generalStatus, 'generalStatus')}</td>
             <td class="py-2.5 px-3 whitespace-nowrap">
               <div class="flex items-center gap-1.5">
                 <div class="w-12 h-1.5 bg-stone-200 dark:bg-stone-700 rounded-full overflow-hidden">
@@ -1275,39 +1337,42 @@
                 <span class="font-bold text-stone-700 dark:text-stone-300">${pct}%</span>
               </div>
             </td>
-            <td class="py-2.5 px-3 whitespace-nowrap font-semibold text-stone-600 dark:text-stone-400">${escapeHtml(it.prioritas)}</td>
-            <td class="py-2.5 px-3 whitespace-nowrap text-stone-700 dark:text-stone-300">${escapeHtml(it.department)}</td>
-            <td class="py-2.5 px-3 whitespace-nowrap text-stone-700 dark:text-stone-300">${escapeHtml(it.user)}</td>
-            <td class="py-2.5 px-3 whitespace-nowrap font-mono text-[11px] text-stone-600 dark:text-stone-400">${escapeHtml(it.projectCode)}</td>
-            <td class="py-2.5 px-3 text-stone-700 dark:text-stone-300">${escapeHtml(it.mainProject)}</td>
-            <td class="py-2.5 px-3 text-stone-700 dark:text-stone-300">${escapeHtml(it.projectDesc)}</td>
-            <td class="py-2.5 px-3 text-stone-600 dark:text-stone-400">${escapeHtml(it.allocation)}</td>
-            <td class="py-2.5 px-3 whitespace-nowrap text-stone-600 dark:text-stone-400">${escapeHtml(it.orderDate || '-')}</td>
-            <td class="py-2.5 px-3 whitespace-nowrap text-stone-700 dark:text-stone-300">${escapeHtml(it.buyer)}</td>
-            <td class="py-2.5 px-3 text-stone-800 dark:text-stone-100 font-medium">${escapeHtml(it.supplier)}</td>
-            <td class="py-2.5 px-3 whitespace-nowrap text-stone-600 dark:text-stone-400">${escapeHtml(it.prontoStatus)}</td>
-            <td class="py-2.5 px-3 whitespace-nowrap font-mono text-[11px] text-stone-600 dark:text-stone-400">${escapeHtml(it.itemCode)}</td>
-            <td class="py-2.5 px-3 text-stone-800 dark:text-stone-100">${escapeHtml(it.description)}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap font-semibold text-stone-600 dark:text-stone-400">${hl(it.prioritas, 'prioritas')}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap text-stone-700 dark:text-stone-300">${hl(it.department, 'department')}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap text-stone-700 dark:text-stone-300">${hl(it.user, 'user')}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap font-mono text-[11px] text-stone-600 dark:text-stone-400">${hl(it.projectCode, 'projectCode')}</td>
+            <td class="py-2.5 px-3 text-stone-700 dark:text-stone-300">${hl(it.mainProject, 'mainProject')}</td>
+            <td class="py-2.5 px-3 text-stone-700 dark:text-stone-300">${hl(it.projectDesc, 'projectDesc')}</td>
+            <td class="py-2.5 px-3 text-stone-600 dark:text-stone-400">${hl(it.allocation, 'allocation')}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap text-stone-600 dark:text-stone-400">${hl(it.orderDate || '-', 'orderDate')}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap text-stone-700 dark:text-stone-300">${hl(it.buyer, 'buyer')}</td>
+            <td class="py-2.5 px-3 text-stone-800 dark:text-stone-100 font-medium">${hl(it.supplier, 'supplier')}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap text-stone-600 dark:text-stone-400">${hl(it.prontoStatus, 'prontoStatus')}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap font-mono text-[11px] text-stone-600 dark:text-stone-400">${hl(it.itemCode, 'itemCode')}</td>
+            <td class="py-2.5 px-3 text-stone-800 dark:text-stone-100">${hl(it.description, 'description')}</td>
             <td class="py-2.5 px-3 text-right font-semibold">${it.orderedQty}</td>
             <td class="py-2.5 px-3 text-right font-semibold ${it.backorderQty > 0 ? 'text-amber-700 dark:text-amber-400' : 'text-stone-500'}">${it.backorderQty}</td>
             <td class="py-2.5 px-3 text-right font-semibold text-emerald-700 dark:text-emerald-400">${it.deliveredQty}</td>
-            <td class="py-2.5 px-3 whitespace-nowrap text-stone-600 dark:text-stone-400">${escapeHtml(it.uom)}</td>
-            <td class="py-2.5 px-3 whitespace-nowrap text-stone-700 dark:text-stone-300">${escapeHtml(it.dropPoint || '-')}</td>
-            <td class="py-2.5 px-3 whitespace-nowrap text-stone-600 dark:text-stone-400">${escapeHtml(it.ataDp || '-')}</td>
-            <td class="py-2.5 px-3 whitespace-nowrap text-stone-600 dark:text-stone-400">${escapeHtml(it.atdDp || '-')}</td>
-            <td class="py-2.5 px-3 whitespace-nowrap text-stone-700 dark:text-stone-300">${escapeHtml(it.hubTransit || '-')}</td>
-            <td class="py-2.5 px-3 whitespace-nowrap text-stone-600 dark:text-stone-400">${escapeHtml(it.ataHt || '-')}</td>
-            <td class="py-2.5 px-3 whitespace-nowrap text-stone-600 dark:text-stone-400">${escapeHtml(it.atdHt || '-')}</td>
-            <td class="py-2.5 px-3 whitespace-nowrap font-bold text-stone-800 dark:text-stone-100">${escapeHtml(it.etaSite || '-')}</td>
-            <td class="py-2.5 px-3 whitespace-nowrap font-bold text-emerald-700 dark:text-emerald-400">${escapeHtml(it.ataSite || '-')}</td>
-            <td class="py-2.5 px-3 text-stone-600 dark:text-stone-400">${escapeHtml(it.remark1 || '-')}</td>
-            <td class="py-2.5 px-3 text-stone-600 dark:text-stone-400">${escapeHtml(it.remark2 || '-')}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap text-stone-600 dark:text-stone-400">${hl(it.uom, 'uom')}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap text-stone-700 dark:text-stone-300">${hl(it.dropPoint || '-', 'dropPoint')}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap text-stone-600 dark:text-stone-400">${hl(it.ataDp || '-', 'ataDp')}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap text-stone-600 dark:text-stone-400">${hl(it.atdDp || '-', 'atdDp')}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap text-stone-700 dark:text-stone-300">${hl(it.hubTransit || '-', 'hubTransit')}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap text-stone-600 dark:text-stone-400">${hl(it.ataHt || '-', 'ataHt')}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap text-stone-600 dark:text-stone-400">${hl(it.atdHt || '-', 'atdHt')}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap font-bold text-stone-800 dark:text-stone-100">${hl(it.etaSite || '-', 'etaSite')}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap font-bold text-emerald-700 dark:text-emerald-400">${hl(it.ataSite || '-', 'ataSite')}</td>
+            <td class="py-2.5 px-3 text-stone-600 dark:text-stone-400">${hl(it.remark1 || '-', 'remark1')}</td>
+            <td class="py-2.5 px-3 text-stone-600 dark:text-stone-400">${hl(it.remark2 || '-', 'remark2')}</td>
           </tr>`;
       }).join('');
     }
 
     function resetAllTableFilters() {
       document.getElementById('globalTableSearch').value = '';
+      const clearBtn = document.getElementById('clearGlobalSearchBtn');
+      clearBtn.classList.add('hidden');
+      clearBtn.classList.remove('flex');
       document.getElementById('filterKpi').value = '';
       document.getElementById('filterGenStatus').value = '';
       document.getElementById('filterProject').value = '';
@@ -1476,6 +1541,18 @@
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#39;');
+    }
+
+    function highlightMatch(val, colKey) {
+      const raw = String(val ?? '');
+      const escaped = escapeHtml(raw);
+      const globalQ = (document.getElementById('globalTableSearch')?.value || '').trim();
+      const colQ = (colKey && columnFilters[colKey]) ? columnFilters[colKey].trim() : '';
+      const terms = [...new Set([...globalQ.split(/\s+/), colQ].filter(t => t.length >= 2))];
+      if (!terms.length) return escaped;
+
+      const pattern = terms.map(t => escapeHtml(t).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
+      return escaped.replace(new RegExp(`(${pattern})`, 'gi'), '<mark class="bg-amber-200/90 dark:bg-amber-700/70 text-stone-900 dark:text-white rounded px-0.5">$1</mark>');
     }
 
     function showToast(msg) {
