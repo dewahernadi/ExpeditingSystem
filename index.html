@@ -657,6 +657,25 @@
           orderDate: '2023-12-13', buyer: 'REDITE PRATAMA', supplier: 'BHINNEKA MENTARI DIMENSI PT',
           prontoStatus: 'Goods Updated', itemCode: '7021-03-190509', description: 'DELL MOBILE PRECISION 3581',
           orderedQty: 1, backorderQty: 1, deliveredQty: 0, uom: 'EA', dropPoint: 'JAKARTA',
+          ataDp: '2024-01-12', atdDp: '2024-01-15', hubTransit: 'MAKASSAR', ataHt: '2024-01-20',
+          atdHt: '', etaSite: '2026-12-28', ataSite: '', remark1: 'MENUNGGU KAPAL KE SITE',
+          remark2: '', kpiStatus: 'On Track'
+        },
+        {
+          id: 'SCM-2', rowNum: 2, source: 'SCM', poNo: '5997', poNote: 'ORIGINAL', prNo: '10422',
+          user: 'AHMAD FAUZI', department: 'MAINTENANCE', generalStatus: 'ON TRANSIT SITE', progress: 80,
+          prioritas: 'P.01', projectCode: '51308197', mainProject: '23KM OHR Extension to IMIP - Phase II',
+          projectDesc: 'HEAVY EQUIPMENT MAINTENANCE', allocation: 'Sparepart & Consumables',
+          orderDate: '2024-02-10', buyer: 'SITI AMINAH', supplier: 'TRAKTOR NUSANTARA PT',
+          prontoStatus: 'Goods Updated', itemCode: '3104-02-884120', description: 'HYDRAULIC FILTER ELEMENT CAT 320D',
+          orderedQty: 10, backorderQty: 4, deliveredQty: 6, uom: 'PCS', dropPoint: 'SURABAYA',
+          ataDp: '2024-02-18', atdDp: '2024-02-20', hubTransit: 'KENDARI', ataHt: '2024-02-25',
+          atdHt: '2024-02-27', etaSite: '2026-12-22', ataSite: '', remark1: 'PARTIAL SHIPMENT 2',
+          remark2: '', kpiStatus: 'On Track'
+        }
+      ]
+    };
+
     // ==================== ANTI-CORS FAST JSONP + FETCH ====================
     async function callApi(params) {
       const isConfigured = APPS_SCRIPT_URL && APPS_SCRIPT_URL.startsWith('https://');
@@ -900,6 +919,27 @@
       const po = document.getElementById('inputPo').value.trim();
 
       if (!pr && !po) {
+        showToast('Masukkan Nomor PR atau Nomor PO terlebih dahulu');
+        document.getElementById('inputPr').focus();
+        return;
+      }
+
+      const section = document.getElementById('generalResultSection');
+      const loading = document.getElementById('generalLoading');
+      const cards = document.getElementById('generalSummaryCards');
+      const body = document.getElementById('generalResultBody');
+
+      section.classList.remove('hidden');
+      loading.classList.remove('hidden');
+      cards.innerHTML = '';
+      body.innerHTML = '';
+
+      const labelParts = [];
+      if (pr) labelParts.push(`PR: "${pr}"`);
+      if (po) labelParts.push(`PO: "${po}"`);
+      document.getElementById('resultTitle').textContent = `Hasil Pelacakan (${labelParts.join(' • ')})`;
+      document.getElementById('resultSubtitle').textContent = 'Menelusuri database Pronto MMS & SCM...';
+
       // Cari dulu di memori lokal jika sudah ter-cache agar hasil muncul 0 detik!
       const localPool = [...mmsItems, ...scmItems];
       if (localPool.length > 0) {
