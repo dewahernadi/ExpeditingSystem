@@ -500,20 +500,20 @@
             <option value="Delivered">Delivered</option>
             <option value="Cancelled">Cancelled</option>
           </select>
+        <div class="md:col-span-3 relative">
+          <input id="filterGenStatus" type="text" list="listGenStatus"
+            oninput="applyTableFilters()" onchange="applyTableFilters()"
+            placeholder="Pilih / ketik General Status..."
+            class="w-full px-3 py-2.5 pr-7 rounded-xl bg-white dark:bg-stone-900 border border-stone-300 dark:border-stone-700 text-xs font-semibold text-stone-700 dark:text-stone-200 focus:outline-none focus:border-mms-copper" />
+          <datalist id="listGenStatus"></datalist>
         </div>
 
-        <div class="md:col-span-3">
-          <select id="filterGenStatus" onchange="applyTableFilters()"
-            class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-stone-900 border border-stone-300 dark:border-stone-700 text-xs font-semibold text-stone-700 dark:text-stone-200 focus:outline-none focus:border-mms-copper">
-            <option value="">Semua General Status</option>
-          </select>
-        </div>
-
-        <div class="md:col-span-2">
-          <select id="filterProject" onchange="applyTableFilters()"
-            class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-stone-900 border border-stone-300 dark:border-stone-700 text-xs font-semibold text-stone-700 dark:text-stone-200 focus:outline-none focus:border-mms-copper">
-            <option value="">Semua Project</option>
-          </select>
+        <div class="md:col-span-2 relative">
+          <input id="filterProject" type="text" list="listProject"
+            oninput="applyTableFilters()" onchange="applyTableFilters()"
+            placeholder="Pilih / ketik Project..."
+            class="w-full px-3 py-2.5 pr-7 rounded-xl bg-white dark:bg-stone-900 border border-stone-300 dark:border-stone-700 text-xs font-semibold text-stone-700 dark:text-stone-200 focus:outline-none focus:border-mms-copper" />
+          <datalist id="listProject"></datalist>
         </div>
       </div>
 
@@ -521,7 +521,7 @@
         <div>
           Menampilkan <span id="filteredCount" class="font-extrabold text-stone-900 dark:text-white">0</span> dari
           <span id="totalSourceCount" class="font-bold text-stone-800 dark:text-stone-200">0</span> baris data.
-          <span class="hidden sm:inline text-stone-400 ml-2">• Klik judul kolom untuk Sort atau ketik filter di bawah header kolom.</span>
+          <span class="hidden sm:inline text-stone-400 ml-2">• Klik judul kolom untuk Sort, atau klik/ketik di filter kolom untuk memilih dropdown.</span>
         </div>
         <div id="activeSortLabel" class="font-semibold text-mms-copper"></div>
       </div>
@@ -634,6 +634,7 @@
     let pageSize = 50;
     let liveSearchTimer = null;
     let generalLiveTimer = null;
+    let isInitialSyncDone = false;
 
     // Sample data bawaan sesuai file Excel Anda (aktif sebelum APPS_SCRIPT_URL dipasang)
     const SAMPLE_DATA = {
@@ -802,6 +803,9 @@
           const parsedScm = JSON.parse(cachedScm);
           scmItems = parsedScm.filter(it => String(it.source || 'SCM').toUpperCase() === 'SCM');
         }
+        if (mmsItems.length > 0 || scmItems.length > 0) {
+          isInitialSyncDone = true;
+        }
       } catch (e) {}
     }
 
@@ -822,6 +826,7 @@
           scmItems = unpackCompactItems(res.scmItems, res.fields, 'SCM');
           try { localStorage.setItem(CACHE_KEYS.SCM, JSON.stringify(scmItems)); } catch (e) {}
         }
+        isInitialSyncDone = true;
         try {
           localStorage.setItem(CACHE_KEYS.BOOTSTRAP, JSON.stringify({ stats: res.stats, updatedAt: res.updatedAt }));
         } catch (e) {}
@@ -859,27 +864,6 @@
       if (includeCompleted && (currentTab === 'mms' || currentTab === 'scm')) {
         await loadSheetTable(currentTab.toUpperCase(), true);
       }
-    }
-
-    function applyBootstrap(res, fromCache) {
-      if (res.stats) {
-        const all = res.stats.all || {};
-        document.getElementById('kpiActive').textContent = Number(all.active || 0).toLocaleString('id-ID');
-        document.getElementById('kpiOnTrack').textContent = Number(all.onTrack || 0).toLocaleString('id-ID');
-        document.getElementById('kpiDelayed').textContent = Number(all.delayed || 0).toLocaleString('id-ID');
-        document.getElementById('kpiDelivered').textContent = Number(all.delivered || 0).toLocaleString('id-ID');
-        if (res.stats.mms) document.getElementById('cardMmsCount').textContent = `${Number(res.stats.mms.active || 0).toLocaleString('id-ID')} aktif`;
-        if (res.stats.scm) document.getElementById('cardScmCount').textContent = `${Number(res.stats.scm.active || 0).toLocaleString('id-ID')} aktif`;
-      }
-      if (fromCache) {
-        document.getElementById('lastSyncBanner').textContent = 'Cache lokal dimuat...';
-      }
-    }
-
-    async function forceRefresh() {
-      await fetchBootstrapData(false);
-      if (currentTab === 'mms') await loadSheetTable('MMS', true);
-      if (currentTab === 'scm') await loadSheetTable('SCM', true);
     }
 
     function setSyncState(state, timeStr) {
@@ -967,12 +951,12 @@
         return;
       }
       generalLiveTimer = setTimeout(() => {
-        handleGeneralSearch({ preventDefault: () => {} });
-      }, 220);
+        handleGeneralSearch({ preventDefault: () => {} }, false);
+      }, 150);
     }
 
-    async function handleGeneralSearch(e) {
-      e.preventDefault();
+    async function handleGeneralSearch(e, includeHistoryServer = false) {
+      if (e && e.preventDefault) e.preventDefault();
       const pr = document.getElementById('inputPr').value.trim();
       const po = document.getElementById('inputPo').value.trim();
 
@@ -1010,14 +994,22 @@
         generalSearchItems = instantHits;
         document.getElementById('resultSubtitle').textContent =
           `Ditemukan ${instantHits.length} item aktif dari sheet Pronto MMS & Pronto SCM`;
-        renderGeneralSpawnResult(instantHits);
-        section.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        return; // Langsung selesai instan!
+        renderGeneralSpawnResult(instantHits, false);
+        return;
       }
 
-      // 2. JIKA TIDAK ADA DI CACHE AKTIF (misal item sudah Completed), BARU TANYA SERVER
+      // 2. JIKA DATA LOKAL SUDAH TERMUAT DAN TIDAK DITEMUKAN -> LANGSUNG TAMPILKAN PESAN INSTAN (TANPA LOADING LAMA)
+      if (isInitialSyncDone && !includeHistoryServer) {
+        loading.classList.add('hidden');
+        generalSearchItems = [];
+        document.getElementById('resultSubtitle').textContent = 'Pencarian instan selesai (0 item aktif)';
+        renderGeneralSpawnResult([], true);
+        return;
+      }
+
+      // 3. PENCARIAN SERVER (hanya jika diminta cek riwayat Completed atau saat sinkronisasi awal belum selesai)
       loading.classList.remove('hidden');
-      document.getElementById('resultSubtitle').textContent = 'Mencari di riwayat lengkap Pronto MMS & SCM...';
+      document.getElementById('resultSubtitle').textContent = 'Menelusuri seluruh riwayat Pronto MMS & SCM...';
 
       try {
         const res = await callApi({ action: 'searchTracking', pr, po });
@@ -1028,15 +1020,14 @@
         document.getElementById('resultSubtitle').textContent =
           `Ditemukan ${generalSearchItems.length} item dari sheet Pronto MMS & Pronto SCM`;
 
-        renderGeneralSpawnResult(generalSearchItems);
-        section.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        renderGeneralSpawnResult(generalSearchItems, false);
       } catch (err) {
         loading.classList.add('hidden');
         body.innerHTML = `<tr><td colspan="16" class="py-8 text-center text-rose-600 font-semibold">Error: ${escapeHtml(err.message)}</td></tr>`;
       }
     }
 
-    function renderGeneralSpawnResult(items) {
+    function renderGeneralSpawnResult(items, showHistoryButton = false) {
       const cards = document.getElementById('generalSummaryCards');
       const body = document.getElementById('generalResultBody');
 
@@ -1045,8 +1036,13 @@
         body.innerHTML = `
           <tr>
             <td colspan="16" class="py-10 text-center text-stone-500">
-              <div class="font-bold text-stone-700 dark:text-stone-300 text-sm">Nomor PR / PO tidak ditemukan</div>
-              <div class="text-xs mt-1">Periksa kembali nomor PR atau PO Anda dan pastikan tidak ada spasi berlebih.</div>
+              <div class="font-bold text-stone-800 dark:text-stone-200 text-sm">Nomor PO/PR tersebut belum terdaftar</div>
+              <div class="text-xs mt-1 text-stone-500">Pastikan penulisan nomor PR atau PO sudah sesuai, atau periksa riwayat dokumen yang sudah selesai.</div>
+              ${showHistoryButton ? `
+                <button type="button" onclick="handleGeneralSearch(null, true)"
+                  class="mt-3 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold bg-amber-50 dark:bg-stone-800 text-mms-copper border border-amber-200 dark:border-stone-700 hover:bg-mms-copper hover:text-white transition-colors">
+                  Cek Riwayat Completed di Spreadsheet
+                </button>` : ''}
             </td>
           </tr>`;
         return;
@@ -1206,10 +1202,13 @@
       filterRow.innerHTML = TABLE_COLUMNS.map(col => `
         <th class="p-1.5">
           <input type="text"
+            list="colList_${col.key}"
             value="${escapeHtml(columnFilters[col.key] || '')}"
             oninput="updateColumnFilter('${col.key}', this.value)"
-            placeholder="Live filter..."
+            onchange="updateColumnFilter('${col.key}', this.value)"
+            placeholder="Pilih / ketik..."
             class="w-full px-2 py-1 rounded border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 text-[11px] font-normal text-stone-700 dark:text-stone-200 focus:outline-none focus:border-mms-copper" />
+          <datalist id="colList_${col.key}"></datalist>
         </th>
       `).join('');
     }
@@ -1242,17 +1241,25 @@
       const genStatuses = [...new Set(sourceItems.map(i => i.generalStatus).filter(Boolean))].sort();
       const projects = [...new Set(sourceItems.map(i => i.projectDesc || i.mainProject).filter(Boolean))].sort();
 
-      const selGen = document.getElementById('filterGenStatus');
-      const curGen = selGen.value;
-      selGen.innerHTML = '<option value="">Semua General Status</option>' +
-        genStatuses.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
-      selGen.value = curGen;
+      const listGen = document.getElementById('listGenStatus');
+      if (listGen) {
+        listGen.innerHTML = genStatuses.map(s => `<option value="${escapeHtml(s)}"></option>`).join('');
+      }
 
-      const selProj = document.getElementById('filterProject');
-      const curProj = selProj.value;
-      selProj.innerHTML = '<option value="">Semua Project</option>' +
-        projects.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join('');
-      selProj.value = curProj;
+      const listProj = document.getElementById('listProject');
+      if (listProj) {
+        listProj.innerHTML = projects.map(p => `<option value="${escapeHtml(p)}"></option>`).join('');
+      }
+
+      // Isi dropdown searchable (datalist) untuk setiap kolom tabel
+      TABLE_COLUMNS.forEach(col => {
+        const dl = document.getElementById('colList_' + col.key);
+        if (!dl) return;
+        const uniqueVals = [...new Set(
+          sourceItems.map(it => String(it[col.key] ?? '').trim()).filter(v => v && v !== '-')
+        )].sort().slice(0, 150);
+        dl.innerHTML = uniqueVals.map(v => `<option value="${escapeHtml(v)}"></option>`).join('');
+      });
     }
 
     function updateColumnFilter(key, val) {
@@ -1272,6 +1279,7 @@
         sortDir = 'asc';
       }
       buildTableHeaders();
+      populateDropdownFilters();
       applyTableFilters();
     }
 
@@ -1282,13 +1290,13 @@
       const globalQ = (document.getElementById('globalTableSearch')?.value || '').trim().toLowerCase();
       const globalTerms = globalQ ? globalQ.split(/\s+/).filter(Boolean) : [];
       const kpiQ = document.getElementById('filterKpi')?.value || '';
-      const genQ = document.getElementById('filterGenStatus')?.value || '';
-      const projQ = document.getElementById('filterProject')?.value || '';
+      const genQ = (document.getElementById('filterGenStatus')?.value || '').trim().toLowerCase();
+      const projQ = (document.getElementById('filterProject')?.value || '').trim().toLowerCase();
 
       filteredItems = sourceItems.filter(item => {
         if (kpiQ && item.kpiStatus !== kpiQ) return false;
-        if (genQ && item.generalStatus !== genQ) return false;
-        if (projQ && (item.projectDesc || item.mainProject) !== projQ) return false;
+        if (genQ && !String(item.generalStatus || '').toLowerCase().includes(genQ)) return false;
+        if (projQ && !String(item.projectDesc || item.mainProject || '').toLowerCase().includes(projQ)) return false;
 
         for (const [colKey, fVal] of Object.entries(columnFilters)) {
           if (!fVal) continue;
@@ -1408,6 +1416,7 @@
       columnFilters = {};
       currentPage = 1;
       buildTableHeaders();
+      populateDropdownFilters();
       applyTableFilters();
     }
 
