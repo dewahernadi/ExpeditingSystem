@@ -1,0 +1,1454 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Merdeka Mining Servis — Expediting & PO Tracking Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Library untuk Export Excel (.xlsx), CSV, dan PDF -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            mms: {
+              brown: '#8B4217',
+              copper: '#C86D2D',
+              gold: '#B5A869',
+              goldLight: '#F6F1E3',
+              silver: '#A6A8AB',
+              charcoal: '#2E3134',
+              sand: '#F9F6F2'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    }
+    .hero-banner {
+      background-image:
+        linear-gradient(180deg, rgba(28, 22, 18, 0.45) 0%, rgba(28, 22, 18, 0.55) 100%),
+        url('https://images.unsplash.com/photo-1578319439584-104c94d37305?auto=format&fit=crop&w=1920&q=80');
+      background-size: cover;
+      background-position: center 42%;
+    }
+    .card-gradient-warm {
+      background: linear-gradient(125deg, #FFFFFF 45%, #F6ECE1 100%);
+    }
+    .dark .card-gradient-warm {
+      background: linear-gradient(125deg, #24201C 45%, #34281D 100%);
+    }
+    .table-scroll::-webkit-scrollbar {
+      height: 8px;
+      width: 8px;
+    }
+    .table-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .table-scroll::-webkit-scrollbar-thumb {
+      background: #C5BFB5;
+      border-radius: 9999px;
+    }
+    .dark .table-scroll::-webkit-scrollbar-thumb {
+      background: #4A443D;
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-spawn {
+      animation: fadeSlideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-white text-mms-charcoal dark:bg-[#141210] dark:text-[#F3F1ED] antialiased transition-colors duration-200">
+
+  <!-- ===================================================================== -->
+  <!-- KONFIGURASI BACKEND GOOGLE APPS SCRIPT                                -->
+  <!-- ===================================================================== -->
+  <script>
+    // URL Web App (/exec) dari Google Apps Script Anda
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyw8-sh-mII6DvJsGdNeKJgKaKVwgdhQTjTE8HiKOXbv-rfqlhpRzr7mpmLk59fKcjQ/exec';
+    const AUTO_REFRESH_MS = 120000; // Auto-refresh otomatis setiap 2 menit
+    const CACHE_KEYS = {
+      BOOTSTRAP: 'mms_expediting_bootstrap_v2',
+      MMS: 'mms_expediting_sheet_mms_v2',
+      SCM: 'mms_expediting_sheet_scm_v2'
+    };
+  </script>
+
+  <!-- ===================================================================== -->
+  <!-- TOP NAVIGATION BAR (Merdeka Mining Servis + Tabs + Live Sync)         -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-40 bg-white/95 dark:bg-[#1B1815]/95 backdrop-blur-md border-b border-stone-200/80 dark:border-stone-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+      <!-- Brand Logo (Merdeka Mining Servis dengan Ikon 3 Pita Merdeka Group) -->
+      <button onclick="switchTab('general')" class="flex items-center gap-3 text-left group focus:outline-none shrink-0">
+        <div class="w-10 h-11 flex items-center justify-center">
+          <!-- Opsional: Jika menyimpan file PNG di folder lokal (assets/icon-merdeka.png atau Icon Merdeka Group_2.png), otomatis dipakai -->
+          <img src="assets/icon-merdeka.png" alt="Merdeka Icon" class="w-full h-full object-contain hidden"
+            onload="this.classList.remove('hidden'); this.parentElement.querySelector('svg').classList.add('hidden');"
+            onerror="if(!this.dataset.tried){this.dataset.tried='1'; this.src='Icon Merdeka Group_2.png';}" />
+          <!-- Vektor Presisi Merdeka Group (Cokelat Tembaga, Emas, Silver) -->
+          <svg viewBox="0 0 180 202" class="w-full h-full transition-transform duration-200 group-hover:scale-105" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Merdeka Group Logo">
+            <!-- Pita 1: Cokelat Tembaga (#8B4217) -->
+            <path d="M72.5 9.5C79.5 -0.8 93.8 -0.8 100.8 9.5L118.8 43.2C119.8 45.1 117.3 46.8 115.8 45.2C109.2 38.4 99.6 40.2 94.5 47.7L46.5 118.5C38.5 130.3 21.5 130.3 13.5 118.5L0.6 96.4C-0.5 94.5 2.0 92.8 3.4 94.4C9.5 101.2 18.2 99.6 23.3 92.1L72.5 9.5Z" fill="#8B4217"/>
+            <!-- Pita 2: Emas Zaitun (#B5A869) -->
+            <path d="M108.5 64.5C115.5 54.2 129.8 54.2 136.8 64.5L154.2 97.6C155.2 99.5 152.7 101.2 151.2 99.6C144.8 92.8 135.4 94.5 130.3 102.0L76.5 181.5C68.5 193.3 51.5 193.3 43.5 181.5L28.2 155.5C27.1 153.6 29.6 151.9 31.0 153.5C37.1 160.3 45.8 158.7 50.9 151.2L108.5 64.5Z" fill="#B5A869"/>
+            <!-- Elemen 3: Silver Teardrop (#A6A8AB) -->
+            <path d="M159.4 106.2C174.5 127.8 182.0 155.5 173.5 177.8C165.4 198.9 141.2 206.5 123.5 194.2C106.8 182.6 105.5 157.8 120.8 144.2C132.5 133.8 148.5 139.5 157.8 132.2C166.2 125.6 164.5 114.8 157.4 107.6C156.2 106.4 158.2 104.6 159.4 106.2Z" fill="#A6A8AB"/>
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <div class="text-lg sm:text-xl font-extrabold tracking-tight text-stone-700 dark:text-stone-100 group-hover:text-mms-brown transition-colors">
+            MERDEKA
+          </div>
+          <div class="text-[10px] sm:text-[11px] font-semibold tracking-[0.2em] text-stone-500 dark:text-stone-400 uppercase">
+            MINING SERVIS
+          </div>
+        </div>
+      </button>
+
+      <!-- Center Navigation Tabs (Desktop) -->
+      <nav class="hidden md:flex items-center gap-8 h-full">
+        <button id="nav-general" onclick="switchTab('general')"
+          class="nav-tab relative h-full flex items-center text-sm font-bold text-stone-900 dark:text-white transition-colors">
+          General Tracking
+          <span class="nav-indicator absolute bottom-3 left-0 right-0 h-[3px] rounded-full bg-mms-copper transition-all"></span>
+        </button>
+        <button id="nav-mms" onclick="switchTab('mms')"
+          class="nav-tab relative h-full flex items-center text-sm font-medium text-stone-500 hover:text-stone-900 dark:text-stone-400 dark:hover:text-white transition-colors">
+          MMS Tracking
+          <span class="nav-indicator hidden absolute bottom-3 left-0 right-0 h-[3px] rounded-full bg-mms-copper transition-all"></span>
+        </button>
+        <button id="nav-scm" onclick="switchTab('scm')"
+          class="nav-tab relative h-full flex items-center text-sm font-medium text-stone-500 hover:text-stone-900 dark:text-stone-400 dark:hover:text-white transition-colors">
+          SCM Tracking
+          <span class="nav-indicator hidden absolute bottom-3 left-0 right-0 h-[3px] rounded-full bg-mms-copper transition-all"></span>
+        </button>
+      </nav>
+
+      <!-- Right Controls: Live Sync + Quick Search + Theme + Region -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button onclick="forceRefresh()" title="Sinkronkan ulang dari Google Spreadsheet"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-stone-100 dark:bg-stone-800 hover:bg-amber-50 text-stone-700 dark:text-stone-200 border border-stone-200 dark:border-stone-700 transition-colors">
+          <span id="syncDot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span id="syncText" class="hidden sm:inline">Live Sync</span>
+          <svg id="syncIcon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+        </button>
+
+        <button onclick="focusQuickSearch()" aria-label="Pencarian Cepat"
+          class="p-2 rounded-full text-stone-600 dark:text-stone-300 hover:text-mms-copper hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+        </button>
+
+        <button onclick="toggleDarkMode()" aria-label="Ganti Tema"
+          class="p-2 rounded-full text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors">
+          <svg class="w-5 h-5 dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+          <svg class="w-5 h-5 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+        </button>
+
+        <div class="hidden lg:flex items-center gap-1.5 text-xs font-semibold text-stone-600 dark:text-stone-300 pl-1">
+          <svg class="w-4 h-4 text-stone-500" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M3.6 9h16.8M3.6 15h16.8M12 3a14.5 14.5 0 010 18M12 3a14.5 14.5 0 000 18" />
+          </svg>
+          <span>INDONESIA</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Tabs -->
+    <div class="md:hidden grid grid-cols-3 border-t border-stone-100 dark:border-stone-800 bg-white dark:bg-[#1B1815]">
+      <button id="mnav-general" onclick="switchTab('general')" class="py-2.5 text-xs font-bold text-mms-copper border-b-2 border-mms-copper">General Tracking</button>
+      <button id="mnav-mms" onclick="switchTab('mms')" class="py-2.5 text-xs font-medium text-stone-500 border-b-2 border-transparent">MMS Tracking</button>
+      <button id="mnav-scm" onclick="switchTab('scm')" class="py-2.5 text-xs font-medium text-stone-500 border-b-2 border-transparent">SCM Tracking</button>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- TAB 1: GENERAL TRACKING                                               -->
+  <!-- ===================================================================== -->
+  <main id="view-general" class="flex-1 flex flex-col">
+    <!-- Hero Banner + Floating Dual Pill Input (Nomor PR | Nomor PO) -->
+    <section class="hero-banner relative w-full py-12 sm:py-16 px-4">
+      <div class="max-w-4xl mx-auto">
+        <form onsubmit="handleGeneralSearch(event)"
+          class="bg-white dark:bg-[#24201C] rounded-2xl sm:rounded-full shadow-2xl border border-stone-200/90 dark:border-stone-700 p-2 sm:p-2.5 flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-0">
+          <!-- Input Nomor PR -->
+          <div class="flex-1 flex items-center gap-3 px-4 py-2">
+            <div class="w-9 h-9 rounded-xl bg-amber-50 dark:bg-stone-800 text-mms-copper flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+            </div>
+            <div class="flex-1 min-w-0">
+              <label for="inputPr" class="block text-[10px] font-bold uppercase tracking-wider text-stone-400">Nomor PR / PRF</label>
+              <input id="inputPr" type="text" placeholder="Nomor PR (contoh: 15941)"
+                class="w-full text-sm font-semibold text-stone-800 dark:text-stone-100 placeholder-stone-400 bg-transparent focus:outline-none" />
+            </div>
+            <button type="submit" title="Cari Nomor PR" class="p-2 text-stone-500 hover:text-mms-copper transition-colors">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="hidden sm:block w-px h-10 bg-stone-200 dark:bg-stone-700 mx-1"></div>
+          <div class="sm:hidden h-px w-full bg-stone-100 dark:bg-stone-800"></div>
+
+          <!-- Input Nomor PO -->
+          <div class="flex-1 flex items-center gap-3 px-4 py-2">
+            <div class="w-9 h-9 rounded-xl bg-amber-50 dark:bg-stone-800 text-mms-copper flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+              </svg>
+            </div>
+            <div class="flex-1 min-w-0">
+              <label for="inputPo" class="block text-[10px] font-bold uppercase tracking-wider text-stone-400">Nomor PO</label>
+              <input id="inputPo" type="text" placeholder="Nomor PO (contoh: 5997)"
+                class="w-full text-sm font-semibold text-stone-800 dark:text-stone-100 placeholder-stone-400 bg-transparent focus:outline-none" />
+            </div>
+            <button type="submit" title="Lacak Pengiriman"
+              class="px-4 py-2 rounded-full bg-mms-copper hover:bg-mms-brown text-white text-xs font-bold shadow-sm transition-colors flex items-center gap-1.5">
+              <span>Lacak</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SPAWN AREA: TABEL HASIL PELACAKAN PR / PO                           -->
+    <!-- =================================================================== -->
+    <section id="generalResultSection" class="hidden max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-8 animate-spawn">
+      <div class="bg-white dark:bg-[#1E1B18] rounded-2xl border border-stone-200 dark:border-stone-800 shadow-lg overflow-hidden">
+        <!-- Header Hasil -->
+        <div class="px-5 py-4 bg-mms-sand dark:bg-[#29231D] border-b border-stone-200 dark:border-stone-800 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <span class="w-2.5 h-8 rounded-full bg-mms-copper"></span>
+            <div>
+              <h2 class="text-base sm:text-lg font-extrabold text-stone-800 dark:text-white" id="resultTitle">Hasil Pelacakan PR / PO</h2>
+              <p class="text-xs text-stone-500 dark:text-stone-400" id="resultSubtitle">Status pengiriman real-time dari database Pronto MMS & SCM</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="exportCurrentGeneral('xlsx')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-stone-800 hover:bg-stone-100 text-stone-700 dark:text-stone-200 border border-stone-300 dark:border-stone-700 transition-colors">
+              Export Excel
+            </button>
+            <button onclick="exportCurrentGeneral('pdf')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-mms-brown hover:bg-mms-copper text-white transition-colors">
+              Export PDF
+            </button>
+            <button onclick="clearGeneralSearch()" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-stone-500 hover:text-stone-800 dark:hover:text-white transition-colors">
+              Tutup ✕
+            </button>
+          </div>
+        </div>
+
+        <!-- Loading -->
+        <div id="generalLoading" class="hidden py-12 text-center">
+          <div class="inline-block w-8 h-8 border-4 border-amber-200 border-t-mms-copper rounded-full animate-spin"></div>
+          <p class="mt-3 text-sm font-medium text-stone-600 dark:text-stone-300">Menelusuri database MMS & SCM...</p>
+        </div>
+
+        <!-- Kartu Ringkasan per PO -->
+        <div id="generalSummaryCards" class="p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 border-b border-stone-100 dark:border-stone-800 bg-stone-50/50 dark:bg-stone-900/30"></div>
+
+        <!-- Tabel Spawn Detail -->
+        <div class="table-scroll overflow-x-auto max-h-[520px]">
+          <table class="min-w-full text-left border-collapse text-xs">
+            <thead class="bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-200 uppercase font-bold sticky top-0 z-10 border-b border-stone-200 dark:border-stone-700">
+              <tr>
+                <th class="py-3 px-3">Server</th>
+                <th class="py-3 px-3">No PO</th>
+                <th class="py-3 px-3">PRF / PR</th>
+                <th class="py-3 px-3">General Status</th>
+                <th class="py-3 px-3">Progress</th>
+                <th class="py-3 px-3">KPI</th>
+                <th class="py-3 px-3">Item Code</th>
+                <th class="py-3 px-3 min-w-[220px]">Description</th>
+                <th class="py-3 px-3 text-right">Ord / Deliv</th>
+                <th class="py-3 px-3">Supplier</th>
+                <th class="py-3 px-3">Drop Point / Hub</th>
+                <th class="py-3 px-3">ATA / ATD DP</th>
+                <th class="py-3 px-3">Hub Transit</th>
+                <th class="py-3 px-3">ETA Site</th>
+                <th class="py-3 px-3">ATA Site</th>
+                <th class="py-3 px-3 min-w-[160px]">Remarks</th>
+              </tr>
+            </thead>
+            <tbody id="generalResultBody" class="divide-y divide-stone-100 dark:divide-stone-800"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TRACKING NAVIGATION CARDS & KPI OVERVIEW (Sesuai Mockup)            -->
+    <!-- =================================================================== -->
+    <section class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
+      <div class="flex items-center justify-between mb-6">
+        <div class="flex items-center gap-3.5">
+          <span class="w-9 h-[3px] rounded-full bg-mms-copper"></span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-stone-800 dark:text-white tracking-tight">Tracking</h2>
+        </div>
+        <button onclick="switchTab('mms')" class="inline-flex items-center gap-1 text-sm font-bold text-mms-copper hover:text-mms-brown transition-colors">
+          <span>Lihat Semua</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- 3 Kartu Tracking -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <button onclick="document.getElementById('inputPr').focus()"
+          class="card-gradient-warm group text-left p-5 rounded-2xl border border-stone-200/80 dark:border-stone-800 shadow-sm hover:shadow-md hover:border-amber-300 transition-all flex items-center justify-between gap-4">
+          <div class="flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-amber-100/70 dark:bg-stone-800 text-mms-copper flex items-center justify-center shrink-0">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+              </svg>
+            </div>
+            <div>
+              <div class="text-base font-bold text-stone-800 dark:text-white group-hover:text-mms-copper transition-colors">General Tracking</div>
+              <div class="text-xs text-stone-500 dark:text-stone-400 mt-0.5">Lacak status pengiriman PR & PO Anda</div>
+            </div>
+          </div>
+          <svg class="w-5 h-5 text-mms-copper shrink-0 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+          </svg>
+        </button>
+
+        <button onclick="switchTab('mms')"
+          class="card-gradient-warm group text-left p-5 rounded-2xl border border-stone-200/80 dark:border-stone-800 shadow-sm hover:shadow-md hover:border-amber-300 transition-all flex items-center justify-between gap-4">
+          <div class="flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-amber-100/70 dark:bg-stone-800 text-mms-copper flex items-center justify-center shrink-0">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+            </div>
+            <div>
+              <div class="text-base font-bold text-stone-800 dark:text-white group-hover:text-mms-copper transition-colors">MMS Tracking</div>
+              <div class="text-xs text-stone-500 dark:text-stone-400 mt-0.5">Lacak dokumen MMS (<span id="cardMmsCount">...</span>)</div>
+            </div>
+          </div>
+          <svg class="w-5 h-5 text-mms-copper shrink-0 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+          </svg>
+        </button>
+
+        <button onclick="switchTab('scm')"
+          class="card-gradient-warm group text-left p-5 rounded-2xl border border-stone-200/80 dark:border-stone-800 shadow-sm hover:shadow-md hover:border-amber-300 transition-all flex items-center justify-between gap-4">
+          <div class="flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-amber-100/70 dark:bg-stone-800 text-mms-copper flex items-center justify-center shrink-0">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+            </div>
+            <div>
+              <div class="text-base font-bold text-stone-800 dark:text-white group-hover:text-mms-copper transition-colors">SCM Tracking</div>
+              <div class="text-xs text-stone-500 dark:text-stone-400 mt-0.5">Lacak proses SCM (<span id="cardScmCount">...</span>)</div>
+            </div>
+          </div>
+          <svg class="w-5 h-5 text-mms-copper shrink-0 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- KPI Overview Strip -->
+      <div class="mt-8 grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <div class="p-4 rounded-2xl bg-stone-50 dark:bg-[#1E1B18] border border-stone-200/70 dark:border-stone-800">
+          <div class="text-xs font-semibold text-stone-500">Item Aktif / Outstanding</div>
+          <div id="kpiActive" class="text-2xl font-extrabold text-stone-800 dark:text-white mt-1">—</div>
+        </div>
+        <div class="p-4 rounded-2xl bg-sky-50/70 dark:bg-sky-950/30 border border-sky-200/70 dark:border-sky-900/50">
+          <div class="text-xs font-semibold text-sky-700 dark:text-sky-400">On Track</div>
+          <div id="kpiOnTrack" class="text-2xl font-extrabold text-sky-800 dark:text-sky-300 mt-1">—</div>
+        </div>
+        <div class="p-4 rounded-2xl bg-rose-50/70 dark:bg-rose-950/30 border border-rose-200/70 dark:border-rose-900/50">
+          <div class="text-xs font-semibold text-rose-700 dark:text-rose-400">Delayed (Lewat ETA Site)</div>
+          <div id="kpiDelayed" class="text-2xl font-extrabold text-rose-800 dark:text-rose-300 mt-1">—</div>
+        </div>
+        <div class="p-4 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-900/50">
+          <div class="text-xs font-semibold text-emerald-700 dark:text-emerald-400">Delivered / Completed</div>
+          <div id="kpiDelivered" class="text-2xl font-extrabold text-emerald-800 dark:text-emerald-300 mt-1">—</div>
+        </div>
+      </div>
+
+      <!-- Editorial Headline & Visual Banner (Sesuai Mockup) -->
+      <div class="mt-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-6 space-y-4">
+          <h1 class="text-3xl sm:text-5xl font-extrabold leading-[1.12] tracking-tight">
+            <span class="text-stone-800 dark:text-white block">Lacak Pengiriman,</span>
+            <span class="text-mms-copper block">Pantau Prosesnya</span>
+          </h1>
+          <p class="text-sm sm:text-base text-stone-600 dark:text-stone-300 italic leading-relaxed max-w-xl">
+            "Merdeka Mining Servis berkomitmen untuk memberikan layanan terbaik dalam mendukung kelancaran operasional konstruksi dan pertambangan Anda."
+          </p>
+        </div>
+
+        <div class="lg:col-span-6 relative">
+          <div class="relative rounded-2xl overflow-hidden shadow-xl border border-stone-200 dark:border-stone-800">
+            <img
+              src="https://images.unsplash.com/photo-1581092580497-e0d23cbdf1dc?auto=format&fit=crop&w=1200&q=80"
+              alt="Operasional Pertambangan Merdeka Mining Servis"
+              class="w-full h-64 sm:h-72 object-cover"
+            />
+            <div class="absolute inset-0 bg-gradient-to-tr from-stone-900/40 via-transparent to-mms-copper/20"></div>
+            <div class="absolute bottom-3 left-3 right-3 bg-white/95 dark:bg-stone-900/95 backdrop-blur px-4 py-2.5 rounded-xl flex items-center justify-between text-xs">
+              <span class="font-bold text-stone-800 dark:text-stone-100">Sinkronisasi Google Spreadsheet</span>
+              <span class="font-semibold text-mms-copper" id="lastSyncBanner">Menunggu koneksi...</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- TAB 2 & 3: MMS TRACKING & SCM TRACKING (Full Sort + Filter + Search)  -->
+  <!-- ===================================================================== -->
+  <section id="view-table" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 animate-spawn">
+    <!-- Header Halaman Tabel -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+      <div>
+        <div class="flex items-center gap-2.5">
+          <span class="w-7 h-[3px] rounded-full bg-mms-copper"></span>
+          <span id="tableBadge" class="text-xs font-extrabold uppercase tracking-wider text-mms-copper">SHEET: PRONTO MMS 2024-2026</span>
+        </div>
+        <h2 id="tableHeading" class="text-2xl sm:text-3xl font-extrabold text-stone-800 dark:text-white mt-1">MMS Tracking</h2>
+        <p id="tableSubheading" class="text-xs sm:text-sm text-stone-500 dark:text-stone-400 mt-0.5">Filter, urutkan, dan cari data PO di seluruh kolom secara instan.</p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5">
+        <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-stone-100 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-xs font-semibold text-stone-700 dark:text-stone-200 cursor-pointer select-none">
+          <input id="toggleCompleted" type="checkbox" onchange="handleToggleCompleted()" class="rounded text-mms-copper focus:ring-mms-copper" />
+          <span>Sertakan Completed</span>
+        </label>
+
+        <button onclick="resetAllTableFilters()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-white dark:bg-stone-800 hover:bg-stone-100 text-stone-700 dark:text-stone-200 border border-stone-300 dark:border-stone-700 transition-colors">
+          Reset Filter
+        </button>
+
+        <button onclick="exportFilteredTable('xlsx')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-mms-copper hover:bg-mms-brown text-white shadow-sm transition-colors">
+          Excel (.xlsx)
+        </button>
+
+        <button onclick="exportFilteredTable('csv')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-stone-800 hover:bg-stone-900 text-white transition-colors">
+          CSV
+        </button>
+
+        <button onclick="exportFilteredTable('pdf')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-800 hover:bg-amber-900 text-white transition-colors">
+          PDF
+        </button>
+      </div>
+    </div>
+
+    <!-- Global Search & Multi-Filter -->
+    <div class="bg-mms-sand dark:bg-[#1E1B18] p-4 rounded-2xl border border-stone-200/90 dark:border-stone-800 mb-5 space-y-3">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+        <!-- Global Search Semua Kolom -->
+        <div class="md:col-span-5 relative">
+          <svg class="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+          <input id="globalTableSearch" type="text" oninput="applyTableFilters()"
+            placeholder="Cari cepat di SEMUA kolom (PO, PR, Item, Deskripsi, Supplier, Remarks...)"
+            class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white dark:bg-stone-900 border border-stone-300 dark:border-stone-700 text-xs font-medium text-stone-800 dark:text-stone-100 focus:outline-none focus:border-mms-copper" />
+        </div>
+
+        <div class="md:col-span-2">
+          <select id="filterKpi" onchange="applyTableFilters()"
+            class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-stone-900 border border-stone-300 dark:border-stone-700 text-xs font-semibold text-stone-700 dark:text-stone-200 focus:outline-none focus:border-mms-copper">
+            <option value="">Semua KPI Status</option>
+            <option value="On Track">On Track</option>
+            <option value="Delayed">Delayed</option>
+            <option value="Delivered">Delivered</option>
+            <option value="Cancelled">Cancelled</option>
+          </select>
+        </div>
+
+        <div class="md:col-span-3">
+          <select id="filterGenStatus" onchange="applyTableFilters()"
+            class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-stone-900 border border-stone-300 dark:border-stone-700 text-xs font-semibold text-stone-700 dark:text-stone-200 focus:outline-none focus:border-mms-copper">
+            <option value="">Semua General Status</option>
+          </select>
+        </div>
+
+        <div class="md:col-span-2">
+          <select id="filterProject" onchange="applyTableFilters()"
+            class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-stone-900 border border-stone-300 dark:border-stone-700 text-xs font-semibold text-stone-700 dark:text-stone-200 focus:outline-none focus:border-mms-copper">
+            <option value="">Semua Project</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-stone-600 dark:text-stone-400 pt-1">
+        <div>
+          Menampilkan <span id="filteredCount" class="font-extrabold text-stone-900 dark:text-white">0</span> dari
+          <span id="totalSourceCount" class="font-bold text-stone-800 dark:text-stone-200">0</span> baris data.
+          <span class="hidden sm:inline text-stone-400 ml-2">• Klik judul kolom untuk Sort atau ketik filter di bawah header kolom.</span>
+        </div>
+        <div id="activeSortLabel" class="font-semibold text-mms-copper"></div>
+      </div>
+    </div>
+
+    <!-- Main Data Table -->
+    <div class="bg-white dark:bg-[#1E1B18] rounded-2xl border border-stone-200 dark:border-stone-800 shadow-sm overflow-hidden">
+      <div class="table-scroll overflow-x-auto max-h-[620px]">
+        <table class="min-w-full text-left border-collapse text-xs">
+          <thead class="bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-200 sticky top-0 z-20 border-b border-stone-200 dark:border-stone-700">
+            <tr id="tableSortHeaders" class="uppercase font-bold select-none"></tr>
+            <tr id="tableColFilters" class="bg-stone-50 dark:bg-stone-900 border-t border-stone-200 dark:border-stone-700"></tr>
+          </thead>
+          <tbody id="mainTableBody" class="divide-y divide-stone-100 dark:divide-stone-800"></tbody>
+        </table>
+      </div>
+
+      <!-- Pagination -->
+      <div class="px-4 py-3 bg-stone-50 dark:bg-stone-900/70 border-t border-stone-200 dark:border-stone-800 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div class="flex items-center gap-2">
+          <span class="text-stone-500">Baris per halaman:</span>
+          <select id="pageSizeSelect" onchange="changePageSize()" class="px-2 py-1 rounded-lg border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800 font-semibold">
+            <option value="25">25</option>
+            <option value="50" selected>50</option>
+            <option value="100">100</option>
+            <option value="250">250</option>
+          </select>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button onclick="prevPage()" id="btnPrevPage" class="px-3 py-1.5 rounded-lg border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800 hover:bg-stone-100 disabled:opacity-40 font-semibold">
+            ← Sebelumnya
+          </button>
+          <span id="pageIndicator" class="font-bold text-stone-700 dark:text-stone-200 px-2">Hal 1 / 1</span>
+          <button onclick="nextPage()" id="btnNextPage" class="px-3 py-1.5 rounded-lg border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800 hover:bg-stone-100 disabled:opacity-40 font-semibold">
+            Berikutnya →
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Detail Modal (Klik baris tabel untuk melihat rincian lengkap) -->
+  <div id="detailModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target===this) closeDetailModal()">
+    <div class="bg-white dark:bg-[#1E1B18] rounded-2xl max-w-3xl w-full max-h-[88vh] flex flex-col shadow-2xl border border-stone-200 dark:border-stone-700 animate-spawn">
+      <div class="px-6 py-4 border-b border-stone-200 dark:border-stone-800 flex items-center justify-between">
+        <div>
+          <span id="modalBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-mms-brown text-white">DETAIL</span>
+          <h3 id="modalTitle" class="text-lg font-extrabold mt-1">Detail Pengiriman</h3>
+        </div>
+        <button onclick="closeDetailModal()" class="w-8 h-8 rounded-full hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center justify-center text-stone-500">✕</button>
+      </div>
+      <div id="modalBody" class="p-6 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 px-4 py-3 rounded-xl bg-stone-900 text-white text-xs font-semibold shadow-xl">
+    <span id="toastMsg">Data diperbarui</span>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION JAVASCRIPT (Anti-CORS Fetch + JSONP + Table Engine)       -->
+  <!-- ===================================================================== -->
+  <script>
+    const TABLE_COLUMNS = [
+      { key: 'poNo', label: 'No PO', minW: '95px' },
+      { key: 'prNo', label: 'PRF / PR', minW: '95px' },
+      { key: 'kpiStatus', label: 'KPI Status', minW: '105px' },
+      { key: 'generalStatus', label: 'General Status', minW: '155px' },
+      { key: 'progress', label: 'Progress', minW: '105px' },
+      { key: 'prioritas', label: 'Prioritas', minW: '80px' },
+      { key: 'department', label: 'Department', minW: '130px' },
+      { key: 'user', label: 'User', minW: '140px' },
+      { key: 'projectCode', label: 'Project Code', minW: '110px' },
+      { key: 'mainProject', label: 'Main Project', minW: '160px' },
+      { key: 'projectDesc', label: 'Project Desc', minW: '170px' },
+      { key: 'allocation', label: 'Allocation', minW: '140px' },
+      { key: 'orderDate', label: 'Order Date', minW: '105px' },
+      { key: 'buyer', label: 'Buyer', minW: '130px' },
+      { key: 'supplier', label: 'Supplier Name', minW: '190px' },
+      { key: 'prontoStatus', label: 'PR/PO Status', minW: '125px' },
+      { key: 'itemCode', label: 'Item Code', minW: '130px' },
+      { key: 'description', label: 'Description', minW: '240px' },
+      { key: 'orderedQty', label: 'Ord Qty', minW: '80px', align: 'right' },
+      { key: 'backorderQty', label: 'BO Qty', minW: '80px', align: 'right' },
+      { key: 'deliveredQty', label: 'Deliv Qty', minW: '85px', align: 'right' },
+      { key: 'uom', label: 'UOM', minW: '65px' },
+      { key: 'dropPoint', label: 'Drop Point Hub', minW: '125px' },
+      { key: 'ataDp', label: 'ATA DP', minW: '100px' },
+      { key: 'atdDp', label: 'ATD DP', minW: '100px' },
+      { key: 'hubTransit', label: 'Hub Transit', minW: '115px' },
+      { key: 'ataHt', label: 'ATA HT', minW: '100px' },
+      { key: 'atdHt', label: 'ATD HT', minW: '100px' },
+      { key: 'etaSite', label: 'ETA Site', minW: '105px' },
+      { key: 'ataSite', label: 'ATA Site', minW: '105px' },
+      { key: 'remark1', label: 'Remark 1', minW: '180px' },
+      { key: 'remark2', label: 'Remark 2', minW: '160px' }
+    ];
+
+    let currentTab = 'general';
+    let mmsItems = [];
+    let scmItems = [];
+    let generalSearchItems = [];
+    let filteredItems = [];
+    let columnFilters = {};
+    let sortKey = 'etaSite';
+    let sortDir = 'asc';
+    let currentPage = 1;
+    let pageSize = 50;
+
+    // Sample data bawaan sesuai file Excel Anda (aktif sebelum APPS_SCRIPT_URL dipasang)
+    const SAMPLE_DATA = {
+      stats: {
+        all: { total: 43328, active: 2993, onTrack: 2140, delayed: 853, delivered: 40175, cancelled: 160 },
+        mms: { total: 20056, active: 2868, onTrack: 2050, delayed: 818, delivered: 17117, cancelled: 71 },
+        scm: { total: 23272, active: 125, onTrack: 90, delayed: 35, delivered: 23058, cancelled: 89 }
+      },
+      items: [
+        {
+          id: 'MMS-2', rowNum: 2, source: 'MMS', poNo: '15938', poNote: 'ORIGINAL', prNo: '15938',
+          user: 'WURRY KURNIA PUTRA', department: 'IT', generalStatus: 'COMPLETED', progress: 100,
+          prioritas: 'P.00', projectCode: '51319011', mainProject: '23KM OHR Extension to IMIP - Phase II',
+          projectDesc: 'MMS PROJECT INDIRECT - ICT SPARES', allocation: 'ICT, Communication, and Internet',
+          orderDate: '2023-12-12', buyer: 'REDITE PRATAMA', supplier: 'INTISARI KOMPUTINDO PT',
+          prontoStatus: 'Completed', itemCode: '5805-03-189639', description: 'Samsung Galaxy A23 5G, 8/128 GB, Black',
+          orderedQty: 1, backorderQty: 0, deliveredQty: 1, uom: 'UNIT', dropPoint: 'JAKARTA',
+          ataDp: '2024-01-09', atdDp: '2024-01-10', hubTransit: 'MAKASSAR', ataHt: '2024-01-16',
+          atdHt: '2024-01-18', etaSite: '2024-01-22', ataSite: '2024-01-22', remark1: 'GIHON MAS V.2',
+          remark2: '', kpiStatus: 'Delivered'
+        },
+        {
+          id: 'MMS-3', rowNum: 3, source: 'MMS', poNo: '15941', poNote: 'ORIGINAL', prNo: '15941',
+          user: 'WURRY KURNIA PUTRA', department: 'IT', generalStatus: 'HUB MAKASSAR', progress: 65,
+          prioritas: 'P.01', projectCode: '51308197', mainProject: '23KM OHR Extension to IMIP - Phase II',
+          projectDesc: 'WORKSHOP GFM', allocation: 'ICT, Communication, and Internet',
+          orderDate: '2023-12-13', buyer: 'REDITE PRATAMA', supplier: 'BHINNEKA MENTARI DIMENSI PT',
+          prontoStatus: 'Goods Updated', itemCode: '7021-03-190509', description: 'DELL MOBILE PRECISION 3581',
+          orderedQty: 1, backorderQty: 1, deliveredQty: 0, uom: 'EA', dropPoint: 'JAKARTA',
+    // ==================== ANTI-CORS FAST JSONP + FETCH ====================
+    async function callApi(params) {
+      const isConfigured = APPS_SCRIPT_URL && APPS_SCRIPT_URL.startsWith('https://');
+      if (!isConfigured) {
+        return new Promise((resolve) => {
+          setTimeout(() => {
+            if (params.action === 'searchTracking') {
+              const pr = (params.pr || '').toLowerCase();
+              const po = (params.po || '').toLowerCase();
+              const matched = SAMPLE_DATA.items.filter(it =>
+                (pr ? it.prNo.toLowerCase().includes(pr) : true) &&
+                (po ? it.poNo.toLowerCase().includes(po) : true)
+              );
+              resolve({ ok: true, demo: true, items: matched, count: matched.length, updatedAt: 'Demo Mode' });
+            } else if (params.action === 'getSheetData') {
+              const src = params.source || 'MMS';
+              const items = SAMPLE_DATA.items.filter(it => it.source === src);
+              resolve({ ok: true, demo: true, source: src, items, updatedAt: 'Demo Mode' });
+            } else {
+              resolve({ ok: true, demo: true, stats: SAMPLE_DATA.stats, updatedAt: 'Demo Mode' });
+            }
+          }, 150);
+        });
+      }
+
+      const qs = new URLSearchParams(params).toString();
+      const url = APPS_SCRIPT_URL + (APPS_SCRIPT_URL.includes('?') ? '&' : '?') + qs;
+
+      // Langsung gunakan JSONP untuk Google Apps Script (menghindari preflight/redirect delay)
+      try {
+        const data = await jsonpRequest(url);
+        if (data && data.ok) return data;
+      } catch (e) {
+        // Fallback ke standard fetch jika JSONP terblokir
+      }
+
+      const res = await fetch(url, { method: 'GET', redirect: 'follow' });
+      return await res.json();
+    }
+
+    function jsonpRequest(url) {
+      return new Promise((resolve, reject) => {
+        const cbName = 'mmsCb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+        const script = document.createElement('script');
+        const timeout = setTimeout(() => {
+          cleanup();
+          reject(new Error('Timeout koneksi ke Google Spreadsheet'));
+        }, 20000);
+
+        function cleanup() {
+          clearTimeout(timeout);
+          delete window[cbName];
+          if (script.parentNode) script.parentNode.removeChild(script);
+        }
+
+        window[cbName] = function(data) {
+          cleanup();
+          resolve(data);
+        };
+
+        script.src = url + (url.includes('?') ? '&' : '?') + 'callback=' + cbName;
+        script.onerror = () => {
+          cleanup();
+          reject(new Error('Gagal memuat JSONP dari Apps Script'));
+        };
+        document.body.appendChild(script);
+      });
+    }
+
+    // ==================== INITIALIZATION & FAST SYNC ====================
+    document.addEventListener('DOMContentLoaded', () => {
+      if (localStorage.getItem('mms_theme') === 'dark') {
+        document.documentElement.classList.add('dark');
+      }
+      buildTableHeaders();
+      loadCachedAll();
+      fetchBootstrapData(false);
+
+      // Prefetch data MMS di background setelah 1.2 detik agar saat tab MMS diklik langsung instan
+      setTimeout(() => {
+        if (!mmsItems.length) prefetchSheetBackground('MMS');
+      }, 1200);
+
+      setInterval(() => {
+        fetchBootstrapData(true);
+        if (currentTab === 'mms' || currentTab === 'scm') {
+          loadSheetTable(currentTab.toUpperCase(), true);
+        }
+      }, AUTO_REFRESH_MS);
+    });
+
+    function loadCachedAll() {
+      try {
+        const cachedBoot = localStorage.getItem(CACHE_KEYS.BOOTSTRAP);
+        if (cachedBoot) applyBootstrap(JSON.parse(cachedBoot), true);
+
+        const cachedMms = localStorage.getItem(CACHE_KEYS.MMS);
+        if (cachedMms) mmsItems = JSON.parse(cachedMms);
+
+        const cachedScm = localStorage.getItem(CACHE_KEYS.SCM);
+        if (cachedScm) scmItems = JSON.parse(cachedScm);
+      } catch (e) {}
+    }
+
+    async function prefetchSheetBackground(source) {
+      try {
+        const res = await callApi({ action: 'getSheetData', source, includeCompleted: 'false' });
+        if (res && res.ok && Array.isArray(res.items)) {
+          if (source === 'MMS') {
+            mmsItems = res.items;
+            try { localStorage.setItem(CACHE_KEYS.MMS, JSON.stringify(res.items)); } catch (e) {}
+          } else {
+            scmItems = res.items;
+            try { localStorage.setItem(CACHE_KEYS.SCM, JSON.stringify(res.items)); } catch (e) {}
+          }
+          if (currentTab.toUpperCase() === source) {
+            populateDropdownFilters();
+            applyTableFilters();
+          }
+        }
+      } catch (e) {}
+    }
+
+    async function fetchBootstrapData(silent) {
+      setSyncState('loading');
+      try {
+        const res = await callApi({ action: 'getBootstrap' });
+        if (!res.ok) throw new Error(res.error || 'Gagal memuat data');
+        applyBootstrap(res, false);
+        try {
+          localStorage.setItem(CACHE_KEYS.BOOTSTRAP, JSON.stringify(res));
+        } catch (e) {}
+        setSyncState('online', res.demo ? 'Demo Mode' : res.updatedAt);
+        if (!silent && !res.demo) showToast('Terhubung ke Google Spreadsheet Real-Time');
+      } catch (err) {
+        setSyncState('error');
+        if (!silent) showToast('Gagal terhubung ke spreadsheet: ' + err.message);
+      }
+    }
+
+    function applyBootstrap(res, fromCache) {
+      if (res.stats) {
+        const all = res.stats.all || {};
+        document.getElementById('kpiActive').textContent = Number(all.active || 0).toLocaleString('id-ID');
+        document.getElementById('kpiOnTrack').textContent = Number(all.onTrack || 0).toLocaleString('id-ID');
+        document.getElementById('kpiDelayed').textContent = Number(all.delayed || 0).toLocaleString('id-ID');
+        document.getElementById('kpiDelivered').textContent = Number(all.delivered || 0).toLocaleString('id-ID');
+        if (res.stats.mms) document.getElementById('cardMmsCount').textContent = `${Number(res.stats.mms.active || 0).toLocaleString('id-ID')} aktif`;
+        if (res.stats.scm) document.getElementById('cardScmCount').textContent = `${Number(res.stats.scm.active || 0).toLocaleString('id-ID')} aktif`;
+      }
+      if (fromCache) {
+        document.getElementById('lastSyncBanner').textContent = 'Cache lokal dimuat...';
+      }
+    }
+
+    async function forceRefresh() {
+      await fetchBootstrapData(false);
+      if (currentTab === 'mms') await loadSheetTable('MMS', true);
+      if (currentTab === 'scm') await loadSheetTable('SCM', true);
+    }
+
+    function setSyncState(state, timeStr) {
+      const dot = document.getElementById('syncDot');
+      const txt = document.getElementById('syncText');
+      const icon = document.getElementById('syncIcon');
+      const banner = document.getElementById('lastSyncBanner');
+
+      if (state === 'loading') {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-500 animate-ping';
+        txt.textContent = 'Syncing...';
+        icon.classList.add('animate-spin');
+      } else if (state === 'online') {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+        txt.textContent = timeStr === 'Demo Mode' ? 'Demo Mode' : 'Live Sync';
+        icon.classList.remove('animate-spin');
+        if (banner) banner.textContent = timeStr === 'Demo Mode' ? 'Mode Demo (Pasang URL /exec untuk Live)' : 'Update: ' + timeStr;
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-rose-500';
+        txt.textContent = 'Offline';
+        icon.classList.remove('animate-spin');
+      }
+    }
+
+    // ==================== NAVIGATION ====================
+    function switchTab(tab) {
+      currentTab = tab;
+      ['general', 'mms', 'scm'].forEach(t => {
+        const btn = document.getElementById('nav-' + t);
+        const ind = btn?.querySelector('.nav-indicator');
+        const mbtn = document.getElementById('mnav-' + t);
+        if (t === tab) {
+          btn?.classList.add('font-bold', 'text-stone-900', 'dark:text-white');
+          btn?.classList.remove('font-medium', 'text-stone-500');
+          ind?.classList.remove('hidden');
+          mbtn?.classList.add('font-bold', 'text-mms-copper', 'border-mms-copper');
+          mbtn?.classList.remove('font-medium', 'text-stone-500', 'border-transparent');
+        } else {
+          btn?.classList.remove('font-bold', 'text-stone-900', 'dark:text-white');
+          btn?.classList.add('font-medium', 'text-stone-500');
+          ind?.classList.add('hidden');
+          mbtn?.classList.remove('font-bold', 'text-mms-copper', 'border-mms-copper');
+          mbtn?.classList.add('font-medium', 'text-stone-500', 'border-transparent');
+        }
+      });
+
+      const viewGeneral = document.getElementById('view-general');
+      const viewTable = document.getElementById('view-table');
+
+      if (tab === 'general') {
+        viewGeneral.classList.remove('hidden');
+        viewTable.classList.add('hidden');
+      } else {
+        viewGeneral.classList.add('hidden');
+        viewTable.classList.remove('hidden');
+        const isMms = tab === 'mms';
+        document.getElementById('tableBadge').textContent = isMms ? 'SHEET: PRONTO MMS 2024-2026' : 'SHEET: PRONTO SCM 2023-2026';
+        document.getElementById('tableHeading').textContent = isMms ? 'MMS Tracking' : 'SCM Tracking';
+        document.getElementById('tableSubheading').textContent = isMms
+          ? 'Monitoring seluruh dokumen & item PO pada server Pronto MMS.'
+          : 'Monitoring seluruh dokumen & item PO pada server Pronto SCM.';
+        columnFilters = {};
+        currentPage = 1;
+        buildTableHeaders();
+        loadSheetTable(tab.toUpperCase(), false);
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function focusQuickSearch() {
+      if (currentTab === 'general') {
+        document.getElementById('inputPr').focus();
+      } else {
+        document.getElementById('globalTableSearch').focus();
+      }
+    }
+
+    // ==================== GENERAL TRACKING (PR / PO SPAWN) ====================
+    async function handleGeneralSearch(e) {
+      e.preventDefault();
+      const pr = document.getElementById('inputPr').value.trim();
+      const po = document.getElementById('inputPo').value.trim();
+
+      if (!pr && !po) {
+      // Cari dulu di memori lokal jika sudah ter-cache agar hasil muncul 0 detik!
+      const localPool = [...mmsItems, ...scmItems];
+      if (localPool.length > 0) {
+        const prLow = pr.toLowerCase();
+        const poLow = po.toLowerCase();
+        const instantHits = localPool.filter(it =>
+          (prLow ? String(it.prNo || '').toLowerCase().includes(prLow) : true) &&
+          (poLow ? String(it.poNo || '').toLowerCase().includes(poLow) : true)
+        );
+        if (instantHits.length > 0) {
+          loading.classList.add('hidden');
+          generalSearchItems = instantHits;
+          document.getElementById('resultSubtitle').textContent =
+            `Ditemukan ${instantHits.length} item aktif (memverifikasi data terbaru ke server...)`;
+          renderGeneralSpawnResult(instantHits);
+        }
+      }
+
+      try {
+        const res = await callApi({ action: 'searchTracking', pr, po });
+        loading.classList.add('hidden');
+        if (!res.ok) throw new Error(res.error || 'Pencarian gagal');
+
+        generalSearchItems = res.items || [];
+        document.getElementById('resultSubtitle').textContent =
+          `Ditemukan ${generalSearchItems.length} item dari sheet Pronto MMS & Pronto SCM`;
+
+        renderGeneralSpawnResult(generalSearchItems);
+        section.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      } catch (err) {
+        loading.classList.add('hidden');
+        body.innerHTML = `<tr><td colspan="16" class="py-8 text-center text-rose-600 font-semibold">Error: ${escapeHtml(err.message)}</td></tr>`;
+      }
+    }
+
+    function renderGeneralSpawnResult(items) {
+      const cards = document.getElementById('generalSummaryCards');
+      const body = document.getElementById('generalResultBody');
+
+      if (!items.length) {
+        cards.innerHTML = '';
+        body.innerHTML = `
+          <tr>
+            <td colspan="16" class="py-10 text-center text-stone-500">
+              <div class="font-bold text-stone-700 dark:text-stone-300 text-sm">Nomor PR / PO tidak ditemukan</div>
+              <div class="text-xs mt-1">Periksa kembali nomor PR atau PO Anda dan pastikan tidak ada spasi berlebih.</div>
+            </td>
+          </tr>`;
+        return;
+      }
+
+      const poGroups = {};
+      items.forEach(it => {
+        const key = `${it.source}-${it.poNo}`;
+        if (!poGroups[key]) {
+          poGroups[key] = {
+            source: it.source,
+            poNo: it.poNo,
+            prNo: it.prNo,
+            supplier: it.supplier,
+            count: 0,
+            avgProg: 0,
+            etaSite: it.etaSite,
+            generalStatus: it.generalStatus,
+            kpiStatus: it.kpiStatus
+          };
+        }
+        poGroups[key].count++;
+        poGroups[key].avgProg += Number(it.progress || 0);
+        if (it.kpiStatus === 'Delayed') poGroups[key].kpiStatus = 'Delayed';
+      });
+
+      cards.innerHTML = Object.values(poGroups).slice(0, 8).map(g => {
+        const pct = Math.round(g.avgProg / g.count);
+        return `
+          <div class="p-3.5 rounded-xl bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 shadow-xs space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2 py-0.5 rounded text-[10px] font-extrabold ${g.source === 'MMS' ? 'bg-amber-100 text-mms-copper' : 'bg-stone-200 text-stone-800'}">${g.source} • PO #${escapeHtml(g.poNo)}</span>
+              ${renderKpiBadge(g.kpiStatus)}
+            </div>
+            <div class="text-xs font-bold text-stone-800 dark:text-stone-100 truncate" title="${escapeHtml(g.supplier)}">${escapeHtml(g.supplier || '-')}</div>
+            <div class="text-[11px] text-stone-500 dark:text-stone-400 truncate">PR: ${escapeHtml(g.prNo || '-')} • ${g.count} Item</div>
+            <div>
+              <div class="flex justify-between text-[10px] font-bold text-stone-600 dark:text-stone-300 mb-1">
+                <span>${escapeHtml(g.generalStatus || '-')}</span>
+                <span>${pct}%</span>
+              </div>
+              <div class="w-full h-1.5 bg-stone-100 dark:bg-stone-700 rounded-full overflow-hidden">
+                <div class="h-full bg-mms-copper rounded-full" style="width: ${pct}%"></div>
+              </div>
+            </div>
+            <div class="text-[11px] text-stone-500 flex justify-between pt-0.5 border-t border-stone-100 dark:border-stone-700">
+              <span>ETA Site:</span>
+              <span class="font-bold text-stone-700 dark:text-stone-200">${escapeHtml(g.etaSite || '-')}</span>
+            </div>
+          </div>`;
+      }).join('');
+
+      body.innerHTML = items.map((it, idx) => {
+        const pct = Math.min(100, Number(it.progress || 0));
+        return `
+          <tr onclick="openDetailModal(generalSearchItems[${idx}])" class="cursor-pointer hover:bg-amber-50/40 dark:hover:bg-stone-800/60 transition-colors">
+            <td class="py-2.5 px-3 font-extrabold ${it.source === 'MMS' ? 'text-mms-copper' : 'text-stone-700 dark:text-stone-300'}">${it.source}</td>
+            <td class="py-2.5 px-3 font-bold text-stone-900 dark:text-white">${escapeHtml(it.poNo)}</td>
+            <td class="py-2.5 px-3 font-semibold text-stone-700 dark:text-stone-300">${escapeHtml(it.prNo)}</td>
+            <td class="py-2.5 px-3 font-semibold text-stone-800 dark:text-stone-200 whitespace-nowrap">${escapeHtml(it.generalStatus)}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap">
+              <div class="flex items-center gap-2">
+                <div class="w-14 h-1.5 bg-stone-200 dark:bg-stone-700 rounded-full overflow-hidden">
+                  <div class="h-full bg-mms-copper" style="width: ${pct}%"></div>
+                </div>
+                <span class="font-bold text-stone-700 dark:text-stone-300">${pct}%</span>
+              </div>
+            </td>
+            <td class="py-2.5 px-3 whitespace-nowrap">${renderKpiBadge(it.kpiStatus)}</td>
+            <td class="py-2.5 px-3 font-mono text-[11px] text-stone-600 dark:text-stone-400 whitespace-nowrap">${escapeHtml(it.itemCode)}</td>
+            <td class="py-2.5 px-3 text-stone-800 dark:text-stone-100 font-medium">${escapeHtml(it.description)}</td>
+            <td class="py-2.5 px-3 text-right whitespace-nowrap font-semibold">${it.orderedQty} / ${it.deliveredQty} ${escapeHtml(it.uom)}</td>
+            <td class="py-2.5 px-3 text-stone-700 dark:text-stone-300">${escapeHtml(it.supplier)}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap">${escapeHtml(it.dropPoint || '-')}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap text-stone-600 dark:text-stone-400">${escapeHtml(it.ataDp || '-')} / ${escapeHtml(it.atdDp || '-')}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap">${escapeHtml(it.hubTransit || '-')}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap font-bold text-stone-800 dark:text-stone-100">${escapeHtml(it.etaSite || '-')}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap font-bold text-emerald-700 dark:text-emerald-400">${escapeHtml(it.ataSite || '-')}</td>
+            <td class="py-2.5 px-3 text-stone-600 dark:text-stone-400">${escapeHtml([it.remark1, it.remark2].filter(Boolean).join(' | ') || '-')}</td>
+          </tr>`;
+      }).join('');
+    }
+
+    function clearGeneralSearch() {
+      document.getElementById('generalResultSection').classList.add('hidden');
+      document.getElementById('inputPr').value = '';
+      document.getElementById('inputPo').value = '';
+    }
+
+    function exportCurrentGeneral(fmt) {
+      downloadExport(generalSearchItems, 'Merdeka_Tracking_PR_PO', fmt);
+    }
+
+    // ==================== MMS & SCM TABLE (SORT + FILTER + SEARCH) ====================
+    async function loadSheetTable(source, force) {
+      const includeCompleted = document.getElementById('toggleCompleted')?.checked || false;
+      const existing = source === 'MMS' ? mmsItems : scmItems;
+      if (existing.length > 0) {
+        populateDropdownFilters();
+        applyTableFilters();
+        if (!force) {
+          // Tetap perbarui di background secara diam-diam
+          prefetchSheetBackground(source);
+          return;
+        }
+      } else {
+        document.getElementById('mainTableBody').innerHTML = `
+          <tr>
+            <td colspan="${TABLE_COLUMNS.length}" class="py-12 text-center">
+              <div class="inline-block w-8 h-8 border-4 border-amber-200 border-t-mms-copper rounded-full animate-spin"></div>
+              <div class="mt-2 text-xs font-semibold text-stone-500">Memuat data ${source} dari Google Spreadsheet...</div>
+            </td>
+          </tr>`;
+      }
+
+      try {
+        const res = await callApi({
+          action: 'getSheetData',
+          source,
+          includeCompleted: includeCompleted ? 'true' : 'false'
+        });
+        if (!res.ok) throw new Error(res.error || 'Gagal memuat tabel');
+        if (source === 'MMS') {
+          mmsItems = res.items || [];
+          if (!includeCompleted) {
+            try { localStorage.setItem(CACHE_KEYS.MMS, JSON.stringify(mmsItems)); } catch (e) {}
+          }
+        } else {
+          scmItems = res.items || [];
+          if (!includeCompleted) {
+            try { localStorage.setItem(CACHE_KEYS.SCM, JSON.stringify(scmItems)); } catch (e) {}
+          }
+        }
+        populateDropdownFilters();
+        applyTableFilters();
+      } catch (err) {
+        showToast('Gagal memuat data ' + source + ': ' + err.message);
+      }
+    }
+
+    function buildTableHeaders() {
+      const sortRow = document.getElementById('tableSortHeaders');
+      const filterRow = document.getElementById('tableColFilters');
+
+      sortRow.innerHTML = TABLE_COLUMNS.map(col => {
+        const isSorted = sortKey === col.key;
+        const arrow = isSorted ? (sortDir === 'asc' ? ' ▲' : ' ▼') : ' ⇅';
+        return `
+          <th onclick="toggleSort('${col.key}')" style="min-width: ${col.minW}"
+            class="py-2.5 px-3 cursor-pointer hover:bg-stone-200/70 dark:hover:bg-stone-700/70 transition-colors whitespace-nowrap ${col.align === 'right' ? 'text-right' : 'text-left'}">
+            <span>${col.label}</span>
+            <span class="text-[10px] ${isSorted ? 'text-mms-copper' : 'text-stone-400'}">${arrow}</span>
+          </th>`;
+      }).join('');
+
+      filterRow.innerHTML = TABLE_COLUMNS.map(col => `
+        <th class="p-1.5">
+          <input type="text"
+            value="${escapeHtml(columnFilters[col.key] || '')}"
+            oninput="updateColumnFilter('${col.key}', this.value)"
+            placeholder="Filter..."
+            class="w-full px-2 py-1 rounded border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 text-[11px] font-normal text-stone-700 dark:text-stone-200 focus:outline-none focus:border-mms-copper" />
+        </th>
+      `).join('');
+    }
+
+    function populateDropdownFilters() {
+      const sourceItems = currentTab === 'mms' ? mmsItems : scmItems;
+      const genStatuses = [...new Set(sourceItems.map(i => i.generalStatus).filter(Boolean))].sort();
+      const projects = [...new Set(sourceItems.map(i => i.projectDesc || i.mainProject).filter(Boolean))].sort();
+
+      const selGen = document.getElementById('filterGenStatus');
+      const curGen = selGen.value;
+      selGen.innerHTML = '<option value="">Semua General Status</option>' +
+        genStatuses.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+      selGen.value = curGen;
+
+      const selProj = document.getElementById('filterProject');
+      const curProj = selProj.value;
+      selProj.innerHTML = '<option value="">Semua Project</option>' +
+        projects.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join('');
+      selProj.value = curProj;
+    }
+
+    function updateColumnFilter(key, val) {
+      columnFilters[key] = val.trim().toLowerCase();
+      currentPage = 1;
+      applyTableFilters();
+    }
+
+    function toggleSort(key) {
+      if (sortKey === key) {
+        sortDir = sortDir === 'asc' ? 'desc' : 'asc';
+      } else {
+        sortKey = key;
+        sortDir = 'asc';
+      }
+      buildTableHeaders();
+      applyTableFilters();
+    }
+
+    function applyTableFilters() {
+      const sourceItems = currentTab === 'mms' ? mmsItems : scmItems;
+      document.getElementById('totalSourceCount').textContent = sourceItems.length.toLocaleString('id-ID');
+
+      const globalQ = (document.getElementById('globalTableSearch')?.value || '').trim().toLowerCase();
+      const kpiQ = document.getElementById('filterKpi')?.value || '';
+      const genQ = document.getElementById('filterGenStatus')?.value || '';
+      const projQ = document.getElementById('filterProject')?.value || '';
+
+      filteredItems = sourceItems.filter(item => {
+        if (kpiQ && item.kpiStatus !== kpiQ) return false;
+        if (genQ && item.generalStatus !== genQ) return false;
+        if (projQ && (item.projectDesc || item.mainProject) !== projQ) return false;
+
+        for (const [colKey, fVal] of Object.entries(columnFilters)) {
+          if (!fVal) continue;
+          const cellVal = String(item[colKey] ?? '').toLowerCase();
+          if (!cellVal.includes(fVal)) return false;
+        }
+
+        if (globalQ) {
+          const found = TABLE_COLUMNS.some(c => String(item[c.key] ?? '').toLowerCase().includes(globalQ));
+          if (!found) return false;
+        }
+        return true;
+      });
+
+      filteredItems.sort((a, b) => {
+        let va = a[sortKey] ?? '';
+        let vb = b[sortKey] ?? '';
+        if (typeof va === 'number' && typeof vb === 'number') {
+          return sortDir === 'asc' ? va - vb : vb - va;
+        }
+        va = String(va).toLowerCase();
+        vb = String(vb).toLowerCase();
+        if (va < vb) return sortDir === 'asc' ? -1 : 1;
+        if (va > vb) return sortDir === 'asc' ? 1 : -1;
+        return 0;
+      });
+
+      document.getElementById('filteredCount').textContent = filteredItems.length.toLocaleString('id-ID');
+      const activeColObj = TABLE_COLUMNS.find(c => c.key === sortKey);
+      document.getElementById('activeSortLabel').textContent = activeColObj
+        ? `Urut: ${activeColObj.label} (${sortDir === 'asc' ? 'A→Z' : 'Z→A'})`
+        : '';
+
+      renderTablePage();
+    }
+
+    function renderTablePage() {
+      const tbody = document.getElementById('mainTableBody');
+      const totalPages = Math.max(1, Math.ceil(filteredItems.length / pageSize));
+      if (currentPage > totalPages) currentPage = totalPages;
+
+      const start = (currentPage - 1) * pageSize;
+      const slice = filteredItems.slice(start, start + pageSize);
+
+      document.getElementById('pageIndicator').textContent = `Hal ${currentPage} / ${totalPages}`;
+      document.getElementById('btnPrevPage').disabled = currentPage <= 1;
+      document.getElementById('btnNextPage').disabled = currentPage >= totalPages;
+
+      if (!slice.length) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="${TABLE_COLUMNS.length}" class="py-12 text-center text-stone-500 font-medium">
+              Tidak ada data yang cocok dengan kriteria pencarian atau filter Anda.
+            </td>
+          </tr>`;
+        return;
+      }
+
+      tbody.innerHTML = slice.map((it, idx) => {
+        const pct = Math.min(100, Number(it.progress || 0));
+        const realIdx = start + idx;
+        return `
+          <tr onclick="openDetailModal(filteredItems[${realIdx}])" class="cursor-pointer hover:bg-amber-50/40 dark:hover:bg-stone-800/60 transition-colors">
+            <td class="py-2.5 px-3 font-bold text-stone-900 dark:text-white whitespace-nowrap">${escapeHtml(it.poNo)}</td>
+            <td class="py-2.5 px-3 font-semibold text-stone-700 dark:text-stone-300 whitespace-nowrap">${escapeHtml(it.prNo)}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap">${renderKpiBadge(it.kpiStatus)}</td>
+            <td class="py-2.5 px-3 font-semibold text-stone-800 dark:text-stone-200 whitespace-nowrap">${escapeHtml(it.generalStatus)}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap">
+              <div class="flex items-center gap-1.5">
+                <div class="w-12 h-1.5 bg-stone-200 dark:bg-stone-700 rounded-full overflow-hidden">
+                  <div class="h-full bg-mms-copper" style="width: ${pct}%"></div>
+                </div>
+                <span class="font-bold text-stone-700 dark:text-stone-300">${pct}%</span>
+              </div>
+            </td>
+            <td class="py-2.5 px-3 whitespace-nowrap font-semibold text-stone-600 dark:text-stone-400">${escapeHtml(it.prioritas)}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap text-stone-700 dark:text-stone-300">${escapeHtml(it.department)}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap text-stone-700 dark:text-stone-300">${escapeHtml(it.user)}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap font-mono text-[11px] text-stone-600 dark:text-stone-400">${escapeHtml(it.projectCode)}</td>
+            <td class="py-2.5 px-3 text-stone-700 dark:text-stone-300">${escapeHtml(it.mainProject)}</td>
+            <td class="py-2.5 px-3 text-stone-700 dark:text-stone-300">${escapeHtml(it.projectDesc)}</td>
+            <td class="py-2.5 px-3 text-stone-600 dark:text-stone-400">${escapeHtml(it.allocation)}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap text-stone-600 dark:text-stone-400">${escapeHtml(it.orderDate || '-')}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap text-stone-700 dark:text-stone-300">${escapeHtml(it.buyer)}</td>
+            <td class="py-2.5 px-3 text-stone-800 dark:text-stone-100 font-medium">${escapeHtml(it.supplier)}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap text-stone-600 dark:text-stone-400">${escapeHtml(it.prontoStatus)}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap font-mono text-[11px] text-stone-600 dark:text-stone-400">${escapeHtml(it.itemCode)}</td>
+            <td class="py-2.5 px-3 text-stone-800 dark:text-stone-100">${escapeHtml(it.description)}</td>
+            <td class="py-2.5 px-3 text-right font-semibold">${it.orderedQty}</td>
+            <td class="py-2.5 px-3 text-right font-semibold ${it.backorderQty > 0 ? 'text-amber-700 dark:text-amber-400' : 'text-stone-500'}">${it.backorderQty}</td>
+            <td class="py-2.5 px-3 text-right font-semibold text-emerald-700 dark:text-emerald-400">${it.deliveredQty}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap text-stone-600 dark:text-stone-400">${escapeHtml(it.uom)}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap text-stone-700 dark:text-stone-300">${escapeHtml(it.dropPoint || '-')}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap text-stone-600 dark:text-stone-400">${escapeHtml(it.ataDp || '-')}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap text-stone-600 dark:text-stone-400">${escapeHtml(it.atdDp || '-')}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap text-stone-700 dark:text-stone-300">${escapeHtml(it.hubTransit || '-')}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap text-stone-600 dark:text-stone-400">${escapeHtml(it.ataHt || '-')}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap text-stone-600 dark:text-stone-400">${escapeHtml(it.atdHt || '-')}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap font-bold text-stone-800 dark:text-stone-100">${escapeHtml(it.etaSite || '-')}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap font-bold text-emerald-700 dark:text-emerald-400">${escapeHtml(it.ataSite || '-')}</td>
+            <td class="py-2.5 px-3 text-stone-600 dark:text-stone-400">${escapeHtml(it.remark1 || '-')}</td>
+            <td class="py-2.5 px-3 text-stone-600 dark:text-stone-400">${escapeHtml(it.remark2 || '-')}</td>
+          </tr>`;
+      }).join('');
+    }
+
+    function resetAllTableFilters() {
+      document.getElementById('globalTableSearch').value = '';
+      document.getElementById('filterKpi').value = '';
+      document.getElementById('filterGenStatus').value = '';
+      document.getElementById('filterProject').value = '';
+      columnFilters = {};
+      currentPage = 1;
+      buildTableHeaders();
+      applyTableFilters();
+    }
+
+    function handleToggleCompleted() {
+      loadSheetTable(currentTab.toUpperCase(), true);
+    }
+
+    function changePageSize() {
+      pageSize = Number(document.getElementById('pageSizeSelect').value) || 50;
+      currentPage = 1;
+      renderTablePage();
+    }
+
+    function prevPage() {
+      if (currentPage > 1) {
+        currentPage--;
+        renderTablePage();
+      }
+    }
+
+    function nextPage() {
+      const totalPages = Math.max(1, Math.ceil(filteredItems.length / pageSize));
+      if (currentPage < totalPages) {
+        currentPage++;
+        renderTablePage();
+      }
+    }
+
+    // ==================== DETAIL MODAL & EXPORT ====================
+    function openDetailModal(item) {
+      if (!item) return;
+      document.getElementById('modalBadge').textContent = `${item.source} • ROW #${item.rowNum || '-'}`;
+      document.getElementById('modalTitle').textContent = `PO ${item.poNo || '-'} — ${item.itemCode || ''}`;
+
+      const fields = [
+        ['No PO', item.poNo], ['PO Note', item.poNote],
+        ['PRF / PR', item.prNo], ['Prioritas', item.prioritas],
+        ['KPI Status', item.kpiStatus], ['General Status', `${item.generalStatus} (${item.progress}%)`],
+        ['Pronto Status', item.prontoStatus], ['Order Date', item.orderDate],
+        ['Project Code', item.projectCode], ['Main Project', item.mainProject],
+        ['Project Description', item.projectDesc], ['Allocation', item.allocation],
+        ['Department', item.department], ['User / Requestor', item.user],
+        ['Buyer', item.buyer], ['Supplier Name', item.supplier],
+        ['Item Code', item.itemCode], ['Description', item.description],
+        ['Ordered Qty', `${item.orderedQty} ${item.uom}`], ['Delivered / Backorder', `${item.deliveredQty} / ${item.backorderQty}`],
+        ['Drop Point HUB', item.dropPoint], ['ATA / ATD DP', `${item.ataDp || '-'} / ${item.atdDp || '-'}`],
+        ['Hub Transit', item.hubTransit], ['ATA / ATD HT', `${item.ataHt || '-'} / ${item.atdHt || '-'}`],
+        ['ETA Site', item.etaSite], ['ATA Site', item.ataSite],
+        ['Remark 1', item.remark1], ['Remark 2', item.remark2]
+      ];
+
+      document.getElementById('modalBody').innerHTML = fields.map(([k, v]) => `
+        <div class="p-2.5 rounded-xl bg-stone-50 dark:bg-stone-900/70 border border-stone-200/70 dark:border-stone-800">
+          <div class="text-[11px] font-bold text-stone-400 uppercase">${escapeHtml(k)}</div>
+          <div class="font-semibold text-stone-800 dark:text-stone-100 mt-0.5 break-words">${escapeHtml(String(v || '-'))}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('detailModal').classList.remove('hidden');
+    }
+
+    function closeDetailModal() {
+      document.getElementById('detailModal').classList.add('hidden');
+    }
+
+    function exportFilteredTable(fmt) {
+      downloadExport(filteredItems, `Merdeka_${currentTab.toUpperCase()}_Tracking`, fmt);
+    }
+
+    function downloadExport(rows, filenamePrefix, fmt) {
+      if (!rows || !rows.length) {
+        showToast('Tidak ada data untuk diekspor');
+        return;
+      }
+      const dateTag = new Date().toISOString().slice(0, 10);
+      const filename = `${filenamePrefix}_${dateTag}`;
+
+      const mapped = rows.map(r => ({
+        Server: r.source,
+        'No PO': r.poNo,
+        'PRF / PR': r.prNo,
+        Prioritas: r.prioritas,
+        'KPI Status': r.kpiStatus,
+        'General Status': r.generalStatus,
+        'Progress (%)': r.progress,
+        'Project Description': r.projectDesc,
+        Department: r.department,
+        User: r.user,
+        'Item Code': r.itemCode,
+        Description: r.description,
+        'Ordered Qty': r.orderedQty,
+        'Delivered Qty': r.deliveredQty,
+        UOM: r.uom,
+        Supplier: r.supplier,
+        'Drop Point': r.dropPoint,
+        'ETA Site': r.etaSite,
+        'ATA Site': r.ataSite,
+        'Remark 1': r.remark1,
+        'Remark 2': r.remark2
+      }));
+
+      if (fmt === 'xlsx' || fmt === 'csv') {
+        const ws = XLSX.utils.json_to_sheet(mapped);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'Tracking');
+        XLSX.writeFile(wb, `${filename}.${fmt}`);
+        showToast(`Berhasil mengunduh ${filename}.${fmt}`);
+      } else if (fmt === 'pdf') {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' });
+        doc.setFontSize(13);
+        doc.text(`Merdeka Mining Servis — ${filenamePrefix.replace(/_/g, ' ')}`, 40, 36);
+        doc.setFontSize(9);
+        doc.text(`Dicetak: ${new Date().toLocaleString('id-ID')} | Total: ${rows.length} item`, 40, 52);
+
+        const head = [['Server', 'No PO', 'No PR', 'Item Code', 'Description', 'Qty', 'Supplier', 'Status', 'ETA Site', 'ATA Site', 'KPI']];
+        const body = rows.slice(0, 500).map(r => [
+          r.source, r.poNo, r.prNo, r.itemCode,
+          (r.description || '').slice(0, 38),
+          `${r.deliveredQty}/${r.orderedQty} ${r.uom}`,
+          (r.supplier || '').slice(0, 24),
+          r.generalStatus, r.etaSite || '-', r.ataSite || '-', r.kpiStatus
+        ]);
+
+        doc.autoTable({
+          head,
+          body,
+          startY: 64,
+          styles: { fontSize: 7, cellPadding: 3 },
+          headStyles: { fillColor: [139, 66, 23] }
+        });
+        doc.save(`${filename}.pdf`);
+        showToast(`Berhasil mengunduh ${filename}.pdf`);
+      }
+    }
+
+    // ==================== HELPERS ====================
+    function renderKpiBadge(status) {
+      if (status === 'Delivered') {
+        return '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300">Delivered</span>';
+      }
+      if (status === 'Delayed') {
+        return '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-100 text-rose-800 dark:bg-rose-900/50 dark:text-rose-300">Delayed</span>';
+      }
+      if (status === 'Cancelled') {
+        return '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-stone-200 text-stone-700 dark:bg-stone-700 dark:text-stone-300">Cancelled</span>';
+      }
+      return '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-sky-100 text-sky-800 dark:bg-sky-900/50 dark:text-sky-300">On Track</span>';
+    }
+
+    function toggleDarkMode() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('mms_theme', isDark ? 'dark' : 'light');
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }, 3200);
+    }
+  </script>
+</body>
+</html>
