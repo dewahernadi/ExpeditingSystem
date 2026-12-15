@@ -752,24 +752,37 @@
     }
 
     // ==================== INITIALIZATION & FAST SYNC ====================
+    function unpackCompactItems(rows, fields, fallbackSource) {
+      if (!Array.isArray(rows) || !rows.length) return [];
+      if (!Array.isArray(rows[0])) {
+        return rows.map(it => ({ ...it, source: String(it.source || fallbackSource).toUpperCase() }));
+      }
+      const fList = Array.isArray(fields) && fields.length ? fields : [
+        'id', 'rowNum', 'source', 'poNo', 'poNote', 'prNo', 'user', 'department',
+        'generalStatus', 'progress', 'prioritas', 'projectCode', 'mainProject',
+        'projectDesc', 'allocation', 'orderDate', 'buyer', 'supplier', 'prontoStatus',
+        'itemCode', 'description', 'orderedQty', 'backorderQty', 'deliveredQty', 'uom',
+        'dropPoint', 'ataDp', 'atdDp', 'hubTransit', 'ataHt', 'atdHt', 'etaSite',
+        'ataSite', 'remark1', 'remark2', 'kpiStatus'
+      ];
+      return rows.map(arr => {
+        const obj = {};
+        for (let i = 0; i < fList.length; i++) obj[fList[i]] = arr[i] ?? '';
+        obj.source = String(obj.source || fallbackSource).toUpperCase();
+        return obj;
+      });
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
       if (localStorage.getItem('mms_theme') === 'dark') {
         document.documentElement.classList.add('dark');
       }
       buildTableHeaders();
       loadCachedAll();
-      fetchBootstrapData(false);
-
-      // Prefetch data MMS & SCM di background secara paralel agar live search langsung instan 0ms
-      setTimeout(() => {
-        if (!mmsItems.length) prefetchSheetBackground('MMS');
-        if (!scmItems.length) prefetchSheetBackground('SCM');
-      }, 800);
+      fetchInitAll(false, false);
 
       setInterval(() => {
-        fetchBootstrapData(true);
-        prefetchSheetBackground('MMS');
-        prefetchSheetBackground('SCM');
+        fetchInitAll(true, false);
       }, AUTO_REFRESH_MS);
     });
 
@@ -792,41 +805,59 @@
       } catch (e) {}
     }
 
-    async function prefetchSheetBackground(source) {
-      const targetSrc = String(source || 'MMS').toUpperCase();
-      try {
-        const res = await callApi({ action: 'getSheetData', source: targetSrc, includeCompleted: 'false' });
-        if (res && res.ok && Array.isArray(res.items)) {
-          const cleanItems = res.items.map(it => ({ ...it, source: targetSrc }));
-          if (targetSrc === 'MMS') {
-            mmsItems = cleanItems;
-            try { localStorage.setItem(CACHE_KEYS.MMS, JSON.stringify(cleanItems)); } catch (e) {}
-          } else {
-            scmItems = cleanItems;
-            try { localStorage.setItem(CACHE_KEYS.SCM, JSON.stringify(cleanItems)); } catch (e) {}
-          }
-          if (currentTab.toUpperCase() === targetSrc) {
-            populateDropdownFilters();
-            applyTableFilters();
-          }
-        }
-      } catch (e) {}
-    }
-
-    async function fetchBootstrapData(silent) {
+    async function fetchInitAll(silent, bypassServerCache) {
       setSyncState('loading');
       try {
-        const res = await callApi({ action: 'getBootstrap' });
+        const params = { action: 'getInitAll' };
+        if (bypassServerCache) params.nocache = 'true';
+        const res = await callApi(params);
         if (!res.ok) throw new Error(res.error || 'Gagal memuat data');
+
         applyBootstrap(res, false);
+        if (Array.isArray(res.mmsItems)) {
+          mmsItems = unpackCompactItems(res.mmsItems, res.fields, 'MMS');
+          try { localStorage.setItem(CACHE_KEYS.MMS, JSON.stringify(mmsItems)); } catch (e) {}
+        }
+        if (Array.isArray(res.scmItems)) {
+          scmItems = unpackCompactItems(res.scmItems, res.fields, 'SCM');
+          try { localStorage.setItem(CACHE_KEYS.SCM, JSON.stringify(scmItems)); } catch (e) {}
+        }
         try {
-          localStorage.setItem(CACHE_KEYS.BOOTSTRAP, JSON.stringify(res));
+          localStorage.setItem(CACHE_KEYS.BOOTSTRAP, JSON.stringify({ stats: res.stats, updatedAt: res.updatedAt }));
         } catch (e) {}
+
+        if (currentTab === 'mms' || currentTab === 'scm') {
+          populateDropdownFilters();
+          applyTableFilters();
+        }
         setSyncState('online', res.demo ? 'Demo Mode' : res.updatedAt);
-        if (!silent && !res.demo) showToast('Terhubung ke Google Spreadsheet Real-Time');
+        if (!silent && !res.demo) showToast('Data MMS & SCM tersinkronisasi');
       } catch (err) {
         setSyncState('error');
         if (!silent) showToast('Gagal terhubung ke spreadsheet: ' + err.message);
+      }
+    }
+
+    function applyBootstrap(res, fromCache) {
+      if (res.stats) {
+        const all = res.stats.all || {};
+        document.getElementById('kpiActive').textContent = Number(all.active || 0).toLocaleString('id-ID');
+        document.getElementById('kpiOnTrack').textContent = Number(all.onTrack || 0).toLocaleString('id-ID');
+        document.getElementById('kpiDelayed').textContent = Number(all.delayed || 0).toLocaleString('id-ID');
+        document.getElementById('kpiDelivered').textContent = Number(all.delivered || 0).toLocaleString('id-ID');
+        if (res.stats.mms) document.getElementById('cardMmsCount').textContent = `${Number(res.stats.mms.active || 0).toLocaleString('id-ID')} aktif`;
+        if (res.stats.scm) document.getElementById('cardScmCount').textContent = `${Number(res.stats.scm.active || 0).toLocaleString('id-ID')} aktif`;
+      }
+      if (fromCache) {
+        document.getElementById('lastSyncBanner').textContent = 'Cache lokal dimuat...';
+      }
+    }
+
+    async function forceRefresh() {
+      await fetchInitAll(false, true);
+      const includeCompleted = document.getElementById('toggleCompleted')?.checked || false;
+      if (includeCompleted && (currentTab === 'mms' || currentTab === 'scm')) {
+        await loadSheetTable(currentTab.toUpperCase(), true);
       }
     }
 
@@ -1115,31 +1146,29 @@
       const includeCompleted = document.getElementById('toggleCompleted')?.checked || false;
       const existing = targetSrc === 'MMS' ? mmsItems : scmItems;
 
-      if (existing.length > 0 && !includeCompleted) {
+      if (existing.length > 0 && !includeCompleted && !force) {
         populateDropdownFilters();
         applyTableFilters();
-        if (!force) {
-          prefetchSheetBackground(targetSrc);
-          return;
-        }
-      } else {
-        document.getElementById('mainTableBody').innerHTML = `
-          <tr>
-            <td colspan="${TABLE_COLUMNS.length}" class="py-12 text-center">
-              <div class="inline-block w-8 h-8 border-4 border-amber-200 border-t-mms-copper rounded-full animate-spin"></div>
-              <div class="mt-2 text-xs font-semibold text-stone-500">Memuat data sheet ${targetSrc === 'MMS' ? 'Pronto MMS 2024-2026' : 'Pronto SCM 2023-2026'}...</div>
-            </td>
-          </tr>`;
+        return;
       }
+
+      document.getElementById('mainTableBody').innerHTML = `
+        <tr>
+          <td colspan="${TABLE_COLUMNS.length}" class="py-12 text-center">
+            <div class="inline-block w-8 h-8 border-4 border-amber-200 border-t-mms-copper rounded-full animate-spin"></div>
+            <div class="mt-2 text-xs font-semibold text-stone-500">Memuat data sheet ${targetSrc === 'MMS' ? 'Pronto MMS 2024-2026' : 'Pronto SCM 2023-2026'}...</div>
+          </td>
+        </tr>`;
 
       try {
         const res = await callApi({
           action: 'getSheetData',
           source: targetSrc,
-          includeCompleted: includeCompleted ? 'true' : 'false'
+          includeCompleted: includeCompleted ? 'true' : 'false',
+          nocache: force ? 'true' : 'false'
         });
         if (!res.ok) throw new Error(res.error || 'Gagal memuat tabel');
-        const cleanItems = (res.items || []).map(it => ({ ...it, source: targetSrc }));
+        const cleanItems = unpackCompactItems(res.items || [], res.fields, targetSrc);
 
         if (targetSrc === 'MMS') {
           mmsItems = cleanItems;
