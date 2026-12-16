@@ -1035,7 +1035,7 @@
       try {
         const params = { action: 'getInitAll' };
         if (bypassServerCache) params.nocache = 'true';
-        const res = await callApi(params, 18000);
+        const res = await callApi(params, 40000);
         if (!res.ok) throw new Error(res.error || 'Gagal memuat data');
 
         applyBootstrap(res, false);
@@ -1051,8 +1051,8 @@
         // Fallback otomatis jika Apps Script masih versi lama (belum mengembalikan mmsItems/scmItems di getInitAll)
         if (!Array.isArray(res.mmsItems) || !Array.isArray(res.scmItems)) {
           const [mmsRes, scmRes] = await Promise.all([
-            callApi({ action: 'getSheetData', source: 'MMS', includeCompleted: 'false' }, 18000),
-            callApi({ action: 'getSheetData', source: 'SCM', includeCompleted: 'false' }, 18000)
+            callApi({ action: 'getSheetData', source: 'MMS', includeCompleted: 'false' }, 40000),
+            callApi({ action: 'getSheetData', source: 'SCM', includeCompleted: 'false' }, 40000)
           ]);
           if (mmsRes?.ok) {
             mmsItems = unpackCompactItems(mmsRes.items || [], mmsRes.fields, 'MMS');
