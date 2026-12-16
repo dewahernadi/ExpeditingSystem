@@ -86,8 +86,14 @@
   <script>
     // ID Google Spreadsheet Utama Anda
     const SPREADSHEET_ID = '1_n5DFj9cnrDdAt9cF8tQ6H1J03Ij7vn5del0XpG9S-E';
-    // Opsional: URL Web App Apps Script (jika kosong/gagal otomatis pakai koneksi langsung Spreadsheet)
-    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyw8-sh-mII6DvJsGdNeKJgKaKVwgdhQTjTE8HiKOXbv-rfqlhpRzr7mpmLk59fKcjQ/exec';
+    // URL Web App Apps Script (Project ID: 17EHs5VTmBDwHLpAq4w565I9u3INSjV2ZjZC_soPJGUzeO4Ul3ec4Jo8u)
+    // Pastikan sudah di-Deploy -> Web app (Execute as: Me, Who has access: Anyone)
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/17EHs5VTmBDwHLpAq4w565I9u3INSjV2ZjZC_soPJGUzeO4Ul3ec4Jo8u/exec';
+
+    const SHEET_NAMES = {
+      MMS: 'Pronto MMS 2024-2026',
+      SCM: 'Pronto SCM 2023-2026'
+    };
 
     // Konfigurasi Sync Snapshot (Berhenti stabil pada tanggal & jam snapshot agar 0 lag)
     const SYNC_CONFIG = {
@@ -639,15 +645,16 @@
       <div>© 2026 <span class="font-semibold text-stone-700 dark:text-stone-300">PT Merdeka Mining Servis</span> — Expediting & Supply Chain Portal</div>
       <div>Terhubung langsung ke Database Pronto MMS & SCM</div>
     </div>
-  </footer>
+    let currentTableItems = [];
+    let filteredTableItems = [];
+    let generalSearchResults = [];
+    let currentProjectDetailItems = [];
+    let currentTab = 'general';
+    let selectedProjectName = null;
+    let isInitialSyncDone = false;
+    let currentPage = 1;
+    const PAGE_SIZE = 50;
 
-  <!-- ===================================================================== -->
-  <!-- APPLICATION LOGIC (DIRECT GOOGLE SPREADSHEET GVIZ ENGINE)             -->
-  <!-- ===================================================================== -->
-  <script>
-    // State Global
-    let mmsItems = [];
-    let scmItems = [];
     // State Sync Snapshot (Checkpoint Tanggal & Jam)
     let isSyncInProgress = false;
     let lastSyncPostTimestamp = null;
@@ -818,114 +825,114 @@
       if (!c || c.v === null || c.v === undefined || c.v === '') return 0;
       const n = Number(c.v);
       return isNaN(n) ? 0 : n;
+    function unpackCompactItems(rows, fields, source) {
+      if (!Array.isArray(rows) || !Array.isArray(fields)) return [];
+      return rows.map(r => {
+        const obj = { source };
+        for (let i = 0; i < fields.length; i++) {
+          obj[fields[i]] = r[i] !== undefined ? r[i] : '';
+        }
+        return obj;
+      });
     }
 
-    function gvizProgress(c) {
-      if (!c || c.v === null || c.v === undefined || c.v === '') return 0;
-      const n = Number(c.v);
-      if (isNaN(n)) return 0;
-      return n <= 1 ? Math.round(n * 100) : Math.round(n);
+    function callAppsScriptJsonp(params, timeoutMs) {
+      return new Promise((resolve, reject) => {
+        if (!APPS_SCRIPT_URL || !APPS_SCRIPT_URL.startsWith('http')) {
+          return reject(new Error('APPS_SCRIPT_URL belum diatur'));
+        }
+        const cbName = 'mmsAsCb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
+        const script = document.createElement('script');
+        script.async = true;
+        let settled = false;
+
+        const timer = setTimeout(() => {
+          if (settled) return;
+          settled = true;
+          cleanup();
+          reject(new Error('Timeout Apps Script'));
+        }, timeoutMs || 25000);
+
+        function cleanup() {
+          clearTimeout(timer);
+          try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+          if (script.parentNode) script.parentNode.removeChild(script);
+        }
+
+        window[cbName] = function(data) {
+          if (settled) return;
+          settled = true;
+          cleanup();
+          if (!data || data.ok === false) {
+            reject(new Error((data && data.error) ? data.error : 'Apps Script mengembalikan error'));
+          } else {
+            resolve(data);
+          }
+        };
+
+        script.onerror = function() {
+          if (settled) return;
+          settled = true;
+          cleanup();
+          reject(new Error('Gagal memuat Apps Script /exec'));
+        };
+
+        const qs = new URLSearchParams({
+          ...params,
+          callback: cbName,
+          _cb: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`
+        });
+        script.src = `${APPS_SCRIPT_URL}?${qs.toString()}`;
+        document.head.appendChild(script);
+      });
     }
 
-    function normalizeGvizRow(cells, rowNum, source, todayStr) {
-      const c = cells || [];
-      const poNo = gvizStr(c[0]);
-      const prNo = gvizStr(c[2]);
-      const itemCode = source === 'SCM' ? gvizStr(c[19]) : gvizStr(c[18]);
-      const desc = source === 'SCM' ? gvizStr(c[20]) : gvizStr(c[19]);
-      if (!poNo && !prNo && !itemCode && !desc) return null;
+    async function fetchSheetViaAppsScript(source) {
+      const targetSrc = String(source || 'MMS').toUpperCase();
+      let offset = 0;
+      const limit = 1200;
+      let hasMore = true;
+      const allItems = [];
+      const activeItems = [];
+      let onTrack = 0, delayed = 0, delivered = 0, cancelled = 0;
 
-      let item;
-      if (source === 'SCM') {
-        item = {
-          id: 'SCM-' + rowNum,
-          rowNum,
-          source: 'SCM',
-          poNo,
-          poNote: gvizStr(c[1]),
-          prNo,
-          user: gvizStr(c[3]),
-          department: gvizStr(c[4]),
-          generalStatus: gvizStr(c[5]).toUpperCase(),
-          progress: gvizProgress(c[6]),
-          prioritas: gvizStr(c[7]),
-          projectCode: gvizStr(c[8]),
-          mainProject: gvizStr(c[9]),
-          projectDesc: gvizStr(c[11]) || gvizStr(c[10]),
-          allocation: gvizStr(c[12]),
-          orderDate: parseGvizDate(c[13]),
-          buyer: gvizStr(c[15]),
-          supplier: gvizStr(c[16]),
-          prontoStatus: gvizStr(c[17]),
-          itemCode: gvizStr(c[19]),
-          description: gvizStr(c[20]),
-          orderedQty: gvizNum(c[21]),
-          backorderQty: gvizNum(c[22]),
-          deliveredQty: gvizNum(c[23]),
-          uom: gvizStr(c[24]),
-          dropPoint: gvizStr(c[25]) || gvizStr(c[36]),
-          ataDp: parseGvizDate(c[26]),
-          atdDp: parseGvizDate(c[27]),
-          hubTransit: gvizStr(c[28]),
-          ataHt: parseGvizDate(c[29]),
-          atdHt: parseGvizDate(c[30]),
-          etaSite: parseGvizDate(c[31]),
-          ataSite: parseGvizDate(c[32]),
-          remark1: gvizStr(c[33]),
-          remark2: gvizStr(c[34])
-        };
-      } else {
-        item = {
-          id: 'MMS-' + rowNum,
-          rowNum,
-          source: 'MMS',
-          poNo,
-          poNote: gvizStr(c[1]),
-          prNo,
-          user: gvizStr(c[3]),
-          department: gvizStr(c[4]),
-          generalStatus: gvizStr(c[5]).toUpperCase(),
-          progress: gvizProgress(c[6]),
-          prioritas: gvizStr(c[7]),
-          projectCode: gvizStr(c[8]),
-          mainProject: gvizStr(c[9]),
-          projectDesc: gvizStr(c[10]),
-          allocation: gvizStr(c[11]),
-          orderDate: parseGvizDate(c[12]),
-          buyer: gvizStr(c[14]),
-          supplier: gvizStr(c[15]),
-          prontoStatus: gvizStr(c[16]),
-          itemCode: gvizStr(c[18]),
-          description: gvizStr(c[19]),
-          orderedQty: gvizNum(c[20]),
-          backorderQty: gvizNum(c[21]),
-          deliveredQty: gvizNum(c[22]),
-          uom: gvizStr(c[23]),
-          dropPoint: gvizStr(c[24]),
-          ataDp: parseGvizDate(c[25]),
-          atdDp: parseGvizDate(c[26]),
-          hubTransit: gvizStr(c[27]),
-          ataHt: parseGvizDate(c[28]),
-          atdHt: parseGvizDate(c[29]),
-          etaSite: parseGvizDate(c[30]),
-          ataSite: parseGvizDate(c[31]),
-          remark1: gvizStr(c[32]),
-          remark2: gvizStr(c[33])
-        };
+      while (hasMore) {
+        const res = await callAppsScriptJsonp({
+          action: 'getSheetChunk',
+          source: targetSrc,
+          includeCompleted: 'true',
+          offset: String(offset),
+          limit: String(limit),
+          nocache: 'true'
+        }, 30000);
+
+        const items = unpackCompactItems(res.items || [], res.fields || [], targetSrc);
+        for (let i = 0; i < items.length; i++) {
+          const it = items[i];
+          allItems.push(it);
+          if (it.kpiStatus === 'Cancelled') {
+            cancelled++;
+          } else if (it.kpiStatus === 'Delivered') {
+            delivered++;
+          } else {
+            activeItems.push(it);
+            if (it.kpiStatus === 'Delayed') delayed++;
+            else onTrack++;
+          }
+        }
+
+        if (res.hasMore && typeof res.nextOffset === 'number' && res.nextOffset > offset) {
+          offset = res.nextOffset;
+        } else {
+          hasMore = false;
+        }
       }
 
-      const gs = item.generalStatus;
-      const ps = item.prontoStatus.toUpperCase();
-      if (gs === 'CANCELLED' || ps === 'CANCELLED') {
-        item.kpiStatus = 'Cancelled';
-      } else if (gs === 'COMPLETED' || ps === 'COMPLETED' || (item.ataSite && item.ataSite !== '-')) {
-        item.kpiStatus = 'Delivered';
-      } else if (item.etaSite && /^\d{4}-\d{2}-\d{2}$/.test(item.etaSite) && item.etaSite < todayStr) {
-        item.kpiStatus = 'Delayed';
-      } else {
-        item.kpiStatus = 'On Track';
-      }
-      return item;
+      return {
+        allItems,
+        activeItems,
+        stats: { total: allItems.length, active: activeItems.length, onTrack, delayed, delivered, cancelled }
+      };
     }
 
     function fetchSheetViaGviz(source) {
@@ -1010,11 +1017,20 @@
       setSyncState('loading');
 
       try {
-        // Tarik snapshot MMS & SCM secara paralel pada 1 titik waktu
-        const [mmsRes, scmRes] = await Promise.all([
-          fetchSheetViaGviz('MMS'),
-          fetchSheetViaGviz('SCM')
-        ]);
+        // Prioritas 1: Apps Script Web App (/exec), dengan auto-fallback ke Gviz jika belum di-deploy
+        let mmsRes, scmRes;
+        try {
+          [mmsRes, scmRes] = await Promise.all([
+            fetchSheetViaAppsScript('MMS'),
+            fetchSheetViaAppsScript('SCM')
+          ]);
+        } catch (asErr) {
+          console.warn('Apps Script fallback ke Gviz:', asErr.message);
+          [mmsRes, scmRes] = await Promise.all([
+            fetchSheetViaGviz('MMS'),
+            fetchSheetViaGviz('SCM')
+          ]);
+        }
 
         // Atomic swap ke memori setelah seluruh baris selesai dibaca
         mmsItems = mmsRes.activeItems;
