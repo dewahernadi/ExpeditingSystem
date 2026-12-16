@@ -185,7 +185,7 @@
             <circle cx="12" cy="12" r="9" />
             <path d="M3.6 9h16.8M3.6 15h16.8M12 3a14.5 14.5 0 010 18M12 3a14.5 14.5 0 000 18" />
           </svg>
-          <span>SITE KONAWE</span>
+          <span>INDONESIA</span>
         </div>
       </div>
     </div>
@@ -606,6 +606,10 @@
       </div>
 
       <div id="projectListControls" class="flex flex-wrap items-center gap-2.5">
+        <label class="inline-flex items-center gap-2 px-3 py-2.5 rounded-xl bg-stone-100 dark:bg-stone-800 text-xs font-semibold text-stone-700 dark:text-stone-200 cursor-pointer border border-stone-200 dark:border-stone-700">
+          <input id="toggleProjectCompleted" type="checkbox" onchange="handleToggleProjectCompleted()" class="rounded text-mms-copper focus:ring-mms-copper" />
+          <span>Tampilkan Completed</span>
+        </label>
         <div class="relative min-w-[260px] sm:min-w-[320px]">
           <svg class="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -619,8 +623,12 @@
 
     <!-- Mode 1: Direktori Kartu Project -->
     <div id="projectDirectoryView" class="space-y-4">
+      <div id="projectLoadingBanner" class="hidden p-4 rounded-2xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 flex items-center gap-3 text-xs font-semibold text-mms-copper dark:text-amber-300">
+        <div class="w-4 h-4 border-2 border-amber-300 border-t-mms-copper rounded-full animate-spin shrink-0"></div>
+        <span>Memuat seluruh riwayat PR & PO (termasuk Completed) dari server MMS & SCM...</span>
+      </div>
       <div class="text-xs text-stone-500 dark:text-stone-400">
-        Ditemukan <span id="projectTotalCount" class="font-extrabold text-stone-800 dark:text-white">0</span> project aktif dari kolom <span class="font-semibold">Project Desc</span>. Klik kartu project untuk melihat detail PR & PO.
+        Ditemukan <span id="projectTotalCount" class="font-extrabold text-stone-800 dark:text-white">0</span> project dari kolom <span class="font-semibold">Project Desc</span> (<span id="projectScopeLabel" class="font-semibold text-mms-copper">Item Aktif</span>). Klik kartu project untuk melihat detail PR & PO.
       </div>
       <div id="projectCardsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
     </div>
@@ -641,6 +649,10 @@
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
+            <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-white dark:bg-stone-900 text-xs font-semibold text-stone-700 dark:text-stone-200 cursor-pointer border border-stone-300 dark:border-stone-700">
+              <input id="toggleProjectDetailCompleted" type="checkbox" onchange="handleToggleProjectDetailCompleted()" class="rounded text-mms-copper focus:ring-mms-copper" />
+              <span>Tampilkan Completed</span>
+            </label>
             <button onclick="exportSelectedProject('xlsx')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-mms-copper hover:bg-mms-brown text-white shadow-xs transition-colors">
               Export Excel
             </button>
@@ -651,7 +663,7 @@
         </div>
 
         <!-- Ringkasan Statistik Project -->
-        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 mt-5">
+        <div class="grid grid-cols-2 sm:grid-cols-6 gap-3 mt-5">
           <div class="p-3 rounded-xl bg-white dark:bg-stone-900 border border-stone-200/80 dark:border-stone-800">
             <div class="text-[11px] font-semibold text-stone-500">Total PR Unik</div>
             <div id="projStatPr" class="text-lg font-extrabold text-stone-800 dark:text-white mt-0.5">0</div>
@@ -671,6 +683,10 @@
           <div class="p-3 rounded-xl bg-rose-50/70 dark:bg-rose-950/30 border border-rose-200/70 dark:border-rose-900/50">
             <div class="text-[11px] font-semibold text-rose-700 dark:text-rose-400">Delayed</div>
             <div id="projStatDelayed" class="text-lg font-extrabold text-rose-800 dark:text-rose-300 mt-0.5">0</div>
+          </div>
+          <div class="p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-900/50">
+            <div class="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">Delivered / Completed</div>
+            <div id="projStatDelivered" class="text-lg font-extrabold text-emerald-800 dark:text-emerald-300 mt-0.5">0</div>
           </div>
         </div>
 
@@ -821,6 +837,10 @@
     let projSortKey = 'etaSite';
     let projSortDir = 'asc';
     let projColFilters = {};
+    let allHistoryMmsItems = [];
+    let allHistoryScmItems = [];
+    let isAllHistoryLoaded = false;
+    let isAllHistoryLoading = false;
 
     // Sample data bawaan sesuai file Excel Anda (aktif sebelum APPS_SCRIPT_URL dipasang)
     const SAMPLE_DATA = {
@@ -870,7 +890,7 @@
     };
 
     // ==================== ANTI-CORS FAST JSONP + FETCH ====================
-    async function callApi(params) {
+    async function callApi(params, customTimeoutMs = 15000) {
       const isConfigured = APPS_SCRIPT_URL && APPS_SCRIPT_URL.startsWith('https://');
       if (!isConfigured) {
         return new Promise((resolve) => {
@@ -897,26 +917,39 @@
       const qs = new URLSearchParams(params).toString();
       const url = APPS_SCRIPT_URL + (APPS_SCRIPT_URL.includes('?') ? '&' : '?') + qs;
 
-      // Langsung gunakan JSONP untuk Google Apps Script (menghindari preflight/redirect delay)
-      try {
-        const data = await jsonpRequest(url);
-        if (data && data.ok) return data;
-      } catch (e) {
-        // Fallback ke standard fetch jika JSONP terblokir
-      }
+      // Jalankan JSONP & Fetch secara bersamaan (mana yang selesai lebih dulu langsung dipakai!)
+      const jsonpPromise = jsonpRequest(url, customTimeoutMs);
+      const fetchPromise = (async () => {
+        const controller = new AbortController();
+        const tid = setTimeout(() => controller.abort(), customTimeoutMs);
+        try {
+          const res = await fetch(url, { method: 'GET', redirect: 'follow', signal: controller.signal });
+          clearTimeout(tid);
+          const data = await res.json();
+          if (data && data.ok) return data;
+          throw new Error(data?.error || 'Invalid JSON response');
+        } catch (err) {
+          clearTimeout(tid);
+          throw err;
+        }
+      })();
 
-      const res = await fetch(url, { method: 'GET', redirect: 'follow' });
-      return await res.json();
+      try {
+        return await Promise.any([jsonpPromise, fetchPromise]);
+      } catch (aggErr) {
+        const firstMsg = aggErr?.errors?.[0]?.message || 'Koneksi ke Google Apps Script gagal/timeout';
+        throw new Error(firstMsg);
+      }
     }
 
-    function jsonpRequest(url) {
+    function jsonpRequest(url, timeoutMs = 15000) {
       return new Promise((resolve, reject) => {
         const cbName = 'mmsCb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
         const script = document.createElement('script');
         const timeout = setTimeout(() => {
           cleanup();
           reject(new Error('Timeout koneksi ke Google Spreadsheet'));
-        }, 20000);
+        }, timeoutMs);
 
         function cleanup() {
           clearTimeout(timeout);
@@ -926,13 +959,14 @@
 
         window[cbName] = function(data) {
           cleanup();
-          resolve(data);
+          if (data && data.ok) resolve(data);
+          else reject(new Error(data?.error || 'Respons server tidak valid'));
         };
 
         script.src = url + (url.includes('?') ? '&' : '?') + 'callback=' + cbName;
         script.onerror = () => {
           cleanup();
-          reject(new Error('Gagal memuat JSONP dari Apps Script'));
+          reject(new Error('Gagal memuat script dari Apps Script'));
         };
         document.body.appendChild(script);
       });
@@ -1001,7 +1035,7 @@
       try {
         const params = { action: 'getInitAll' };
         if (bypassServerCache) params.nocache = 'true';
-        const res = await callApi(params);
+        const res = await callApi(params, 18000);
         if (!res.ok) throw new Error(res.error || 'Gagal memuat data');
 
         applyBootstrap(res, false);
@@ -1013,6 +1047,23 @@
           scmItems = unpackCompactItems(res.scmItems, res.fields, 'SCM');
           try { localStorage.setItem(CACHE_KEYS.SCM, JSON.stringify(scmItems)); } catch (e) {}
         }
+
+        // Fallback otomatis jika Apps Script masih versi lama (belum mengembalikan mmsItems/scmItems di getInitAll)
+        if (!Array.isArray(res.mmsItems) || !Array.isArray(res.scmItems)) {
+          const [mmsRes, scmRes] = await Promise.all([
+            callApi({ action: 'getSheetData', source: 'MMS', includeCompleted: 'false' }, 18000),
+            callApi({ action: 'getSheetData', source: 'SCM', includeCompleted: 'false' }, 18000)
+          ]);
+          if (mmsRes?.ok) {
+            mmsItems = unpackCompactItems(mmsRes.items || [], mmsRes.fields, 'MMS');
+            try { localStorage.setItem(CACHE_KEYS.MMS, JSON.stringify(mmsItems)); } catch (e) {}
+          }
+          if (scmRes?.ok) {
+            scmItems = unpackCompactItems(scmRes.items || [], scmRes.fields, 'SCM');
+            try { localStorage.setItem(CACHE_KEYS.SCM, JSON.stringify(scmItems)); } catch (e) {}
+          }
+        }
+
         isInitialSyncDone = true;
         try {
           localStorage.setItem(CACHE_KEYS.BOOTSTRAP, JSON.stringify({ stats: res.stats, updatedAt: res.updatedAt }));
@@ -1029,7 +1080,7 @@
         if (!silent && !res.demo) showToast('Data MMS & SCM tersinkronisasi');
       } catch (err) {
         setSyncState('error');
-        if (!silent) showToast('Gagal terhubung ke spreadsheet: ' + err.message);
+        if (!silent) showToast('Sync lambat/terputus: ' + err.message);
       }
     }
 
@@ -1799,9 +1850,83 @@
     }
 
     // ==================== PROJECT MATERIAL LIST ENGINE ====================
+    function isProjectIncludeCompleted() {
+      return Boolean(document.getElementById('toggleProjectCompleted')?.checked);
+    }
+
+    function syncProjectCompletedCheckboxes(checked) {
+      const cb1 = document.getElementById('toggleProjectCompleted');
+      const cb2 = document.getElementById('toggleProjectDetailCompleted');
+      if (cb1) cb1.checked = checked;
+      if (cb2) cb2.checked = checked;
+      const scopeLabel = document.getElementById('projectScopeLabel');
+      if (scopeLabel) {
+        scopeLabel.textContent = checked ? 'Semua Riwayat (Aktif + Completed)' : 'Item Aktif / Outstanding';
+      }
+    }
+
+    async function ensureAllHistoryPool(force = false) {
+      if (isAllHistoryLoaded && !force) return;
+      if (isAllHistoryLoading) return;
+      isAllHistoryLoading = true;
+      const banner = document.getElementById('projectLoadingBanner');
+      if (banner) banner.classList.remove('hidden');
+
+      try {
+        const [resMms, resScm] = await Promise.all([
+          callApi({ action: 'getSheetData', source: 'MMS', includeCompleted: 'true', nocache: force ? 'true' : 'false' }),
+          callApi({ action: 'getSheetData', source: 'SCM', includeCompleted: 'true', nocache: force ? 'true' : 'false' })
+        ]);
+        if (resMms && resMms.ok) {
+          allHistoryMmsItems = unpackCompactItems(resMms.items || [], resMms.fields, 'MMS');
+        }
+        if (resScm && resScm.ok) {
+          allHistoryScmItems = unpackCompactItems(resScm.items || [], resScm.fields, 'SCM');
+        }
+        isAllHistoryLoaded = true;
+      } catch (err) {
+        showToast('Gagal memuat riwayat Completed: ' + err.message);
+      } finally {
+        isAllHistoryLoading = false;
+        if (banner) banner.classList.add('hidden');
+      }
+    }
+
+    async function handleToggleProjectCompleted() {
+      const checked = Boolean(document.getElementById('toggleProjectCompleted')?.checked);
+      syncProjectCompletedCheckboxes(checked);
+      if (checked) {
+        await ensureAllHistoryPool(false);
+      }
+      renderProjectDirectory();
+    }
+
+    async function handleToggleProjectDetailCompleted() {
+      const checked = Boolean(document.getElementById('toggleProjectDetailCompleted')?.checked);
+      syncProjectCompletedCheckboxes(checked);
+      if (checked) {
+        await ensureAllHistoryPool(false);
+      }
+      if (selectedProjectName) {
+        openProjectDetail(selectedProjectName);
+      }
+    }
+
     function getAllCombinedPool() {
-      const pool = [...mmsItems, ...scmItems];
-      return pool.length > 0 ? pool : SAMPLE_DATA.items;
+      const includeCompleted = isProjectIncludeCompleted();
+      if (includeCompleted) {
+        const histPool = [...allHistoryMmsItems, ...allHistoryScmItems];
+        if (histPool.length > 0) return histPool;
+      }
+      const activePool = [...mmsItems, ...scmItems];
+      if (activePool.length > 0) {
+        return includeCompleted
+          ? activePool
+          : activePool.filter(it => it.kpiStatus !== 'Delivered' && it.kpiStatus !== 'Cancelled');
+      }
+      return includeCompleted
+        ? SAMPLE_DATA.items
+        : SAMPLE_DATA.items.filter(it => it.kpiStatus !== 'Delivered' && it.kpiStatus !== 'Cancelled');
     }
 
     function renderProjectDirectory() {
@@ -1822,6 +1947,7 @@
             itemsCount: 0,
             onTrack: 0,
             delayed: 0,
+            delivered: 0,
             progSum: 0
           };
         }
@@ -1832,6 +1958,7 @@
         entry.itemsCount++;
         entry.progSum += Number(it.progress || 0);
         if (it.kpiStatus === 'Delayed') entry.delayed++;
+        else if (it.kpiStatus === 'Delivered') entry.delivered++;
         else if (it.kpiStatus === 'On Track') entry.onTrack++;
       });
 
@@ -1878,11 +2005,11 @@
             <div class="space-y-3 pt-2 border-t border-stone-200/70 dark:border-stone-800">
               <div class="grid grid-cols-3 gap-2 text-center">
                 <div class="p-2 rounded-xl bg-white/80 dark:bg-stone-900/70">
-                  <div class="text-[10px] text-stone-400 font-bold">PR</div>
+                  <div class="text-[10px] text-stone-400 font-bold">TOTAL PR</div>
                   <div class="text-sm font-extrabold text-stone-800 dark:text-white">${p.prs.size}</div>
                 </div>
                 <div class="p-2 rounded-xl bg-white/80 dark:bg-stone-900/70">
-                  <div class="text-[10px] text-stone-400 font-bold">PO</div>
+                  <div class="text-[10px] text-stone-400 font-bold">TOTAL PO</div>
                   <div class="text-sm font-extrabold text-mms-copper">${p.pos.size}</div>
                 </div>
                 <div class="p-2 rounded-xl bg-white/80 dark:bg-stone-900/70">
@@ -1893,7 +2020,7 @@
 
               <div>
                 <div class="flex justify-between text-[11px] font-bold mb-1">
-                  <span class="text-stone-500">Avg Progress (${p.onTrack} On Track • <span class="text-rose-600">${p.delayed} Delayed</span>)</span>
+                  <span class="text-stone-500">${p.onTrack} On Track • <span class="text-rose-600">${p.delayed} Delayed</span>${p.delivered > 0 ? ` • <span class="text-emerald-600">${p.delivered} Done</span>` : ''}</span>
                   <span class="text-stone-800 dark:text-stone-200">${avgPct}%</span>
                 </div>
                 <div class="w-full h-1.5 bg-stone-200/80 dark:bg-stone-700 rounded-full overflow-hidden">
@@ -1907,6 +2034,7 @@
 
     function openProjectDetail(projectName) {
       selectedProjectName = projectName;
+      syncProjectCompletedCheckboxes(isProjectIncludeCompleted());
       const pool = getAllCombinedPool();
       selectedProjectItems = pool.filter(it =>
         String(it.projectDesc || it.mainProject || 'UNASSIGNED PROJECT').trim() === projectName
@@ -1925,91 +2053,14 @@
       const uniquePo = new Set(selectedProjectItems.map(i => i.poNo).filter(Boolean));
       const onTrackCount = selectedProjectItems.filter(i => i.kpiStatus === 'On Track').length;
       const delayedCount = selectedProjectItems.filter(i => i.kpiStatus === 'Delayed').length;
+      const deliveredCount = selectedProjectItems.filter(i => i.kpiStatus === 'Delivered').length;
 
       document.getElementById('projStatPr').textContent = uniquePr.size;
       document.getElementById('projStatPo').textContent = uniquePo.size;
       document.getElementById('projStatItems').textContent = selectedProjectItems.length;
       document.getElementById('projStatOnTrack').textContent = onTrackCount;
       document.getElementById('projStatDelayed').textContent = delayedCount;
-
-      // Ringkasan PO & PR yang sudah dinaikkan pada project ini
-      const poGroups = {};
-      selectedProjectItems.forEach(it => {
-        const key = `${it.source}-${it.poNo || 'NO-PO'}-${it.prNo || 'NO-PR'}`;
-        if (!poGroups[key]) {
-          poGroups[key] = {
-            source: it.source,
-            poNo: it.poNo || '-',
-            prNo: it.prNo || '-',
-            supplier: it.supplier || '-',
-            status: it.generalStatus || '-',
-            kpi: it.kpiStatus,
-            eta: it.etaSite || '-',
-            count: 0,
-            progSum: 0
-          };
-        }
-        poGroups[key].count++;
-        poGroups[key].progSum += Number(it.progress || 0);
-        if (it.kpiStatus === 'Delayed') poGroups[key].kpi = 'Delayed';
-      });
-
-      document.getElementById('projPoSummaryStrip').innerHTML = Object.values(poGroups).map(g => {
-        const pct = Math.round(g.progSum / g.count);
-        return `
-          <div class="p-2.5 rounded-xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-xs space-y-1">
-            <div class="flex items-center justify-between gap-1">
-              <span class="font-extrabold text-stone-800 dark:text-white">${g.source} • PO #${escapeHtml(g.poNo)}</span>
-              ${renderKpiBadge(g.kpi)}
-            </div>
-            <div class="text-[11px] text-stone-500">PR: <span class="font-bold text-stone-700 dark:text-stone-300">${escapeHtml(g.prNo)}</span> • ${g.count} item</div>
-            <div class="text-[11px] text-stone-600 dark:text-stone-400 truncate" title="${escapeHtml(g.supplier)}">${escapeHtml(g.supplier)}</div>
-            <div class="flex justify-between text-[10px] font-bold text-mms-copper pt-0.5">
-              <span>${escapeHtml(g.status)} (${pct}%)</span>
-              <span>ETA: ${escapeHtml(g.eta)}</span>
-            </div>
-          </div>`;
-      }).join('');
-
-      document.getElementById('projDetailSearch').value = '';
-      document.getElementById('projDetailSourceFilter').value = '';
-      document.getElementById('projDetailKpiFilter').value = '';
-      projColFilters = {};
-      projSortKey = 'etaSite';
-      projSortDir = 'asc';
-      buildProjectDetailHeaders();
-      populateProjectDetailFilters();
-      renderProjectDetailTable();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function closeProjectDetail() {
-      selectedProjectName = '';
-      document.getElementById('projectDetailView').classList.add('hidden');
-      document.getElementById('projectDirectoryView').classList.remove('hidden');
-      document.getElementById('projectListControls').classList.remove('hidden');
-    }
-
-    function buildProjectDetailHeaders() {
-      const sortRow = document.getElementById('projDetailSortHeaders');
-      const filterRow = document.getElementById('projDetailColFilters');
-      if (!sortRow || !filterRow) return;
-
-      sortRow.innerHTML = PROJECT_TABLE_COLUMNS.map(col => {
-        const isSorted = projSortKey === col.key;
-        const arrow = isSorted ? (projSortDir === 'asc' ? ' ▲' : ' ▼') : ' ⇅';
-        return `
-          <th onclick="toggleProjectSort('${col.key}')" style="min-width: ${col.minW}"
-            class="py-2.5 px-3 cursor-pointer hover:bg-stone-200/70 dark:hover:bg-stone-700/70 transition-colors whitespace-nowrap ${col.align === 'right' ? 'text-right' : 'text-left'}">
-            <span>${col.label}</span>
-            <span class="text-[10px] ${isSorted ? 'text-mms-copper' : 'text-stone-400'}">${arrow}</span>
-          </th>`;
-      }).join('');
-
-      filterRow.innerHTML = PROJECT_TABLE_COLUMNS.map(col => `
-        <th class="p-1.5">
-          <input type="text"
-            list="projColList_${col.key}"
+      document.getElementById('projStatDelivered').textContent = deliveredCount;
             value="${escapeHtml(projColFilters[col.key] || '')}"
             oninput="updateProjectColFilter('${col.key}', this.value)"
             onchange="updateProjectColFilter('${col.key}', this.value)"
