@@ -57,7 +57,6 @@
     .font-display {
       font-family: 'Plus Jakarta Sans', sans-serif;
     }
-    /* Custom thin scrollbar */
     ::-webkit-scrollbar {
       width: 7px;
       height: 7px;
@@ -84,29 +83,22 @@
   <!-- KONFIGURASI DATABASE GOOGLE SPREADSHEET                               -->
   <!-- ===================================================================== -->
   <script>
-    // ID Google Spreadsheet Utama Anda
     const SPREADSHEET_ID = '1_n5DFj9cnrDdAt9cF8tQ6H1J03Ij7vn5del0XpG9S-E';
-    // URL Web App Apps Script (Project ID: 17EHs5VTmBDwHLpAq4w565I9u3INSjV2ZjZC_soPJGUzeO4Ul3ec4Jo8u)
-    // Pastikan sudah di-Deploy -> Web app (Execute as: Me, Who has access: Anyone)
-    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/17EHs5VTmBDwHLpAq4w565I9u3INSjV2ZjZC_soPJGUzeO4Ul3ec4Jo8u/exec';
+    // Kosongkan APPS_SCRIPT_URL agar langsung memakai jalur cepat Google Sheets (tanpa tunggu timeout 30 detik),
+    // atau isi dengan URL /exec hasil Deploy Web App jika ingin memakai Apps Script.
+    const APPS_SCRIPT_URL = '';
 
     const SHEET_NAMES = {
       MMS: 'Pronto MMS 2024-2026',
       SCM: 'Pronto SCM 2023-2026'
     };
 
-    // Konfigurasi Sync Snapshot (Berhenti stabil pada tanggal & jam snapshot agar 0 lag)
-    const SYNC_CONFIG = {
-      AUTO_INTERVAL_MINUTES: 0, // 0 = Berhenti total setelah snapshot selesai (klik Sync Ulang untuk snapshot baru)
-      LOCK_WHILE_TYPING: true
-    };
-
     const CACHE_KEYS = {
-      BOOTSTRAP: 'mms_portal_bootstrap_v8',
-      MMS: 'mms_portal_mms_v8',
-      SCM: 'mms_portal_scm_v8',
-      COLUMNS: 'mms_portal_cols_v8',
-      LAST_POST: 'mms_portal_sync_snapshot_v8'
+      BOOTSTRAP: 'mms_portal_bootstrap_v9',
+      MMS: 'mms_portal_mms_v9',
+      SCM: 'mms_portal_scm_v9',
+      COLUMNS: 'mms_portal_cols_v9',
+      LAST_POST: 'mms_portal_sync_snapshot_v9'
     };
   </script>
 
@@ -116,7 +108,7 @@
   <header class="sticky top-0 z-40 bg-white/95 dark:bg-[#1B1815]/95 backdrop-blur border-b border-mms-border dark:border-stone-800">
     <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
 
-      <!-- Brand Logo Merdeka Mining Servis (Sesuai Referensi Resmi) -->
+      <!-- Brand Logo Merdeka Mining Servis -->
       <a href="#" onclick="switchTab('general'); return false;" class="flex items-center gap-2.5 shrink-0 group">
         <div class="leading-none">
           <div class="font-display font-extrabold text-[19px] tracking-[0.04em] text-[#58595B] dark:text-stone-100">
@@ -126,15 +118,14 @@
             MINING SERVIS
           </div>
         </div>
-        <!-- Merdeka Group Copper-Gold-Silver Ribbon Mark -->
-        <!-- Merdeka Group Copper-Gold-Silver Ribbon Mark (Presisi sesuai Icon Merdeka Group_2) -->
-        <svg class="w-8 h-8 shrink-0 -mt-0.5" viewBox="0 0 200 220" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Merdeka Group Icon">
-          <!-- Copper Ribbon (Top-Left: rounded bottom-left, flared serifs on top-left & right-middle) -->
-          <path d="M84 12 C94 2 108 5 115 16 L136 51 C138 54 135 56 132 53 C124 44 114 46 107 55 L52 135 C42 150 22 151 12 137 L2 108 C1 105 4 104 6 107 C11 114 19 113 25 104 L76 23 C79 18 81 15 84 12 Z" fill="#9A4319"/>
-          <!-- Gold Ribbon (Center: rounded bottom-left, flared serifs on left-lower & right-middle) -->
-          <path d="M124 72 C134 62 148 65 155 76 L177 112 C179 115 176 117 173 114 C165 105 155 107 148 116 L88 204 C77 219 56 220 46 205 L33 176 C32 173 35 172 37 175 C42 182 50 181 56 172 L116 83 C119 78 121 75 124 72 Z" fill="#B5A66B"/>
-          <!-- Silver/Nickel Teardrop (Bottom-Right: circular base curving up into sharp tip) -->
-          <path d="M180 123 C182 121 185 122 187 125 C201 146 204 176 191 198 C179 218 153 224 135 210 C119 197 117 173 130 156 C140 144 155 141 169 144 C180 146 187 137 180 123 Z" fill="#A6A8AB"/>
+        <!-- Merdeka Group Ribbon Mark (Copper, Gold, Silver Teardrop) -->
+        <svg class="w-9 h-9 shrink-0 -mt-0.5" viewBox="0 0 210 230" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Merdeka Group Icon">
+          <!-- Copper Ribbon (Top Left) -->
+          <path d="M88 12 C98 1 113 4 121 16 L142 51 C144 54 141 57 138 53 C130 44 120 45 112 56 L54 140 C43 156 22 157 11 141 L1 110 C0 107 3 105 6 109 C12 117 20 116 27 106 L80 23 C83 18 85 15 88 12 Z" fill="#9A4319"/>
+          <!-- Gold Ribbon (Center) -->
+          <path d="M128 74 C138 63 153 66 161 78 L183 114 C185 117 182 120 179 116 C171 107 161 108 153 119 L91 209 C80 225 58 226 47 210 L34 179 C33 176 36 174 39 178 C45 186 53 185 60 175 L120 85 C123 80 125 77 128 74 Z" fill="#B5A66B"/>
+          <!-- Silver/Nickel Teardrop (Bottom Right) -->
+          <path d="M186 126 C188 124 191 125 193 128 C208 150 211 181 197 204 C185 225 158 231 139 216 C122 203 120 178 134 160 C144 148 160 144 175 148 C186 150 193 141 186 126 Z" fill="#A6A8AB"/>
         </svg>
       </a>
 
@@ -199,7 +190,7 @@
     </div>
   </header>
 
-  <!-- Diagnostic Error Banner (Hanya muncul jika koneksi Spreadsheet terblokir) -->
+  <!-- Diagnostic Error Banner -->
   <div id="syncErrorBanner" class="hidden bg-rose-50 dark:bg-rose-950/60 border-b border-rose-200 dark:border-rose-800 px-4 py-3">
     <div class="max-w-[1440px] mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
       <div class="text-xs text-rose-800 dark:text-rose-200">
@@ -210,7 +201,7 @@
         <a id="syncTestLink" href="https://docs.google.com/spreadsheets/d/1_n5DFj9cnrDdAt9cF8tQ6H1J03Ij7vn5del0XpG9S-E/edit" target="_blank" class="px-3 py-1.5 rounded-lg bg-white dark:bg-stone-800 border border-rose-300 dark:border-rose-700 text-xs font-semibold text-rose-700 dark:text-rose-200 hover:bg-rose-100 transition">
           Buka Spreadsheet ↗
         </a>
-        <button onclick="forceRefresh()" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-semibold hover:bg-rose-700 transition">
+        <button type="button" onclick="forceRefresh()" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-semibold hover:bg-rose-700 transition cursor-pointer">
           Coba Lagi
         </button>
       </div>
@@ -226,24 +217,34 @@
     <!-- VIEW 1: GENERAL TRACKING (HERO SEARCH + KPI + SERVER CARDS)         -->
     <!-- =================================================================== -->
     <section id="view-general" class="block">
-      <!-- Dark Warm Hero Banner with Oversized Cropped Copper-Gold Watermark -->
+      <!-- Dark Warm Hero Banner with Oversized Single-Tone Copper-Gold Watermark -->
       <div class="relative bg-gradient-to-r from-[#231D18] via-[#342B23] to-[#1F1A15] py-12 sm:py-16 px-4 sm:px-6 lg:px-8 overflow-hidden">
         <div class="absolute inset-0 opacity-15 bg-[radial-gradient(#D8A34A_1px,transparent_1px)] [background-size:20px_20px] pointer-events-none"></div>
 
-        <!-- Oversized Single-Tone Copper-Gold Merdeka Icon Watermark (Presisi & Terpotong Elegan) -->
-        <svg class="pointer-events-none select-none absolute -right-12 -bottom-20 sm:-right-8 sm:-bottom-28 w-[330px] h-[360px] sm:w-[460px] sm:h-[500px] opacity-[0.09] text-[#D8A34A]" viewBox="0 0 200 220" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <path d="M84 12 C94 2 108 5 115 16 L136 51 C138 54 135 56 132 53 C124 44 114 46 107 55 L52 135 C42 150 22 151 12 137 L2 108 C1 105 4 104 6 107 C11 114 19 113 25 104 L76 23 C79 18 81 15 84 12 Z"/>
-          <path d="M124 72 C134 62 148 65 155 76 L177 112 C179 115 176 117 173 114 C165 105 155 107 148 116 L88 204 C77 219 56 220 46 205 L33 176 C32 173 35 172 37 175 C42 182 50 181 56 172 L116 83 C119 78 121 75 124 72 Z"/>
-          <path d="M180 123 C182 121 185 122 187 125 C201 146 204 176 191 198 C179 218 153 224 135 210 C119 197 117 173 130 156 C140 144 155 141 169 144 C180 146 187 137 180 123 Z"/>
+        <!-- Oversized Cropped Copper-Gold Watermark (Right) -->
+        <svg class="pointer-events-none select-none absolute -right-10 -bottom-24 sm:-right-6 sm:-bottom-32 w-[350px] h-[380px] sm:w-[490px] sm:h-[530px] opacity-[0.10] text-[#D8A34A]" viewBox="0 0 210 230" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M88 12 C98 1 113 4 121 16 L142 51 C144 54 141 57 138 53 C130 44 120 45 112 56 L54 140 C43 156 22 157 11 141 L1 110 C0 107 3 105 6 109 C12 117 20 116 27 106 L80 23 C83 18 85 15 88 12 Z"/>
+          <path d="M128 74 C138 63 153 66 161 78 L183 114 C185 117 182 120 179 116 C171 107 161 108 153 119 L91 209 C80 225 58 226 47 210 L34 179 C33 176 36 174 39 178 C45 186 53 185 60 175 L120 85 C123 80 125 77 128 74 Z"/>
+          <path d="M186 126 C188 124 191 125 193 128 C208 150 211 181 197 204 C185 225 158 231 139 216 C122 203 120 178 134 160 C144 148 160 144 175 148 C186 150 193 141 186 126 Z"/>
         </svg>
 
-        <svg class="pointer-events-none select-none hidden md:block absolute -left-24 -top-24 w-[360px] h-[390px] opacity-[0.05] text-[#D8A34A]" viewBox="0 0 200 220" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <path d="M84 12 C94 2 108 5 115 16 L136 51 C138 54 135 56 132 53 C124 44 114 46 107 55 L52 135 C42 150 22 151 12 137 L2 108 C1 105 4 104 6 107 C11 114 19 113 25 104 L76 23 C79 18 81 15 84 12 Z"/>
-          <path d="M124 72 C134 62 148 65 155 76 L177 112 C179 115 176 117 173 114 C165 105 155 107 148 116 L88 204 C77 219 56 220 46 205 L33 176 C32 173 35 172 37 175 C42 182 50 181 56 172 L116 83 C119 78 121 75 124 72 Z"/>
-          <path d="M180 123 C182 121 185 122 187 125 C201 146 204 176 191 198 C179 218 153 224 135 210 C119 197 117 173 130 156 C140 144 155 141 169 144 C180 146 187 137 180 123 Z"/>
+        <!-- Oversized Cropped Copper-Gold Watermark (Left) -->
+        <svg class="pointer-events-none select-none hidden md:block absolute -left-24 -top-24 w-[360px] h-[390px] opacity-[0.05] text-[#D8A34A]" viewBox="0 0 210 230" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M88 12 C98 1 113 4 121 16 L142 51 C144 54 141 57 138 53 C130 44 120 45 112 56 L54 140 C43 156 22 157 11 141 L1 110 C0 107 3 105 6 109 C12 117 20 116 27 106 L80 23 C83 18 85 15 88 12 Z"/>
+          <path d="M128 74 C138 63 153 66 161 78 L183 114 C185 117 182 120 179 116 C171 107 161 108 153 119 L91 209 C80 225 58 226 47 210 L34 179 C33 176 36 174 39 178 C45 186 53 185 60 175 L120 85 C123 80 125 77 128 74 Z"/>
+          <path d="M186 126 C188 124 191 125 193 128 C208 150 211 181 197 204 C185 225 158 231 139 216 C122 203 120 178 134 160 C144 148 160 144 175 148 C186 150 193 141 186 126 Z"/>
         </svg>
 
         <div class="relative z-10 max-w-5xl mx-auto text-center">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[#E5B869] text-[11px] font-semibold tracking-wider uppercase mb-3">
+            Expediting &amp; Supply Chain Monitoring
+          </div>
+          <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-white tracking-tight mb-6">
+            Lacak Status Purchase Order &amp; Material Request
+          </h1>
+
+          <!-- Hero Search Bar -->
+          <form onsubmit="handleGeneralSearch(event)" class="bg-white dark:bg-[#1B1815] rounded-3xl sm:rounded-full p-2.5 shadow-2xl border border-white/20 flex flex-col sm:flex-row items-stretch sm:items-center gap-2 max-w-4xl mx-auto">
             <!-- Input PR -->
             <div class="flex-1 flex items-center gap-3 px-4 py-2 text-left">
               <div class="w-9 h-9 rounded-full bg-amber-50 dark:bg-stone-800 flex items-center justify-center text-mms-copper shrink-0">
@@ -277,7 +278,7 @@
             </div>
 
             <!-- Submit Button -->
-            <button type="submit" class="px-7 py-3.5 rounded-2xl sm:rounded-full bg-mms-copper hover:bg-mms-copperDark text-white font-semibold text-sm inline-flex items-center justify-center gap-2 shadow-md transition shrink-0">
+            <button type="submit" class="px-7 py-3.5 rounded-2xl sm:rounded-full bg-mms-copper hover:bg-mms-copperDark text-white font-semibold text-sm inline-flex items-center justify-center gap-2 shadow-md transition shrink-0 cursor-pointer">
               <span>Lacak</span>
               <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
@@ -290,7 +291,7 @@
       <!-- Content Container -->
       <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
 
-        <!-- Hasil Pelacakan General Tracking (Muncul setelah klik Lacak) -->
+        <!-- Hasil Pelacakan General Tracking -->
         <div id="generalSearchResultSection" class="hidden bg-white dark:bg-[#1B1815] rounded-2xl border border-mms-border dark:border-stone-800 shadow-sm overflow-hidden">
           <div class="p-5 sm:p-6 border-b border-mms-border dark:border-stone-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
@@ -302,13 +303,13 @@
               </p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-              <button onclick="exportGeneralResults('excel')" class="px-3.5 py-2 rounded-xl bg-mms-copper hover:bg-mms-copperDark text-white text-xs font-semibold transition">
+              <button type="button" onclick="exportGeneralResults('excel')" class="px-3.5 py-2 rounded-xl bg-mms-copper hover:bg-mms-copperDark text-white text-xs font-semibold transition cursor-pointer">
                 Export Excel
               </button>
-              <button onclick="exportGeneralResults('pdf')" class="px-3.5 py-2 rounded-xl bg-stone-900 dark:bg-stone-700 hover:bg-stone-800 text-white text-xs font-semibold transition">
+              <button type="button" onclick="exportGeneralResults('pdf')" class="px-3.5 py-2 rounded-xl bg-stone-900 dark:bg-stone-700 hover:bg-stone-800 text-white text-xs font-semibold transition cursor-pointer">
                 Export PDF
               </button>
-              <button onclick="closeGeneralSearch()" class="px-3.5 py-2 rounded-xl border border-mms-border dark:border-stone-700 text-xs font-semibold text-stone-600 dark:text-stone-300 hover:bg-mms-sand dark:hover:bg-stone-800 transition">
+              <button type="button" onclick="closeGeneralSearch()" class="px-3.5 py-2 rounded-xl border border-mms-border dark:border-stone-700 text-xs font-semibold text-stone-600 dark:text-stone-300 hover:bg-mms-sand dark:hover:bg-stone-800 transition cursor-pointer">
                 Tutup ✕
               </button>
             </div>
@@ -410,7 +411,7 @@
               Pronto MMS 2024–2026
             </h3>
             <p class="text-xs text-stone-500 mt-1.5 leading-relaxed">
-              Pantau seluruh purchase order & material expediting internal Merdeka Mining Servis.
+              Pantau seluruh purchase order &amp; material expediting internal Merdeka Mining Servis.
             </p>
           </div>
 
@@ -438,7 +439,7 @@
               Project Procurement
             </h3>
             <p class="text-xs text-stone-500 mt-1.5 leading-relaxed">
-              Kelompokkan seluruh PO & PR berdasarkan Project Description lengkap dengan progres masing-masing proyek.
+              Kelompokkan seluruh PO &amp; PR berdasarkan Project Description lengkap dengan progres masing-masing proyek.
             </p>
           </div>
         </div>
@@ -449,7 +450,6 @@
     <!-- VIEW 2 & 3: MMS TRACKING / SCM TRACKING TABLE                       -->
     <!-- =================================================================== -->
     <section id="view-table" class="hidden max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-5">
-      <!-- Header & Action Buttons -->
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
           <span id="tableServerBadge" class="inline-block px-2.5 py-0.5 rounded-md bg-amber-100 text-mms-copper text-[11px] font-bold uppercase tracking-wider mb-1">
@@ -459,7 +459,7 @@
             MMS Expediting Tracking
           </h1>
           <p id="tableSubtitle" class="text-xs text-stone-500 mt-0.5">
-            Menampilkan data real-time dari Pronto MMS 2024-2026
+            Menampilkan data dari Pronto MMS 2024-2026
           </p>
         </div>
 
@@ -469,15 +469,15 @@
             <span>Tampilkan Completed</span>
           </label>
 
-          <button onclick="openColumnModal()" class="px-3.5 py-2 rounded-xl bg-white dark:bg-[#1B1815] border border-mms-border dark:border-stone-700 text-xs font-semibold hover:border-mms-copper transition">
+          <button type="button" onclick="openColumnModal()" class="px-3.5 py-2 rounded-xl bg-white dark:bg-[#1B1815] border border-mms-border dark:border-stone-700 text-xs font-semibold hover:border-mms-copper transition cursor-pointer">
             Atur Kolom
           </button>
 
-          <button onclick="exportCurrentTable('excel')" class="px-3.5 py-2 rounded-xl bg-mms-copper hover:bg-mms-copperDark text-white text-xs font-semibold transition">
+          <button type="button" onclick="exportCurrentTable('excel')" class="px-3.5 py-2 rounded-xl bg-mms-copper hover:bg-mms-copperDark text-white text-xs font-semibold transition cursor-pointer">
             Export Excel
           </button>
 
-          <button onclick="exportCurrentTable('pdf')" class="px-3.5 py-2 rounded-xl bg-stone-900 dark:bg-stone-700 hover:bg-stone-800 text-white text-xs font-semibold transition">
+          <button type="button" onclick="exportCurrentTable('pdf')" class="px-3.5 py-2 rounded-xl bg-stone-900 dark:bg-stone-700 hover:bg-stone-800 text-white text-xs font-semibold transition cursor-pointer">
             Export PDF
           </button>
         </div>
@@ -509,9 +509,9 @@
         <div class="px-4 py-3 border-b border-mms-border dark:border-stone-800 flex items-center justify-between text-xs text-stone-500">
           <span id="tableCountInfo">Menampilkan 0 item</span>
           <div class="flex items-center gap-2">
-            <button onclick="changeTablePage(-1)" id="btnPrevPage" class="px-2.5 py-1 rounded-lg border border-mms-border dark:border-stone-700 disabled:opacity-40">← Prev</button>
+            <button type="button" onclick="changeTablePage(-1)" id="btnPrevPage" class="px-2.5 py-1 rounded-lg border border-mms-border dark:border-stone-700 disabled:opacity-40 cursor-pointer">← Prev</button>
             <span id="tablePageInfo" class="font-semibold text-stone-700 dark:text-stone-300">Hal 1 / 1</span>
-            <button onclick="changeTablePage(1)" id="btnNextPage" class="px-2.5 py-1 rounded-lg border border-mms-border dark:border-stone-700 disabled:opacity-40">Next →</button>
+            <button type="button" onclick="changeTablePage(1)" id="btnNextPage" class="px-2.5 py-1 rounded-lg border border-mms-border dark:border-stone-700 disabled:opacity-40 cursor-pointer">Next →</button>
           </div>
         </div>
 
@@ -528,7 +528,6 @@
     <!-- VIEW 4: PROJECT PROCUREMENT                                         -->
     <!-- =================================================================== -->
     <section id="view-projects" class="hidden max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-      <!-- Directory View -->
       <div id="projectDirectoryView" class="space-y-6">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
@@ -536,7 +535,7 @@
               Project Procurement Directory
             </h1>
             <p class="text-xs text-stone-500 mt-0.5">
-              Ringkasan pengadaan berdasarkan Project Description (Gabungan MMS & SCM)
+              Ringkasan pengadaan berdasarkan Project Description (Gabungan MMS &amp; SCM)
             </p>
           </div>
 
@@ -572,7 +571,7 @@
       <div id="projectDetailView" class="hidden space-y-5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-[#1B1815] p-5 rounded-2xl border border-mms-border dark:border-stone-800">
           <div>
-            <button onclick="closeProjectDetail()" class="text-xs font-semibold text-mms-copper hover:underline mb-1 inline-flex items-center gap-1">
+            <button type="button" onclick="closeProjectDetail()" class="text-xs font-semibold text-mms-copper hover:underline mb-1 inline-flex items-center gap-1 cursor-pointer">
               ← Kembali ke Daftar Project
             </button>
             <h2 id="projectDetailTitle" class="font-display text-xl font-extrabold text-stone-900 dark:text-white">
@@ -585,7 +584,7 @@
               <input id="projectDetailToggleCompleted" type="checkbox" onchange="handleProjectToggleCompleted(this.checked)" class="rounded text-mms-copper" />
               <span>Sertakan Completed</span>
             </label>
-            <button onclick="exportProjectDetail('excel')" class="px-3.5 py-2 rounded-xl bg-mms-copper text-white text-xs font-semibold">
+            <button type="button" onclick="exportProjectDetail('excel')" class="px-3.5 py-2 rounded-xl bg-mms-copper text-white text-xs font-semibold cursor-pointer">
               Export Excel
             </button>
           </div>
@@ -624,12 +623,12 @@
     <div class="bg-white dark:bg-[#1B1815] rounded-2xl max-w-lg w-full p-6 border border-mms-border dark:border-stone-700 shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="font-display text-lg font-bold text-stone-900 dark:text-white">Atur Kolom Tabel</h3>
-        <button onclick="closeColumnModal()" class="text-stone-400 hover:text-stone-700 text-sm font-bold">✕</button>
+        <button type="button" onclick="closeColumnModal()" class="text-stone-400 hover:text-stone-700 text-sm font-bold cursor-pointer">✕</button>
       </div>
       <div id="columnCheckboxList" class="grid grid-cols-2 gap-2 max-h-72 overflow-y-auto py-2 text-xs"></div>
       <div class="flex items-center justify-between pt-3 border-t border-mms-border dark:border-stone-800">
-        <button onclick="resetDefaultColumns()" class="text-xs font-semibold text-stone-500 hover:text-mms-copper">Reset Default</button>
-        <button onclick="saveColumnSelection()" class="px-4 py-2 rounded-xl bg-mms-copper text-white text-xs font-semibold">Simpan Tampilan</button>
+        <button type="button" onclick="resetDefaultColumns()" class="text-xs font-semibold text-stone-500 hover:text-mms-copper cursor-pointer">Reset Default</button>
+        <button type="button" onclick="saveColumnSelection()" class="px-4 py-2 rounded-xl bg-mms-copper text-white text-xs font-semibold cursor-pointer">Simpan Tampilan</button>
       </div>
     </div>
   </div>
@@ -642,9 +641,19 @@
   <!-- ===================================================================== -->
   <footer class="border-t border-mms-border dark:border-stone-800 bg-white dark:bg-[#1B1815] py-5 px-4 sm:px-6 lg:px-8 mt-12">
     <div class="max-w-[1440px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-stone-500">
-      <div>© 2026 <span class="font-semibold text-stone-700 dark:text-stone-300">PT Merdeka Mining Servis</span> — Expediting & Supply Chain Portal</div>
-      <div>Terhubung langsung ke Database Pronto MMS & SCM</div>
+      <div>© 2026 <span class="font-semibold text-stone-700 dark:text-stone-300">PT Merdeka Mining Servis</span> — Expediting &amp; Supply Chain Portal</div>
+      <div>Terhubung langsung ke Database Pronto MMS &amp; SCM</div>
     </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN APPLICATION SCRIPT                                               -->
+  <!-- ===================================================================== -->
+  <script>
+    let mmsItems = [];
+    let scmItems = [];
+    let allHistoryMmsItems = null;
+    let allHistoryScmItems = null;
     let currentTableItems = [];
     let filteredTableItems = [];
     let generalSearchResults = [];
@@ -825,6 +834,113 @@
       if (!c || c.v === null || c.v === undefined || c.v === '') return 0;
       const n = Number(c.v);
       return isNaN(n) ? 0 : n;
+    }
+
+    function normalizeGvizRow(cells, rowNum, source, todayStr) {
+      if (!Array.isArray(cells)) return null;
+      const poNo = gvizStr(cells[0]);
+      const prNo = gvizStr(cells[2]);
+      const itemCode = source === 'SCM' ? gvizStr(cells[19]) : gvizStr(cells[18]);
+      const desc = source === 'SCM' ? gvizStr(cells[20]) : gvizStr(cells[19]);
+      if (!poNo && !prNo && !itemCode && !desc) return null;
+
+      let rawProg = cells[6] ? Number(cells[6].v) : 0;
+      if (isNaN(rawProg)) rawProg = 0;
+      const progress = rawProg <= 1 && rawProg > 0 ? Math.round(rawProg * 100) : Math.round(rawProg);
+
+      let item;
+      if (source === 'SCM') {
+        item = {
+          id: 'SCM-' + rowNum,
+          rowNum,
+          source: 'SCM',
+          poNo,
+          poNote: gvizStr(cells[1]),
+          prNo,
+          user: gvizStr(cells[3]),
+          department: gvizStr(cells[4]),
+          generalStatus: gvizStr(cells[5]).toUpperCase(),
+          progress,
+          prioritas: gvizStr(cells[7]),
+          projectCode: gvizStr(cells[8]),
+          mainProject: gvizStr(cells[9]),
+          projectDesc: gvizStr(cells[11]) || gvizStr(cells[10]),
+          allocation: gvizStr(cells[12]),
+          orderDate: parseGvizDate(cells[13]),
+          buyer: gvizStr(cells[15]),
+          supplier: gvizStr(cells[16]),
+          prontoStatus: gvizStr(cells[17]),
+          itemCode,
+          description: desc,
+          orderedQty: gvizNum(cells[21]),
+          backorderQty: gvizNum(cells[22]),
+          deliveredQty: gvizNum(cells[23]),
+          uom: gvizStr(cells[24]),
+          dropPoint: gvizStr(cells[25]) || gvizStr(cells[36]),
+          ataDp: parseGvizDate(cells[26]),
+          atdDp: parseGvizDate(cells[27]),
+          hubTransit: gvizStr(cells[28]),
+          ataHt: parseGvizDate(cells[29]),
+          atdHt: parseGvizDate(cells[30]),
+          etaSite: parseGvizDate(cells[31]),
+          ataSite: parseGvizDate(cells[32]),
+          remark1: gvizStr(cells[33]),
+          remark2: gvizStr(cells[34])
+        };
+      } else {
+        item = {
+          id: 'MMS-' + rowNum,
+          rowNum,
+          source: 'MMS',
+          poNo,
+          poNote: gvizStr(cells[1]),
+          prNo,
+          user: gvizStr(cells[3]),
+          department: gvizStr(cells[4]),
+          generalStatus: gvizStr(cells[5]).toUpperCase(),
+          progress,
+          prioritas: gvizStr(cells[7]),
+          projectCode: gvizStr(cells[8]),
+          mainProject: gvizStr(cells[9]),
+          projectDesc: gvizStr(cells[10]),
+          allocation: gvizStr(cells[11]),
+          orderDate: parseGvizDate(cells[12]),
+          buyer: gvizStr(cells[14]),
+          supplier: gvizStr(cells[15]),
+          prontoStatus: gvizStr(cells[16]),
+          itemCode,
+          description: desc,
+          orderedQty: gvizNum(cells[20]),
+          backorderQty: gvizNum(cells[21]),
+          deliveredQty: gvizNum(cells[22]),
+          uom: gvizStr(cells[23]),
+          dropPoint: gvizStr(cells[24]),
+          ataDp: parseGvizDate(cells[25]),
+          atdDp: parseGvizDate(cells[26]),
+          hubTransit: gvizStr(cells[27]),
+          ataHt: parseGvizDate(cells[28]),
+          atdHt: parseGvizDate(cells[29]),
+          etaSite: parseGvizDate(cells[30]),
+          ataSite: parseGvizDate(cells[31]),
+          remark1: gvizStr(cells[32]),
+          remark2: gvizStr(cells[33])
+        };
+      }
+
+      const gs = item.generalStatus;
+      const ps = item.prontoStatus.toUpperCase();
+      if (gs === 'CANCELLED' || ps === 'CANCELLED') {
+        item.kpiStatus = 'Cancelled';
+      } else if (gs === 'COMPLETED' || ps === 'COMPLETED' || (item.ataSite && item.ataSite !== '-')) {
+        item.kpiStatus = 'Delivered';
+      } else if (item.etaSite && /^\d{4}-\d{2}-\d{2}$/.test(item.etaSite) && item.etaSite < todayStr) {
+        item.kpiStatus = 'Delayed';
+      } else {
+        item.kpiStatus = 'On Track';
+      }
+      return item;
+    }
+
     function unpackCompactItems(rows, fields, source) {
       if (!Array.isArray(rows) || !Array.isArray(fields)) return [];
       return rows.map(r => {
@@ -1017,22 +1133,27 @@
       setSyncState('loading');
 
       try {
-        // Prioritas 1: Apps Script Web App (/exec), dengan auto-fallback ke Gviz jika belum di-deploy
         let mmsRes, scmRes;
-        try {
-          [mmsRes, scmRes] = await Promise.all([
-            fetchSheetViaAppsScript('MMS'),
-            fetchSheetViaAppsScript('SCM')
-          ]);
-        } catch (asErr) {
-          console.warn('Apps Script fallback ke Gviz:', asErr.message);
+        if (APPS_SCRIPT_URL && APPS_SCRIPT_URL.includes('/exec')) {
+          try {
+            [mmsRes, scmRes] = await Promise.all([
+              fetchSheetViaAppsScript('MMS'),
+              fetchSheetViaAppsScript('SCM')
+            ]);
+          } catch (asErr) {
+            [mmsRes, scmRes] = await Promise.all([
+              fetchSheetViaGviz('MMS'),
+              fetchSheetViaGviz('SCM')
+            ]);
+          }
+        } else {
+          // Jalur langsung Google Sheets Visualization API (< 1.5 detik)
           [mmsRes, scmRes] = await Promise.all([
             fetchSheetViaGviz('MMS'),
             fetchSheetViaGviz('SCM')
           ]);
         }
 
-        // Atomic swap ke memori setelah seluruh baris selesai dibaca
         mmsItems = mmsRes.activeItems;
         scmItems = scmRes.activeItems;
         allHistoryMmsItems = mmsRes.allItems;
@@ -1076,7 +1197,6 @@
           else renderProjectDirectory();
         }
 
-        // Berhenti setelah selesai mengambil snapshot (tidak berjalan terus-menerus)
         setSyncState('online', snapshotTimestamp);
         if (!silent) {
           showToast(`Snapshot [${snapshotTimestamp}] berhasil dimuat • ${(mmsItems.length + scmItems.length).toLocaleString('id-ID')} item aktif`);
@@ -1106,7 +1226,6 @@
     }
 
     async function triggerManualSyncPost() {
-      // Reset flag sync jika sebelumnya tertahan, lalu tarik snapshot baru
       isSyncInProgress = false;
       await fetchInitAll(false);
     }
@@ -1150,8 +1269,8 @@
         document.getElementById('tableServerBadge').textContent = isScm ? 'SERVER SCM' : 'SERVER MMS';
         document.getElementById('tableTitle').textContent = isScm ? 'SCM Expediting Tracking' : 'MMS Expediting Tracking';
         document.getElementById('tableSubtitle').textContent = isScm
-          ? 'Menampilkan data real-time dari Pronto SCM 2023-2026'
-          : 'Menampilkan data real-time dari Pronto MMS 2024-2026';
+          ? 'Menampilkan data dari Pronto SCM 2023-2026'
+          : 'Menampilkan data dari Pronto MMS 2024-2026';
         const inc = document.getElementById('toggleCompleted').checked;
         loadSheetTable(isScm ? 'SCM' : 'MMS', inc);
       } else if (tab === 'projects') {
@@ -1161,7 +1280,7 @@
     }
 
     // =========================================================================
-    // BADGE HELPER
+    // BADGE & ESCAPE HELPER
     // =========================================================================
     function renderKpiBadge(kpi) {
       if (kpi === 'Delivered') {
@@ -1200,7 +1319,7 @@
       const tbody = document.getElementById('generalSearchBody');
       section.classList.remove('hidden');
 
-      if (!isInitialSyncDone) {
+      if (!isInitialSyncDone && (!mmsItems.length && !scmItems.length)) {
         tbody.innerHTML = `<tr><td colspan="16" class="py-10 text-center text-stone-500 font-medium">Menarik data terbaru dari Spreadsheet...</td></tr>`;
         await fetchInitAll(true);
       }
@@ -1231,7 +1350,7 @@
           <tr>
             <td colspan="16" class="py-12 px-4 text-center">
               <div class="font-display font-bold text-rose-600 text-sm">Nomor PO/PR tersebut belum terdaftar</div>
-              <div class="text-xs text-stone-500 mt-1">Tidak ditemukan pada database aktif maupun riwayat MMS & SCM.</div>
+              <div class="text-xs text-stone-500 mt-1">Tidak ditemukan pada database aktif maupun riwayat MMS &amp; SCM.</div>
             </td>
           </tr>`;
         return;
@@ -1278,7 +1397,7 @@
       const tbody = document.getElementById('mainTableBody');
       renderMainTableHeaders();
 
-      if (!isInitialSyncDone) {
+      if (!isInitialSyncDone && (!mmsItems.length && !scmItems.length)) {
         tbody.innerHTML = `<tr><td colspan="${activeTableColumns.length}" class="py-12 text-center text-stone-400">Memuat data ${source} dari Google Spreadsheet...</td></tr>`;
         await fetchInitAll(true);
       }
@@ -1630,16 +1749,11 @@
     }
 
     // =========================================================================
-    // INISIALISASI HALAMAN
-    // =========================================================================
-    // INISIALISASI HALAMAN & JADWAL SYNC POST OTOMATIS
-    // =========================================================================
     // INISIALISASI HALAMAN (1X SNAPSHOT SAAT BUKA, BERHENTI STABIL)
     // =========================================================================
     window.addEventListener('DOMContentLoaded', () => {
       loadSavedColumns();
 
-      // Muat Snapshot terakhir dari cache lokal agar layar langsung siap tanpa lag
       try {
         const cachedBoot = JSON.parse(localStorage.getItem(CACHE_KEYS.BOOTSTRAP) || 'null');
         const cachedMms = JSON.parse(localStorage.getItem(CACHE_KEYS.MMS) || 'null');
