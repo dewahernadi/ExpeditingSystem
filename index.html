@@ -972,62 +972,72 @@
       });
     }
 
-    // ==================== INITIALIZATION & FAST SYNC ====================
-    function unpackCompactItems(rows, fields, fallbackSource) {
-      if (!Array.isArray(rows) || !rows.length) return [];
-      if (!Array.isArray(rows[0])) {
-        return rows.map(it => ({ ...it, source: String(it.source || fallbackSource).toUpperCase() }));
-      }
-      const fList = Array.isArray(fields) && fields.length ? fields : [
-        'id', 'rowNum', 'source', 'poNo', 'poNote', 'prNo', 'user', 'department',
-        'generalStatus', 'progress', 'prioritas', 'projectCode', 'mainProject',
-        'projectDesc', 'allocation', 'orderDate', 'buyer', 'supplier', 'prontoStatus',
-        'itemCode', 'description', 'orderedQty', 'backorderQty', 'deliveredQty', 'uom',
-        'dropPoint', 'ataDp', 'atdDp', 'hubTransit', 'ataHt', 'atdHt', 'etaSite',
-        'ataSite', 'remark1', 'remark2', 'kpiStatus'
-      ];
-      return rows.map(arr => {
+    function unpackCompactItems(rawItems, fields, fallbackSource) {
+      if (!Array.isArray(rawItems) || !rawItems.length) return [];
+      const keys = Array.isArray(fields) && fields.length
+        ? fields
+        : [
+            'id', 'rowNum', 'source', 'poNo', 'poNote', 'prNo', 'user', 'department',
+            'generalStatus', 'progress', 'prioritas', 'projectCode', 'mainProject',
+            'projectDesc', 'allocation', 'orderDate', 'buyer', 'supplier', 'prontoStatus',
+            'itemCode', 'description', 'orderedQty', 'backorderQty', 'deliveredQty', 'uom',
+            'dropPoint', 'ataDp', 'atdDp', 'hubTransit', 'ataHt', 'atdHt', 'etaSite',
+            'ataSite', 'remark1', 'remark2', 'kpiStatus'
+          ];
+
+      return rawItems.map(row => {
+        if (!Array.isArray(row)) {
+          return Object.assign({ source: fallbackSource }, row);
+        }
         const obj = {};
-        for (let i = 0; i < fList.length; i++) obj[fList[i]] = arr[i] ?? '';
-        obj.source = String(obj.source || fallbackSource).toUpperCase();
+        for (let i = 0; i < keys.length; i++) {
+          obj[keys[i]] = row[i] !== undefined ? row[i] : '';
+        }
+        if (!obj.source) obj.source = fallbackSource;
         return obj;
       });
     }
 
-    document.addEventListener('DOMContentLoaded', () => {
-      if (localStorage.getItem('mms_theme') === 'dark') {
-        document.documentElement.classList.add('dark');
+    async function fetchAllSheetChunks(source, includeCompleted, bypassServerCache, onProgress) {
+      const targetSrc = String(source || 'MMS').toUpperCase();
+      const nocacheFlag = bypassServerCache ? 'true' : 'false';
+      const incFlag = includeCompleted ? 'true' : 'false';
+      let offset = 0;
+      const limit = 2500;
+      let hasMore = true;
+      let collected = [];
+      let latestUpdatedAt = '';
+
+      while (hasMore) {
+        const res = await callApi({
+          action: 'getSheetChunk',
+          source: targetSrc,
+          includeCompleted: incFlag,
+          offset: String(offset),
+          limit: String(limit),
+          nocache: nocacheFlag
+        }, 35000);
+
+        if (!res || !res.ok) {
+          throw new Error(res?.error || `Gagal memuat batch ${targetSrc} (${offset})`);
+        }
+
+        const unpacked = unpackCompactItems(res.items || [], res.fields, targetSrc);
+        collected = collected.concat(unpacked);
+        latestUpdatedAt = res.updatedAt || latestUpdatedAt;
+
+        if (typeof onProgress === 'function') {
+          onProgress(collected, res.nextOffset || offset, res.totalRows || 0);
+        }
+
+        if (res.hasMore && typeof res.nextOffset === 'number' && res.nextOffset > offset) {
+          offset = res.nextOffset;
+        } else {
+          hasMore = false;
+        }
       }
-      loadSavedColumns();
-      buildTableHeaders();
-      loadCachedAll();
-      fetchInitAll(false, false);
 
-      setInterval(() => {
-        fetchInitAll(true, false);
-      }, AUTO_REFRESH_MS);
-    });
-
-    function loadCachedAll() {
-      try {
-        const cachedBoot = localStorage.getItem(CACHE_KEYS.BOOTSTRAP);
-        if (cachedBoot) applyBootstrap(JSON.parse(cachedBoot), true);
-
-        const cachedMms = localStorage.getItem(CACHE_KEYS.MMS);
-        if (cachedMms) {
-          const parsedMms = JSON.parse(cachedMms);
-          mmsItems = parsedMms.filter(it => String(it.source || 'MMS').toUpperCase() === 'MMS');
-        }
-
-        const cachedScm = localStorage.getItem(CACHE_KEYS.SCM);
-        if (cachedScm) {
-          const parsedScm = JSON.parse(cachedScm);
-          scmItems = parsedScm.filter(it => String(it.source || 'SCM').toUpperCase() === 'SCM');
-        }
-        if (mmsItems.length > 0 || scmItems.length > 0) {
-          isInitialSyncDone = true;
-        }
-      } catch (e) {}
+      return { items: collected, updatedAt: latestUpdatedAt };
     }
 
     async function fetchInitAll(silent, bypassServerCache) {
@@ -1035,27 +1045,46 @@
       try {
         const nocacheFlag = bypassServerCache ? 'true' : 'false';
 
-        // Tahap 1: Muat angka KPI ringkas lebih dulu agar indikator langsung Live Sync (< 2 detik)
-        const bootRes = await callApi({ action: 'getBootstrap', nocache: nocacheFlag }, 30000);
+        // Tahap 1: Muat angka KPI ringkas lebih dulu (< 0.5 detik)
+        const bootRes = await callApi({ action: 'getBootstrap', nocache: nocacheFlag }, 25000);
         if (!bootRes || !bootRes.ok) throw new Error(bootRes?.error || 'Gagal memuat ringkasan KPI');
         applyBootstrap(bootRes, false);
         setSyncState('online', bootRes.demo ? 'Demo Mode' : bootRes.updatedAt);
 
-        // Tahap 2: Muat data tabel MMS & SCM secara berurutan agar kuota memori Google Apps Script tidak bertabrakan
-        const mmsRes = await callApi({ action: 'getSheetData', source: 'MMS', includeCompleted: 'false', nocache: nocacheFlag }, 45000);
-        if (mmsRes?.ok) {
-          mmsItems = unpackCompactItems(mmsRes.items || [], mmsRes.fields, 'MMS');
-          try { localStorage.setItem(CACHE_KEYS.MMS, JSON.stringify(mmsItems)); } catch (e) {}
+        if (bootRes.demo) {
+          mmsItems = SAMPLE_DATA.items.filter(it => it.source === 'MMS');
+          scmItems = SAMPLE_DATA.items.filter(it => it.source === 'SCM');
+          isInitialSyncDone = true;
+          return;
         }
 
-        const scmRes = await callApi({ action: 'getSheetData', source: 'SCM', includeCompleted: 'false', nocache: nocacheFlag }, 45000);
-        if (scmRes?.ok) {
-          scmItems = unpackCompactItems(scmRes.items || [], scmRes.fields, 'SCM');
-          try { localStorage.setItem(CACHE_KEYS.SCM, JSON.stringify(scmItems)); } catch (e) {}
-        }
+        // Tahap 2: Streaming per potongan 2.500 baris (Anti-Timeout meskipun row terus bertambah!)
+        const mmsResult = await fetchAllSheetChunks('MMS', false, bypassServerCache, (partialItems) => {
+          mmsItems = partialItems;
+          if (currentTab === 'mms') {
+            populateDropdownFilters();
+            applyTableFilters();
+          } else if (currentTab === 'projects' && !selectedProjectName) {
+            renderProjectDirectory();
+          }
+        });
+        mmsItems = mmsResult.items;
+        try { localStorage.setItem(CACHE_KEYS.MMS, JSON.stringify(mmsItems)); } catch (e) {}
+
+        const scmResult = await fetchAllSheetChunks('SCM', false, bypassServerCache, (partialItems) => {
+          scmItems = partialItems;
+          if (currentTab === 'scm') {
+            populateDropdownFilters();
+            applyTableFilters();
+          } else if (currentTab === 'projects' && !selectedProjectName) {
+            renderProjectDirectory();
+          }
+        });
+        scmItems = scmResult.items;
+        try { localStorage.setItem(CACHE_KEYS.SCM, JSON.stringify(scmItems)); } catch (e) {}
 
         isInitialSyncDone = true;
-        const latestTime = scmRes?.updatedAt || mmsRes?.updatedAt || bootRes.updatedAt;
+        const latestTime = scmResult.updatedAt || mmsResult.updatedAt || bootRes.updatedAt;
         try {
           localStorage.setItem(CACHE_KEYS.BOOTSTRAP, JSON.stringify({ stats: bootRes.stats, updatedAt: latestTime }));
         } catch (e) {}
@@ -1067,8 +1096,8 @@
           if (selectedProjectName) openProjectDetail(selectedProjectName);
           else renderProjectDirectory();
         }
-        setSyncState('online', bootRes.demo ? 'Demo Mode' : latestTime);
-        if (!silent && !bootRes.demo) showToast('Data MMS & SCM tersinkronisasi');
+        setSyncState('online', latestTime);
+        if (!silent) showToast(`Sinkronisasi selesai (${(mmsItems.length + scmItems.length).toLocaleString('id-ID')} item aktif)`);
       } catch (err) {
         setSyncState('error');
         if (!silent) showToast('Sync terputus: ' + err.message);
@@ -1536,14 +1565,13 @@
         </tr>`;
 
       try {
-        const res = await callApi({
-          action: 'getSheetData',
-          source: targetSrc,
-          includeCompleted: includeCompleted ? 'true' : 'false',
-          nocache: force ? 'true' : 'false'
+        const res = await fetchAllSheetChunks(targetSrc, includeCompleted, force, (partialItems) => {
+          if (targetSrc === 'MMS') mmsItems = partialItems;
+          else scmItems = partialItems;
+          populateDropdownFilters();
+          applyTableFilters();
         });
-        if (!res.ok) throw new Error(res.error || 'Gagal memuat tabel');
-        const cleanItems = unpackCompactItems(res.items || [], res.fields, targetSrc);
+        const cleanItems = res.items;
 
         if (targetSrc === 'MMS') {
           mmsItems = cleanItems;
@@ -1864,16 +1892,12 @@
       if (banner) banner.classList.remove('hidden');
 
       try {
-        const [resMms, resScm] = await Promise.all([
-          callApi({ action: 'getSheetData', source: 'MMS', includeCompleted: 'true', nocache: force ? 'true' : 'false' }),
-          callApi({ action: 'getSheetData', source: 'SCM', includeCompleted: 'true', nocache: force ? 'true' : 'false' })
-        ]);
-        if (resMms && resMms.ok) {
-          allHistoryMmsItems = unpackCompactItems(resMms.items || [], resMms.fields, 'MMS');
-        }
-        if (resScm && resScm.ok) {
-          allHistoryScmItems = unpackCompactItems(resScm.items || [], resScm.fields, 'SCM');
-        }
+        const resMms = await fetchAllSheetChunks('MMS', true, force);
+        allHistoryMmsItems = resMms.items;
+
+        const resScm = await fetchAllSheetChunks('SCM', true, force);
+        allHistoryScmItems = resScm.items;
+
         isAllHistoryLoaded = true;
       } catch (err) {
         showToast('Gagal memuat riwayat Completed: ' + err.message);
@@ -2384,6 +2408,44 @@
         el.classList.remove('flex');
       }, 3200);
     }
+
+    // ==================== INITIALIZATION ON LOAD ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        if (localStorage.getItem('mms_theme') === 'dark') {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {}
+
+      loadSavedColumns();
+      buildTableHeaders();
+
+      // Muat cache lokal lebih dulu agar angka KPI & tabel langsung tampil instan
+      try {
+        const cachedBoot = JSON.parse(localStorage.getItem(CACHE_KEYS.BOOTSTRAP) || 'null');
+        if (cachedBoot && cachedBoot.stats) {
+          applyBootstrap(cachedBoot, true);
+        }
+        const cachedMms = JSON.parse(localStorage.getItem(CACHE_KEYS.MMS) || 'null');
+        if (Array.isArray(cachedMms) && cachedMms.length) {
+          mmsItems = cachedMms;
+        }
+        const cachedScm = JSON.parse(localStorage.getItem(CACHE_KEYS.SCM) || 'null');
+        if (Array.isArray(cachedScm) && cachedScm.length) {
+          scmItems = cachedScm;
+        }
+      } catch (e) {}
+
+      // Mulai sinkronisasi bertahap ke Google Apps Script
+      fetchInitAll(true, false);
+
+      // Auto-refresh berkala di latar belakang
+      setInterval(() => {
+        if (document.visibilityState === 'visible') {
+          fetchInitAll(true, false);
+        }
+      }, AUTO_REFRESH_MS);
+    });
   </script>
 </body>
 </html>
