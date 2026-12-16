@@ -1033,40 +1033,33 @@
     async function fetchInitAll(silent, bypassServerCache) {
       setSyncState('loading');
       try {
-        const params = { action: 'getInitAll' };
-        if (bypassServerCache) params.nocache = 'true';
-        const res = await callApi(params, 40000);
-        if (!res.ok) throw new Error(res.error || 'Gagal memuat data');
+        const nocacheFlag = bypassServerCache ? 'true' : 'false';
 
-        applyBootstrap(res, false);
-        if (Array.isArray(res.mmsItems)) {
-          mmsItems = unpackCompactItems(res.mmsItems, res.fields, 'MMS');
+        // Tahap 1: Muat angka KPI ringkas lebih dulu agar indikator langsung Live Sync (< 2 detik)
+        const bootRes = await callApi({ action: 'getBootstrap', nocache: nocacheFlag }, 30000);
+        if (!bootRes || !bootRes.ok) throw new Error(bootRes?.error || 'Gagal memuat ringkasan KPI');
+        applyBootstrap(bootRes, false);
+        setSyncState('online', bootRes.demo ? 'Demo Mode' : bootRes.updatedAt);
+
+        // Tahap 2: Muat data tabel MMS & SCM secara paralel (terpisah per sheet agar tidak pernah timeout)
+        const [mmsRes, scmRes] = await Promise.all([
+          callApi({ action: 'getSheetData', source: 'MMS', includeCompleted: 'false', nocache: nocacheFlag }, 45000),
+          callApi({ action: 'getSheetData', source: 'SCM', includeCompleted: 'false', nocache: nocacheFlag }, 45000)
+        ]);
+
+        if (mmsRes?.ok) {
+          mmsItems = unpackCompactItems(mmsRes.items || [], mmsRes.fields, 'MMS');
           try { localStorage.setItem(CACHE_KEYS.MMS, JSON.stringify(mmsItems)); } catch (e) {}
         }
-        if (Array.isArray(res.scmItems)) {
-          scmItems = unpackCompactItems(res.scmItems, res.fields, 'SCM');
+        if (scmRes?.ok) {
+          scmItems = unpackCompactItems(scmRes.items || [], scmRes.fields, 'SCM');
           try { localStorage.setItem(CACHE_KEYS.SCM, JSON.stringify(scmItems)); } catch (e) {}
         }
 
-        // Fallback otomatis jika Apps Script masih versi lama (belum mengembalikan mmsItems/scmItems di getInitAll)
-        if (!Array.isArray(res.mmsItems) || !Array.isArray(res.scmItems)) {
-          const [mmsRes, scmRes] = await Promise.all([
-            callApi({ action: 'getSheetData', source: 'MMS', includeCompleted: 'false' }, 40000),
-            callApi({ action: 'getSheetData', source: 'SCM', includeCompleted: 'false' }, 40000)
-          ]);
-          if (mmsRes?.ok) {
-            mmsItems = unpackCompactItems(mmsRes.items || [], mmsRes.fields, 'MMS');
-            try { localStorage.setItem(CACHE_KEYS.MMS, JSON.stringify(mmsItems)); } catch (e) {}
-          }
-          if (scmRes?.ok) {
-            scmItems = unpackCompactItems(scmRes.items || [], scmRes.fields, 'SCM');
-            try { localStorage.setItem(CACHE_KEYS.SCM, JSON.stringify(scmItems)); } catch (e) {}
-          }
-        }
-
         isInitialSyncDone = true;
+        const latestTime = scmRes?.updatedAt || mmsRes?.updatedAt || bootRes.updatedAt;
         try {
-          localStorage.setItem(CACHE_KEYS.BOOTSTRAP, JSON.stringify({ stats: res.stats, updatedAt: res.updatedAt }));
+          localStorage.setItem(CACHE_KEYS.BOOTSTRAP, JSON.stringify({ stats: bootRes.stats, updatedAt: latestTime }));
         } catch (e) {}
 
         if (currentTab === 'mms' || currentTab === 'scm') {
@@ -1076,11 +1069,11 @@
           if (selectedProjectName) openProjectDetail(selectedProjectName);
           else renderProjectDirectory();
         }
-        setSyncState('online', res.demo ? 'Demo Mode' : res.updatedAt);
-        if (!silent && !res.demo) showToast('Data MMS & SCM tersinkronisasi');
+        setSyncState('online', bootRes.demo ? 'Demo Mode' : latestTime);
+        if (!silent && !bootRes.demo) showToast('Data MMS & SCM tersinkronisasi');
       } catch (err) {
         setSyncState('error');
-        if (!silent) showToast('Sync lambat/terputus: ' + err.message);
+        if (!silent) showToast('Sync terputus: ' + err.message);
       }
     }
 
