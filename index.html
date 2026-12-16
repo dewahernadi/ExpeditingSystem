@@ -2061,6 +2061,81 @@
       document.getElementById('projStatOnTrack').textContent = onTrackCount;
       document.getElementById('projStatDelayed').textContent = delayedCount;
       document.getElementById('projStatDelivered').textContent = deliveredCount;
+
+      // Render strip ringkasan PO & PR pada project ini
+      const byPo = {};
+      selectedProjectItems.forEach(it => {
+        const key = `${it.source}-${it.poNo || 'NO-PO'}-${it.prNo || 'NO-PR'}`;
+        if (!byPo[key]) {
+          byPo[key] = {
+            source: it.source,
+            poNo: it.poNo || '-',
+            prNo: it.prNo || '-',
+            supplier: it.supplier || '-',
+            status: it.generalStatus || '-',
+            kpi: it.kpiStatus,
+            eta: it.etaSite || '-',
+            count: 0,
+            progSum: 0
+          };
+        }
+        byPo[key].count++;
+        byPo[key].progSum += Number(it.progress || 0);
+        if (it.kpiStatus === 'Delayed') byPo[key].kpi = 'Delayed';
+      });
+
+      document.getElementById('projPoSummaryStrip').innerHTML = Object.values(byPo).map(g => {
+        const avgPct = Math.round(g.progSum / g.count);
+        return `
+          <div class="p-3 rounded-xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-1">
+            <div class="flex items-center justify-between gap-1.5">
+              <span class="px-2 py-0.5 rounded text-[10px] font-extrabold ${g.source === 'MMS' ? 'bg-amber-100 text-mms-copper' : 'bg-stone-200 text-stone-800'}">${g.source} • PO #${escapeHtml(g.poNo)}</span>
+              ${renderKpiBadge(g.kpi)}
+            </div>
+            <div class="text-xs font-bold text-stone-800 dark:text-stone-100">PR: ${escapeHtml(g.prNo)} (${g.count} item)</div>
+            <div class="text-[11px] text-stone-500 truncate">${escapeHtml(g.supplier)}</div>
+            <div class="flex justify-between text-[10px] font-semibold text-stone-500 pt-0.5">
+              <span>${escapeHtml(g.status)} (${avgPct}%)</span>
+              <span>ETA: ${escapeHtml(g.eta)}</span>
+            </div>
+          </div>`;
+      }).join('');
+
+      projColFilters = {};
+      buildProjectDetailHeaders();
+      populateProjectDetailFilters();
+      renderProjectDetailTable();
+    }
+
+    function closeProjectDetail() {
+      selectedProjectName = '';
+      selectedProjectItems = [];
+      selectedProjectFiltered = [];
+      document.getElementById('projectDetailView').classList.add('hidden');
+      document.getElementById('projectDirectoryView').classList.remove('hidden');
+      document.getElementById('projectListControls').classList.remove('hidden');
+    }
+
+    function buildProjectDetailHeaders() {
+      const sortRow = document.getElementById('projDetailSortHeaders');
+      const filterRow = document.getElementById('projDetailColFilters');
+      if (!sortRow || !filterRow) return;
+
+      sortRow.innerHTML = PROJECT_TABLE_COLUMNS.map(col => {
+        const isSorted = projSortKey === col.key;
+        const arrow = isSorted ? (projSortDir === 'asc' ? ' ▲' : ' ▼') : ' ⇅';
+        return `
+          <th onclick="toggleProjectSort('${col.key}')" style="min-width: ${col.minW}"
+            class="py-2.5 px-3 cursor-pointer hover:bg-stone-200/70 dark:hover:bg-stone-700/70 transition-colors whitespace-nowrap ${col.align === 'right' ? 'text-right' : 'text-left'}">
+            <span>${col.label}</span>
+            <span class="text-[10px] ${isSorted ? 'text-mms-copper' : 'text-stone-400'}">${arrow}</span>
+          </th>`;
+      }).join('');
+
+      filterRow.innerHTML = PROJECT_TABLE_COLUMNS.map(col => `
+        <th class="p-1.5">
+          <input type="text"
+            list="projColList_${col.key}"
             value="${escapeHtml(projColFilters[col.key] || '')}"
             oninput="updateProjectColFilter('${col.key}', this.value)"
             onchange="updateProjectColFilter('${col.key}', this.value)"
