@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Merdeka Mining Servis — Expediting & PO Tracking Portal</title>
+  <!-- Favicon Tab Browser Atas (Logo Merdeka Group) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 202'%3E%3Cpath d='M72.5 9.5C79.5 -0.8 93.8 -0.8 100.8 9.5L118.8 43.2C119.8 45.1 117.3 46.8 115.8 45.2C109.2 38.4 99.6 40.2 94.5 47.7L46.5 118.5C38.5 130.3 21.5 130.3 13.5 118.5L0.6 96.4C-0.5 94.5 2.0 92.8 3.4 94.4C9.5 101.2 18.2 99.6 23.3 92.1L72.5 9.5Z' fill='%238B4217'/%3E%3Cpath d='M108.5 64.5C115.5 54.2 129.8 54.2 136.8 64.5L154.2 97.6C155.2 99.5 152.7 101.2 151.2 99.6C144.8 92.8 135.4 94.5 130.3 102.0L76.5 181.5C68.5 193.3 51.5 193.3 43.5 181.5L28.2 155.5C27.1 153.6 29.6 151.9 31.0 153.5C37.1 160.3 45.8 158.7 50.9 151.2L108.5 64.5Z' fill='%23B5A869'/%3E%3Cpath d='M159.4 106.2C174.5 127.8 182.0 155.5 173.5 177.8C165.4 198.9 141.2 206.5 123.5 194.2C106.8 182.6 105.5 157.8 120.8 144.2C132.5 133.8 148.5 139.5 157.8 132.2C166.2 125.6 164.5 114.8 157.4 107.6C156.2 106.4 158.2 104.6 159.4 106.2Z' fill='%23A6A8AB'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="Icon Merdeka Group_2.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -431,6 +434,13 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
+        <button onclick="toggleColumnBuilder()"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-50 dark:bg-stone-800 hover:bg-amber-100 text-mms-copper dark:text-amber-300 text-xs font-extrabold border border-amber-200 dark:border-stone-700 transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2" />
+          </svg>
+          <span>Atur Kolom (<span id="activeColCountBadge">32</span>)</span>
+        </button>
         <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-stone-100 dark:bg-stone-800 text-xs font-semibold text-stone-700 dark:text-stone-200 cursor-pointer border border-stone-200 dark:border-stone-700">
           <input id="toggleCompleted" type="checkbox" onchange="handleToggleCompleted()" class="rounded text-mms-copper focus:ring-mms-copper" />
           <span>Tampilkan Completed</span>
@@ -441,6 +451,45 @@
         <button onclick="exportFilteredTable('pdf')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-800 hover:bg-amber-900 text-white transition-colors">
           Export PDF
         </button>
+      </div>
+    </div>
+
+    <!-- Panel Field Chooser ala Pivot Table (Atur & Urutkan Kolom Tabel) -->
+    <div id="columnBuilderPanel" class="hidden mb-4 bg-white dark:bg-[#1E1B18] p-4 sm:p-5 rounded-2xl border-2 border-amber-300/80 dark:border-amber-800/70 shadow-lg animate-spawn">
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-3 mb-3 border-b border-stone-200 dark:border-stone-800">
+        <div>
+          <h3 class="text-sm font-extrabold text-stone-900 dark:text-white flex items-center gap-2">
+            <span>Pivot Field List — Pengaturan Kolom Tabel</span>
+          </h3>
+          <p class="text-[11px] text-stone-500 dark:text-stone-400">Centang kolom yang ingin ditampilkan dan atur urutan tampilannya (tersimpan otomatis di browser Anda).</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" onclick="applyColumnPreset('compact')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-stone-100 dark:bg-stone-800 hover:bg-amber-100 text-stone-700 dark:text-stone-200">Preset Ringkas</button>
+          <button type="button" onclick="applyColumnPreset('logistics')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-stone-100 dark:bg-stone-800 hover:bg-amber-100 text-stone-700 dark:text-stone-200">Preset Logistik</button>
+          <button type="button" onclick="applyColumnPreset('all')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-stone-100 dark:bg-stone-800 hover:bg-amber-100 text-stone-700 dark:text-stone-200">Semua Kolom</button>
+          <button type="button" onclick="toggleColumnBuilder()" class="px-3 py-1.5 rounded-lg text-[11px] font-extrabold bg-mms-copper text-white hover:bg-mms-brown">Selesai ✓</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+        <!-- Kiri: Daftar Field Tersedia -->
+        <div class="md:col-span-7 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-stone-500">Daftar Field Tersedia</span>
+            <input id="fieldChooserSearch" type="text" oninput="renderColumnBuilder()" placeholder="Cari nama kolom..."
+              class="px-2.5 py-1 rounded-lg bg-stone-50 dark:bg-stone-900 border border-stone-300 dark:border-stone-700 text-xs w-44 focus:outline-none focus:border-mms-copper" />
+          </div>
+          <div id="availableFieldsGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 max-h-56 overflow-y-auto p-2 rounded-xl bg-stone-50 dark:bg-stone-900/70 border border-stone-200 dark:border-stone-800"></div>
+        </div>
+
+        <!-- Kanan: Kolom Aktif & Urutan (Pivot Columns Zone) -->
+        <div class="md:col-span-5 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-mms-copper">Kolom Ditampilkan & Urutan</span>
+            <span id="selectedFieldsCounter" class="text-[11px] font-bold text-stone-500">0 kolom</span>
+          </div>
+          <div id="activeFieldsList" class="space-y-1 max-h-56 overflow-y-auto p-2 rounded-xl bg-amber-50/50 dark:bg-stone-900/70 border border-amber-200/80 dark:border-stone-800"></div>
+        </div>
       </div>
     </div>
 
@@ -662,22 +711,8 @@
         <div class="table-scroll overflow-x-auto max-h-[540px]">
           <table class="min-w-full text-left border-collapse text-xs">
             <thead class="bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-200 uppercase font-bold sticky top-0 z-10 border-b border-stone-200 dark:border-stone-700">
-              <tr>
-                <th class="py-3 px-3">Server</th>
-                <th class="py-3 px-3">No PR / PRF</th>
-                <th class="py-3 px-3">No PO</th>
-                <th class="py-3 px-3">KPI</th>
-                <th class="py-3 px-3">General Status</th>
-                <th class="py-3 px-3">Progress</th>
-                <th class="py-3 px-3">Item Code</th>
-                <th class="py-3 px-3 min-w-[230px]">Description</th>
-                <th class="py-3 px-3 text-right">Ord / Deliv</th>
-                <th class="py-3 px-3">Supplier</th>
-                <th class="py-3 px-3">Drop Point / Hub</th>
-                <th class="py-3 px-3">ETA Site</th>
-                <th class="py-3 px-3">ATA Site</th>
-                <th class="py-3 px-3 min-w-[160px]">Remarks</th>
-              </tr>
+              <tr id="projDetailSortHeaders"></tr>
+              <tr id="projDetailColFilters" class="bg-stone-50 dark:bg-stone-900/90 border-t border-stone-200 dark:border-stone-700"></tr>
             </thead>
             <tbody id="projDetailTableBody" class="divide-y divide-stone-100 dark:divide-stone-800"></tbody>
           </table>
@@ -744,6 +779,29 @@
       { key: 'remark2', label: 'Remark 2', minW: '160px' }
     ];
 
+    const PROJECT_TABLE_COLUMNS = [
+      { key: 'source', label: 'Server', minW: '80px' },
+      { key: 'prNo', label: 'No PR / PRF', minW: '100px' },
+      { key: 'poNo', label: 'No PO', minW: '95px' },
+      { key: 'kpiStatus', label: 'KPI Status', minW: '105px' },
+      { key: 'generalStatus', label: 'General Status', minW: '150px' },
+      { key: 'progress', label: 'Progress', minW: '105px' },
+      { key: 'itemCode', label: 'Item Code', minW: '130px' },
+      { key: 'description', label: 'Description', minW: '230px' },
+      { key: 'orderedQty', label: 'Ord Qty', minW: '80px', align: 'right' },
+      { key: 'deliveredQty', label: 'Deliv Qty', minW: '85px', align: 'right' },
+      { key: 'uom', label: 'UOM', minW: '65px' },
+      { key: 'supplier', label: 'Supplier', minW: '185px' },
+      { key: 'dropPoint', label: 'Drop Point', minW: '120px' },
+      { key: 'hubTransit', label: 'Hub Transit', minW: '115px' },
+      { key: 'etaSite', label: 'ETA Site', minW: '105px' },
+      { key: 'ataSite', label: 'ATA Site', minW: '105px' },
+      { key: 'remark1', label: 'Remark 1', minW: '170px' }
+    ];
+
+    const COLUMN_STORAGE_KEY = 'mms_visible_columns_v1';
+    let visibleColumnKeys = TABLE_COLUMNS.map(c => c.key);
+
     let currentTab = 'general';
     let mmsItems = [];
     let scmItems = [];
@@ -760,6 +818,9 @@
     let selectedProjectName = '';
     let selectedProjectItems = [];
     let selectedProjectFiltered = [];
+    let projSortKey = 'etaSite';
+    let projSortDir = 'asc';
+    let projColFilters = {};
 
     // Sample data bawaan sesuai file Excel Anda (aktif sebelum APPS_SCRIPT_URL dipasang)
     const SAMPLE_DATA = {
@@ -903,6 +964,7 @@
       if (localStorage.getItem('mms_theme') === 'dark') {
         document.documentElement.classList.add('dark');
       }
+      loadSavedColumns();
       buildTableHeaders();
       loadCachedAll();
       fetchInitAll(false, false);
@@ -1140,145 +1202,282 @@
       if (isInitialSyncDone && !includeHistoryServer) {
         loading.classList.add('hidden');
         generalSearchItems = [];
-        document.getElementById('resultSubtitle').textContent = 'Pencarian instan selesai (0 item aktif)';
-        renderGeneralSpawnResult([], true);
+        document.getElementById('resultSubtitle').textContent = '0 item aktif ditemukan';
+        body.innerHTML = `
+          <tr>
+            <td colspan="16" class="py-10 text-center space-y-3">
+              <div class="text-sm font-extrabold text-rose-700 dark:text-rose-400">Nomor PO/PR tersebut belum terdaftar</div>
+              <div class="text-xs text-stone-500">Nomor PR/PO tidak ditemukan pada daftar aktif MMS &amp; SCM.</div>
+              <div>
+                <button type="button" onclick="handleGeneralSearch({preventDefault:()=>{}}, true)"
+                  class="px-4 py-2 rounded-xl bg-stone-800 hover:bg-stone-900 text-white text-xs font-bold transition-colors">
+                  Cari juga di riwayat Completed / Archived
+                </button>
+              </div>
+            </td>
+          </tr>`;
         return;
       }
 
-      // 3. PENCARIAN SERVER (hanya jika diminta cek riwayat Completed atau saat sinkronisasi awal belum selesai)
+      // 3. PENCARIAN RIWAYAT KE SERVER SPREADSHEET
       loading.classList.remove('hidden');
-      document.getElementById('resultSubtitle').textContent = 'Menelusuri seluruh riwayat Pronto MMS & SCM...';
-
       try {
         const res = await callApi({ action: 'searchTracking', pr, po });
         loading.classList.add('hidden');
-        if (!res.ok) throw new Error(res.error || 'Pencarian gagal');
+        if (!res.ok) throw new Error(res.error || 'Gagal mencari data');
 
         generalSearchItems = res.items || [];
         document.getElementById('resultSubtitle').textContent =
           `Ditemukan ${generalSearchItems.length} item dari sheet Pronto MMS & Pronto SCM`;
 
-        renderGeneralSpawnResult(generalSearchItems, false);
+        if (!generalSearchItems.length) {
+          body.innerHTML = `
+            <tr>
+              <td colspan="16" class="py-10 text-center space-y-1">
+                <div class="text-sm font-extrabold text-rose-700 dark:text-rose-400">Nomor PO/PR tersebut belum terdaftar</div>
+                <div class="text-xs text-stone-500">Data tidak ditemukan di seluruh riwayat sheet Pronto MMS maupun Pronto SCM.</div>
+              </td>
+            </tr>`;
+          return;
+        }
+
+        renderGeneralSpawnResult(generalSearchItems, true);
       } catch (err) {
         loading.classList.add('hidden');
-        body.innerHTML = `<tr><td colspan="16" class="py-8 text-center text-rose-600 font-semibold">Error: ${escapeHtml(err.message)}</td></tr>`;
+        showToast('Error pencarian: ' + err.message);
       }
     }
 
-    function renderGeneralSpawnResult(items, showHistoryButton = false) {
+    function renderGeneralSpawnResult(items, fromHistory) {
       const cards = document.getElementById('generalSummaryCards');
       const body = document.getElementById('generalResultBody');
 
-      if (!items.length) {
-        cards.innerHTML = '';
-        body.innerHTML = `
-          <tr>
-            <td colspan="16" class="py-10 text-center text-stone-500">
-              <div class="font-bold text-stone-800 dark:text-stone-200 text-sm">Nomor PO/PR tersebut belum terdaftar</div>
-              <div class="text-xs mt-1 text-stone-500">Pastikan penulisan nomor PR atau PO sudah sesuai, atau periksa riwayat dokumen yang sudah selesai.</div>
-              ${showHistoryButton ? `
-                <button type="button" onclick="handleGeneralSearch(null, true)"
-                  class="mt-3 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold bg-amber-50 dark:bg-stone-800 text-mms-copper border border-amber-200 dark:border-stone-700 hover:bg-mms-copper hover:text-white transition-colors">
-                  Cek Riwayat Completed di Spreadsheet
-                </button>` : ''}
-            </td>
-          </tr>`;
-        return;
-      }
-
-      const poGroups = {};
+      const byPo = {};
       items.forEach(it => {
-        const key = `${it.source}-${it.poNo}`;
-        if (!poGroups[key]) {
-          poGroups[key] = {
+        const k = `${it.source}-${it.poNo || 'NO-PO'}`;
+        if (!byPo[k]) {
+          byPo[k] = {
             source: it.source,
-            poNo: it.poNo,
-            prNo: it.prNo,
-            supplier: it.supplier,
+            poNo: it.poNo || '-',
+            prNo: it.prNo || '-',
+            supplier: it.supplier || '-',
+            status: it.generalStatus || '-',
+            kpi: it.kpiStatus,
+            eta: it.etaSite || '-',
+            ata: it.ataSite || '-',
             count: 0,
-            avgProg: 0,
-            etaSite: it.etaSite,
-            generalStatus: it.generalStatus,
-            kpiStatus: it.kpiStatus
+            progSum: 0
           };
         }
-        poGroups[key].count++;
-        poGroups[key].avgProg += Number(it.progress || 0);
-        if (it.kpiStatus === 'Delayed') poGroups[key].kpiStatus = 'Delayed';
+        byPo[k].count++;
+        byPo[k].progSum += Number(it.progress || 0);
+        if (it.kpiStatus === 'Delayed') byPo[k].kpi = 'Delayed';
       });
 
-      cards.innerHTML = Object.values(poGroups).slice(0, 8).map(g => {
-        const pct = Math.round(g.avgProg / g.count);
+      cards.innerHTML = Object.values(byPo).map(g => {
+        const avgPct = Math.round(g.progSum / g.count);
         return `
-          <div class="p-3.5 rounded-xl bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 shadow-xs space-y-2">
+          <div class="p-3.5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-1.5">
             <div class="flex items-center justify-between gap-2">
               <span class="px-2 py-0.5 rounded text-[10px] font-extrabold ${g.source === 'MMS' ? 'bg-amber-100 text-mms-copper' : 'bg-stone-200 text-stone-800'}">${g.source} • PO #${escapeHtml(g.poNo)}</span>
-              ${renderKpiBadge(g.kpiStatus)}
+              ${renderKpiBadge(g.kpi)}
             </div>
-            <div class="text-xs font-bold text-stone-800 dark:text-stone-100 truncate" title="${escapeHtml(g.supplier)}">${escapeHtml(g.supplier || '-')}</div>
-            <div class="text-[11px] text-stone-500 dark:text-stone-400 truncate">PR: ${escapeHtml(g.prNo || '-')} • ${g.count} Item</div>
-            <div>
-              <div class="flex justify-between text-[10px] font-bold text-stone-600 dark:text-stone-300 mb-1">
-                <span>${escapeHtml(g.generalStatus || '-')}</span>
-                <span>${pct}%</span>
-              </div>
-              <div class="w-full h-1.5 bg-stone-100 dark:bg-stone-700 rounded-full overflow-hidden">
-                <div class="h-full bg-mms-copper rounded-full" style="width: ${pct}%"></div>
-              </div>
+            <div class="text-xs font-bold text-stone-800 dark:text-stone-100">PR: ${escapeHtml(g.prNo)} (${g.count} item)</div>
+            <div class="text-[11px] text-stone-500 truncate">${escapeHtml(g.supplier)}</div>
+            <div class="w-full h-1.5 bg-stone-100 dark:bg-stone-800 rounded-full overflow-hidden">
+              <div class="h-full bg-mms-copper" style="width: ${avgPct}%"></div>
             </div>
-            <div class="text-[11px] text-stone-500 flex justify-between pt-0.5 border-t border-stone-100 dark:border-stone-700">
-              <span>ETA Site:</span>
-              <span class="font-bold text-stone-700 dark:text-stone-200">${escapeHtml(g.etaSite || '-')}</span>
+            <div class="flex justify-between text-[11px] font-semibold text-stone-600 dark:text-stone-400">
+              <span>${escapeHtml(g.status)} (${avgPct}%)</span>
+              <span>ETA: ${escapeHtml(g.eta)}</span>
             </div>
           </div>`;
       }).join('');
 
-      body.innerHTML = items.map((it, idx) => {
-        const pct = Math.min(100, Number(it.progress || 0));
-        return `
-          <tr onclick="openDetailModal(generalSearchItems[${idx}])" class="cursor-pointer hover:bg-amber-50/40 dark:hover:bg-stone-800/60 transition-colors">
-            <td class="py-2.5 px-3 font-extrabold ${it.source === 'MMS' ? 'text-mms-copper' : 'text-stone-700 dark:text-stone-300'}">${it.source}</td>
-            <td class="py-2.5 px-3 font-bold text-stone-900 dark:text-white">${escapeHtml(it.poNo)}</td>
-            <td class="py-2.5 px-3 font-semibold text-stone-700 dark:text-stone-300">${escapeHtml(it.prNo)}</td>
-            <td class="py-2.5 px-3 font-semibold text-stone-800 dark:text-stone-200 whitespace-nowrap">${escapeHtml(it.generalStatus)}</td>
-            <td class="py-2.5 px-3 whitespace-nowrap">
-              <div class="flex items-center gap-2">
-                <div class="w-14 h-1.5 bg-stone-200 dark:bg-stone-700 rounded-full overflow-hidden">
-                  <div class="h-full bg-mms-copper" style="width: ${pct}%"></div>
-                </div>
-                <span class="font-bold text-stone-700 dark:text-stone-300">${pct}%</span>
-              </div>
+      body.innerHTML = items.map((it, idx) => `
+        <tr onclick="openDetailModal(generalSearchItems[${idx}])" class="cursor-pointer hover:bg-amber-50/50 dark:hover:bg-stone-800/60 transition-colors">
+          <td class="py-2.5 px-3 font-extrabold ${it.source === 'MMS' ? 'text-mms-copper' : 'text-stone-700 dark:text-stone-300'}">${escapeHtml(it.source)}</td>
+          <td class="py-2.5 px-3 font-bold text-stone-900 dark:text-white whitespace-nowrap">${escapeHtml(it.poNo)}</td>
+          <td class="py-2.5 px-3 font-semibold whitespace-nowrap">${escapeHtml(it.prNo)}</td>
+          <td class="py-2.5 px-3 whitespace-nowrap font-semibold">${escapeHtml(it.generalStatus)}</td>
+          <td class="py-2.5 px-3 whitespace-nowrap font-bold">${it.progress || 0}%</td>
+          <td class="py-2.5 px-3 whitespace-nowrap">${renderKpiBadge(it.kpiStatus)}</td>
+          <td class="py-2.5 px-3 whitespace-nowrap font-mono text-[11px]">${escapeHtml(it.itemCode)}</td>
+          <td class="py-2.5 px-3 text-stone-800 dark:text-stone-100">${escapeHtml(it.description)}</td>
+          <td class="py-2.5 px-3 text-right whitespace-nowrap font-semibold">${it.orderedQty} / ${it.deliveredQty} ${escapeHtml(it.uom)}</td>
+          <td class="py-2.5 px-3 whitespace-nowrap">${escapeHtml(it.supplier)}</td>
+          <td class="py-2.5 px-3 whitespace-nowrap">${escapeHtml(it.dropPoint || '-')}</td>
+          <td class="py-2.5 px-3 whitespace-nowrap text-[11px]">${escapeHtml(it.ataDp || '-')} / ${escapeHtml(it.atdDp || '-')}</td>
+          <td class="py-2.5 px-3 whitespace-nowrap">${escapeHtml(it.hubTransit || '-')}</td>
+          <td class="py-2.5 px-3 whitespace-nowrap font-semibold">${escapeHtml(it.etaSite || '-')}</td>
+          <td class="py-2.5 px-3 whitespace-nowrap font-semibold text-emerald-700 dark:text-emerald-400">${escapeHtml(it.ataSite || '-')}</td>
+          <td class="py-2.5 px-3 text-stone-500">${escapeHtml(it.remark1 || '-')}</td>
+        </tr>
+      `).join('');
+
+      if (!fromHistory && isInitialSyncDone) {
+        body.innerHTML += `
+          <tr class="bg-stone-50/70 dark:bg-stone-900/50">
+            <td colspan="16" class="py-3 px-4 text-center">
+              <button type="button" onclick="handleGeneralSearch({preventDefault:()=>{}}, true)"
+                class="text-xs font-bold text-mms-copper hover:underline">
+                Ingin melihat juga baris yang berstatus Completed / Archived? Klik untuk telusuri seluruh riwayat →
+              </button>
             </td>
-            <td class="py-2.5 px-3 whitespace-nowrap">${renderKpiBadge(it.kpiStatus)}</td>
-            <td class="py-2.5 px-3 font-mono text-[11px] text-stone-600 dark:text-stone-400 whitespace-nowrap">${escapeHtml(it.itemCode)}</td>
-            <td class="py-2.5 px-3 text-stone-800 dark:text-stone-100 font-medium">${escapeHtml(it.description)}</td>
-            <td class="py-2.5 px-3 text-right whitespace-nowrap font-semibold">${it.orderedQty} / ${it.deliveredQty} ${escapeHtml(it.uom)}</td>
-            <td class="py-2.5 px-3 text-stone-700 dark:text-stone-300">${escapeHtml(it.supplier)}</td>
-            <td class="py-2.5 px-3 whitespace-nowrap">${escapeHtml(it.dropPoint || '-')}</td>
-            <td class="py-2.5 px-3 whitespace-nowrap text-stone-600 dark:text-stone-400">${escapeHtml(it.ataDp || '-')} / ${escapeHtml(it.atdDp || '-')}</td>
-            <td class="py-2.5 px-3 whitespace-nowrap">${escapeHtml(it.hubTransit || '-')}</td>
-            <td class="py-2.5 px-3 whitespace-nowrap font-bold text-stone-800 dark:text-stone-100">${escapeHtml(it.etaSite || '-')}</td>
-            <td class="py-2.5 px-3 whitespace-nowrap font-bold text-emerald-700 dark:text-emerald-400">${escapeHtml(it.ataSite || '-')}</td>
-            <td class="py-2.5 px-3 text-stone-600 dark:text-stone-400">${escapeHtml([it.remark1, it.remark2].filter(Boolean).join(' | ') || '-')}</td>
           </tr>`;
-      }).join('');
+      }
     }
 
     function clearGeneralSearch() {
-      document.getElementById('generalResultSection').classList.add('hidden');
       document.getElementById('inputPr').value = '';
       document.getElementById('inputPo').value = '';
+      document.getElementById('generalResultSection').classList.add('hidden');
+      generalSearchItems = [];
     }
 
     function exportCurrentGeneral(fmt) {
-      downloadExport(generalSearchItems, 'Merdeka_Tracking_PR_PO', fmt);
+      downloadExport(generalSearchItems, 'Merdeka_General_Tracking', fmt);
     }
 
-    // ==================== MMS & SCM TABLE (SORT + FILTER + SEARCH) ====================
+    // ==================== MMS & SCM TABLE (SORT + FILTER + SEARCH + PIVOT COLUMNS) ====================
+    function loadSavedColumns() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(COLUMN_STORAGE_KEY) || 'null');
+        const validKeys = new Set(TABLE_COLUMNS.map(c => c.key));
+        if (Array.isArray(saved) && saved.length > 0) {
+          const cleaned = saved.filter(k => validKeys.has(k));
+          if (cleaned.length > 0) visibleColumnKeys = cleaned;
+        }
+      } catch (e) {}
+      updateColumnCountBadges();
+    }
+
+    function saveVisibleColumns() {
+      try {
+        localStorage.setItem(COLUMN_STORAGE_KEY, JSON.stringify(visibleColumnKeys));
+      } catch (e) {}
+      updateColumnCountBadges();
+    }
+
+    function updateColumnCountBadges() {
+      const b1 = document.getElementById('activeColCountBadge');
+      const b2 = document.getElementById('selectedFieldsCounter');
+      if (b1) b1.textContent = visibleColumnKeys.length;
+      if (b2) b2.textContent = `${visibleColumnKeys.length} / ${TABLE_COLUMNS.length} kolom`;
+    }
+
+    function getActiveTableColumns() {
+      return visibleColumnKeys
+        .map(k => TABLE_COLUMNS.find(c => c.key === k))
+        .filter(Boolean);
+    }
+
+    function toggleColumnBuilder() {
+      const panel = document.getElementById('columnBuilderPanel');
+      panel.classList.toggle('hidden');
+      if (!panel.classList.contains('hidden')) {
+        renderColumnBuilder();
+      }
+    }
+
+    function renderColumnBuilder() {
+      const q = (document.getElementById('fieldChooserSearch')?.value || '').trim().toLowerCase();
+      const availGrid = document.getElementById('availableFieldsGrid');
+      const activeList = document.getElementById('activeFieldsList');
+      if (!availGrid || !activeList) return;
+
+      const filteredAll = TABLE_COLUMNS.filter(c =>
+        !q || c.label.toLowerCase().includes(q) || c.key.toLowerCase().includes(q)
+      );
+
+      availGrid.innerHTML = filteredAll.map(col => {
+        const checked = visibleColumnKeys.includes(col.key);
+        return `
+          <label class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg cursor-pointer text-xs border transition-colors ${
+            checked
+              ? 'bg-amber-50/90 dark:bg-amber-950/40 border-amber-300 dark:border-amber-800 font-bold text-stone-900 dark:text-white'
+              : 'bg-white dark:bg-stone-800 border-stone-200 dark:border-stone-700 text-stone-600 dark:text-stone-300 hover:bg-stone-100'
+          }">
+            <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleColumnVisibility('${col.key}')" class="rounded text-mms-copper focus:ring-mms-copper" />
+            <span class="truncate">${escapeHtml(col.label)}</span>
+          </label>`;
+      }).join('');
+
+      const activeCols = getActiveTableColumns();
+      activeList.innerHTML = activeCols.map((col, idx) => `
+        <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-xs">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="text-[10px] font-extrabold text-stone-400 w-4">${idx + 1}.</span>
+            <span class="font-bold text-stone-800 dark:text-stone-100 truncate">${escapeHtml(col.label)}</span>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" onclick="moveColumnOrder('${col.key}', -1)" ${idx === 0 ? 'disabled' : ''} title="Geser ke kiri"
+              class="w-6 h-6 rounded bg-stone-100 dark:bg-stone-700 hover:bg-amber-100 text-[10px] font-bold disabled:opacity-30">▲</button>
+            <button type="button" onclick="moveColumnOrder('${col.key}', 1)" ${idx === activeCols.length - 1 ? 'disabled' : ''} title="Geser ke kanan"
+              class="w-6 h-6 rounded bg-stone-100 dark:bg-stone-700 hover:bg-amber-100 text-[10px] font-bold disabled:opacity-30">▼</button>
+            <button type="button" onclick="toggleColumnVisibility('${col.key}')" title="Sembunyikan kolom"
+              class="w-6 h-6 rounded bg-rose-50 dark:bg-rose-950/50 hover:bg-rose-100 text-rose-600 text-[10px] font-bold">✕</button>
+          </div>
+        </div>
+      `).join('');
+
+      updateColumnCountBadges();
+    }
+
+    function toggleColumnVisibility(key) {
+      const idx = visibleColumnKeys.indexOf(key);
+      if (idx >= 0) {
+        if (visibleColumnKeys.length <= 1) {
+          showToast('Minimal harus ada 1 kolom yang ditampilkan');
+          return;
+        }
+        visibleColumnKeys.splice(idx, 1);
+      } else {
+        visibleColumnKeys.push(key);
+      }
+      saveVisibleColumns();
+      renderColumnBuilder();
+      buildTableHeaders();
+      populateDropdownFilters();
+      renderTablePage();
+    }
+
+    function moveColumnOrder(key, dir) {
+      const idx = visibleColumnKeys.indexOf(key);
+      if (idx < 0) return;
+      const target = idx + dir;
+      if (target < 0 || target >= visibleColumnKeys.length) return;
+      const tmp = visibleColumnKeys[idx];
+      visibleColumnKeys[idx] = visibleColumnKeys[target];
+      visibleColumnKeys[target] = tmp;
+      saveVisibleColumns();
+      renderColumnBuilder();
+      buildTableHeaders();
+      populateDropdownFilters();
+      renderTablePage();
+    }
+
+    function applyColumnPreset(preset) {
+      if (preset === 'compact') {
+        visibleColumnKeys = ['poNo', 'prNo', 'kpiStatus', 'generalStatus', 'progress', 'itemCode', 'description', 'orderedQty', 'deliveredQty', 'uom', 'supplier', 'etaSite', 'ataSite'];
+      } else if (preset === 'logistics') {
+        visibleColumnKeys = ['poNo', 'prNo', 'kpiStatus', 'generalStatus', 'progress', 'description', 'supplier', 'dropPoint', 'ataDp', 'atdDp', 'hubTransit', 'ataHt', 'atdHt', 'etaSite', 'ataSite', 'remark1'];
+      } else {
+        visibleColumnKeys = TABLE_COLUMNS.map(c => c.key);
+      }
+      saveVisibleColumns();
+      renderColumnBuilder();
+      buildTableHeaders();
+      populateDropdownFilters();
+      renderTablePage();
+      showToast('Tampilan kolom diperbarui');
+    }
+
     async function loadSheetTable(source, force) {
       const targetSrc = String(source || 'MMS').toUpperCase();
       const includeCompleted = document.getElementById('toggleCompleted')?.checked || false;
       const existing = targetSrc === 'MMS' ? mmsItems : scmItems;
+      const activeColsCount = Math.max(1, getActiveTableColumns().length);
 
       if (existing.length > 0 && !includeCompleted && !force) {
         populateDropdownFilters();
@@ -1288,7 +1487,7 @@
 
       document.getElementById('mainTableBody').innerHTML = `
         <tr>
-          <td colspan="${TABLE_COLUMNS.length}" class="py-12 text-center">
+          <td colspan="${activeColsCount}" class="py-12 text-center">
             <div class="inline-block w-8 h-8 border-4 border-amber-200 border-t-mms-copper rounded-full animate-spin"></div>
             <div class="mt-2 text-xs font-semibold text-stone-500">Memuat data sheet ${targetSrc === 'MMS' ? 'Pronto MMS 2024-2026' : 'Pronto SCM 2023-2026'}...</div>
           </td>
@@ -1325,8 +1524,9 @@
     function buildTableHeaders() {
       const sortRow = document.getElementById('tableSortHeaders');
       const filterRow = document.getElementById('tableColFilters');
+      const activeCols = getActiveTableColumns();
 
-      sortRow.innerHTML = TABLE_COLUMNS.map(col => {
+      sortRow.innerHTML = activeCols.map(col => {
         const isSorted = sortKey === col.key;
         const arrow = isSorted ? (sortDir === 'asc' ? ' ▲' : ' ▼') : ' ⇅';
         return `
@@ -1337,7 +1537,7 @@
           </th>`;
       }).join('');
 
-      filterRow.innerHTML = TABLE_COLUMNS.map(col => `
+      filterRow.innerHTML = activeCols.map(col => `
         <th class="p-1.5">
           <input type="text"
             list="colList_${col.key}"
@@ -1389,8 +1589,8 @@
         listProj.innerHTML = projects.map(p => `<option value="${escapeHtml(p)}"></option>`).join('');
       }
 
-      // Isi dropdown searchable (datalist) untuk setiap kolom tabel
-      TABLE_COLUMNS.forEach(col => {
+      // Isi dropdown searchable (datalist) untuk setiap kolom aktif
+      getActiveTableColumns().forEach(col => {
         const dl = document.getElementById('colList_' + col.key);
         if (!dl) return;
         const uniqueVals = [...new Set(
@@ -1463,17 +1663,73 @@
         return 0;
       });
 
-      document.getElementById('filteredCount').textContent = filteredItems.length.toLocaleString('id-ID');
       const activeColObj = TABLE_COLUMNS.find(c => c.key === sortKey);
-      document.getElementById('activeSortLabel').textContent = activeColObj
-        ? `Urut: ${activeColObj.label} (${sortDir === 'asc' ? 'A→Z' : 'Z→A'})`
-        : '';
+      document.getElementById('filteredCount').textContent = filteredItems.length.toLocaleString('id-ID');
+      document.getElementById('activeSortLabel').textContent =
+        `Urut: ${activeColObj ? activeColObj.label : sortKey} (${sortDir === 'asc' ? 'A→Z' : 'Z→A'})`;
 
       renderTablePage();
     }
 
+    function renderDynamicCell(it, col, hlFn) {
+      const k = col.key;
+      const pct = Math.min(100, Number(it.progress || 0));
+      if (k === 'source') {
+        return `<td class="py-2.5 px-3 font-extrabold ${it.source === 'MMS' ? 'text-mms-copper' : 'text-stone-700 dark:text-stone-300'} whitespace-nowrap">${hlFn(it.source, k)}</td>`;
+      }
+      if (k === 'poNo') {
+        return `<td class="py-2.5 px-3 font-bold text-stone-900 dark:text-white whitespace-nowrap">${hlFn(it.poNo, k)}</td>`;
+      }
+      if (k === 'prNo') {
+        return `<td class="py-2.5 px-3 font-semibold text-stone-700 dark:text-stone-300 whitespace-nowrap">${hlFn(it.prNo, k)}</td>`;
+      }
+      if (k === 'kpiStatus') {
+        return `<td class="py-2.5 px-3 whitespace-nowrap">${renderKpiBadge(it.kpiStatus)}</td>`;
+      }
+      if (k === 'generalStatus') {
+        return `<td class="py-2.5 px-3 font-semibold text-stone-800 dark:text-stone-200 whitespace-nowrap">${hlFn(it.generalStatus, k)}</td>`;
+      }
+      if (k === 'progress') {
+        return `
+          <td class="py-2.5 px-3 whitespace-nowrap">
+            <div class="flex items-center gap-1.5">
+              <div class="w-12 h-1.5 bg-stone-200 dark:bg-stone-700 rounded-full overflow-hidden">
+                <div class="h-full bg-mms-copper" style="width: ${pct}%"></div>
+              </div>
+              <span class="font-bold text-stone-700 dark:text-stone-300">${pct}%</span>
+            </div>
+          </td>`;
+      }
+      if (k === 'itemCode' || k === 'projectCode') {
+        return `<td class="py-2.5 px-3 whitespace-nowrap font-mono text-[11px] text-stone-600 dark:text-stone-400">${hlFn(it[k], k)}</td>`;
+      }
+      if (k === 'orderedQty') {
+        return `<td class="py-2.5 px-3 text-right font-semibold whitespace-nowrap">${it.orderedQty}</td>`;
+      }
+      if (k === 'backorderQty') {
+        return `<td class="py-2.5 px-3 text-right font-semibold whitespace-nowrap ${it.backorderQty > 0 ? 'text-amber-700 dark:text-amber-400' : 'text-stone-500'}">${it.backorderQty}</td>`;
+      }
+      if (k === 'deliveredQty') {
+        return `<td class="py-2.5 px-3 text-right font-semibold whitespace-nowrap text-emerald-700 dark:text-emerald-400">${it.deliveredQty}</td>`;
+      }
+      if (k === 'etaSite') {
+        return `<td class="py-2.5 px-3 whitespace-nowrap font-bold text-stone-800 dark:text-stone-100">${hlFn(it.etaSite || '-', k)}</td>`;
+      }
+      if (k === 'ataSite') {
+        return `<td class="py-2.5 px-3 whitespace-nowrap font-bold text-emerald-700 dark:text-emerald-400">${hlFn(it.ataSite || '-', k)}</td>`;
+      }
+      if (k === 'description' || k === 'supplier') {
+        return `<td class="py-2.5 px-3 text-stone-800 dark:text-stone-100 font-medium">${hlFn(it[k] || '-', k)}</td>`;
+      }
+      if (k === 'mainProject' || k === 'projectDesc' || k === 'allocation' || k === 'remark1' || k === 'remark2') {
+        return `<td class="py-2.5 px-3 text-stone-600 dark:text-stone-400">${hlFn(it[k] || '-', k)}</td>`;
+      }
+      return `<td class="py-2.5 px-3 whitespace-nowrap text-stone-700 dark:text-stone-300">${hlFn(it[k] || '-', k)}</td>`;
+    }
+
     function renderTablePage() {
       const tbody = document.getElementById('mainTableBody');
+      const activeCols = getActiveTableColumns();
       const totalPages = Math.max(1, Math.ceil(filteredItems.length / pageSize));
       if (currentPage > totalPages) currentPage = totalPages;
 
@@ -1487,7 +1743,7 @@
       if (!slice.length) {
         tbody.innerHTML = `
           <tr>
-            <td colspan="${TABLE_COLUMNS.length}" class="py-12 text-center text-stone-500 font-medium">
+            <td colspan="${Math.max(1, activeCols.length)}" class="py-12 text-center text-stone-500 font-medium">
               Tidak ada data yang cocok dengan kriteria pencarian atau filter Anda.
             </td>
           </tr>`;
@@ -1495,51 +1751,10 @@
       }
 
       tbody.innerHTML = slice.map((it, idx) => {
-        const pct = Math.min(100, Number(it.progress || 0));
         const realIdx = start + idx;
         const hl = (val, colKey) => highlightMatch(val, colKey);
-        return `
-          <tr onclick="openDetailModal(filteredItems[${realIdx}])" class="cursor-pointer hover:bg-amber-50/40 dark:hover:bg-stone-800/60 transition-colors">
-            <td class="py-2.5 px-3 font-bold text-stone-900 dark:text-white whitespace-nowrap">${hl(it.poNo, 'poNo')}</td>
-            <td class="py-2.5 px-3 font-semibold text-stone-700 dark:text-stone-300 whitespace-nowrap">${hl(it.prNo, 'prNo')}</td>
-            <td class="py-2.5 px-3 whitespace-nowrap">${renderKpiBadge(it.kpiStatus)}</td>
-            <td class="py-2.5 px-3 font-semibold text-stone-800 dark:text-stone-200 whitespace-nowrap">${hl(it.generalStatus, 'generalStatus')}</td>
-            <td class="py-2.5 px-3 whitespace-nowrap">
-              <div class="flex items-center gap-1.5">
-                <div class="w-12 h-1.5 bg-stone-200 dark:bg-stone-700 rounded-full overflow-hidden">
-                  <div class="h-full bg-mms-copper" style="width: ${pct}%"></div>
-                </div>
-                <span class="font-bold text-stone-700 dark:text-stone-300">${pct}%</span>
-              </div>
-            </td>
-            <td class="py-2.5 px-3 whitespace-nowrap font-semibold text-stone-600 dark:text-stone-400">${hl(it.prioritas, 'prioritas')}</td>
-            <td class="py-2.5 px-3 whitespace-nowrap text-stone-700 dark:text-stone-300">${hl(it.department, 'department')}</td>
-            <td class="py-2.5 px-3 whitespace-nowrap text-stone-700 dark:text-stone-300">${hl(it.user, 'user')}</td>
-            <td class="py-2.5 px-3 whitespace-nowrap font-mono text-[11px] text-stone-600 dark:text-stone-400">${hl(it.projectCode, 'projectCode')}</td>
-            <td class="py-2.5 px-3 text-stone-700 dark:text-stone-300">${hl(it.mainProject, 'mainProject')}</td>
-            <td class="py-2.5 px-3 text-stone-700 dark:text-stone-300">${hl(it.projectDesc, 'projectDesc')}</td>
-            <td class="py-2.5 px-3 text-stone-600 dark:text-stone-400">${hl(it.allocation, 'allocation')}</td>
-            <td class="py-2.5 px-3 whitespace-nowrap text-stone-600 dark:text-stone-400">${hl(it.orderDate || '-', 'orderDate')}</td>
-            <td class="py-2.5 px-3 whitespace-nowrap text-stone-700 dark:text-stone-300">${hl(it.buyer, 'buyer')}</td>
-            <td class="py-2.5 px-3 text-stone-800 dark:text-stone-100 font-medium">${hl(it.supplier, 'supplier')}</td>
-            <td class="py-2.5 px-3 whitespace-nowrap text-stone-600 dark:text-stone-400">${hl(it.prontoStatus, 'prontoStatus')}</td>
-            <td class="py-2.5 px-3 whitespace-nowrap font-mono text-[11px] text-stone-600 dark:text-stone-400">${hl(it.itemCode, 'itemCode')}</td>
-            <td class="py-2.5 px-3 text-stone-800 dark:text-stone-100">${hl(it.description, 'description')}</td>
-            <td class="py-2.5 px-3 text-right font-semibold">${it.orderedQty}</td>
-            <td class="py-2.5 px-3 text-right font-semibold ${it.backorderQty > 0 ? 'text-amber-700 dark:text-amber-400' : 'text-stone-500'}">${it.backorderQty}</td>
-            <td class="py-2.5 px-3 text-right font-semibold text-emerald-700 dark:text-emerald-400">${it.deliveredQty}</td>
-            <td class="py-2.5 px-3 whitespace-nowrap text-stone-600 dark:text-stone-400">${hl(it.uom, 'uom')}</td>
-            <td class="py-2.5 px-3 whitespace-nowrap text-stone-700 dark:text-stone-300">${hl(it.dropPoint || '-', 'dropPoint')}</td>
-            <td class="py-2.5 px-3 whitespace-nowrap text-stone-600 dark:text-stone-400">${hl(it.ataDp || '-', 'ataDp')}</td>
-            <td class="py-2.5 px-3 whitespace-nowrap text-stone-600 dark:text-stone-400">${hl(it.atdDp || '-', 'atdDp')}</td>
-            <td class="py-2.5 px-3 whitespace-nowrap text-stone-700 dark:text-stone-300">${hl(it.hubTransit || '-', 'hubTransit')}</td>
-            <td class="py-2.5 px-3 whitespace-nowrap text-stone-600 dark:text-stone-400">${hl(it.ataHt || '-', 'ataHt')}</td>
-            <td class="py-2.5 px-3 whitespace-nowrap text-stone-600 dark:text-stone-400">${hl(it.atdHt || '-', 'atdHt')}</td>
-            <td class="py-2.5 px-3 whitespace-nowrap font-bold text-stone-800 dark:text-stone-100">${hl(it.etaSite || '-', 'etaSite')}</td>
-            <td class="py-2.5 px-3 whitespace-nowrap font-bold text-emerald-700 dark:text-emerald-400">${hl(it.ataSite || '-', 'ataSite')}</td>
-            <td class="py-2.5 px-3 text-stone-600 dark:text-stone-400">${hl(it.remark1 || '-', 'remark1')}</td>
-            <td class="py-2.5 px-3 text-stone-600 dark:text-stone-400">${hl(it.remark2 || '-', 'remark2')}</td>
-          </tr>`;
+        const cellsHtml = activeCols.map(col => renderDynamicCell(it, col, hl)).join('');
+        return `<tr onclick="openDetailModal(filteredItems[${realIdx}])" class="cursor-pointer hover:bg-amber-50/40 dark:hover:bg-stone-800/60 transition-colors">${cellsHtml}</tr>`;
       }).join('');
     }
 
@@ -1759,6 +1974,11 @@
       document.getElementById('projDetailSearch').value = '';
       document.getElementById('projDetailSourceFilter').value = '';
       document.getElementById('projDetailKpiFilter').value = '';
+      projColFilters = {};
+      projSortKey = 'etaSite';
+      projSortDir = 'asc';
+      buildProjectDetailHeaders();
+      populateProjectDetailFilters();
       renderProjectDetailTable();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -1770,6 +1990,64 @@
       document.getElementById('projectListControls').classList.remove('hidden');
     }
 
+    function buildProjectDetailHeaders() {
+      const sortRow = document.getElementById('projDetailSortHeaders');
+      const filterRow = document.getElementById('projDetailColFilters');
+      if (!sortRow || !filterRow) return;
+
+      sortRow.innerHTML = PROJECT_TABLE_COLUMNS.map(col => {
+        const isSorted = projSortKey === col.key;
+        const arrow = isSorted ? (projSortDir === 'asc' ? ' ▲' : ' ▼') : ' ⇅';
+        return `
+          <th onclick="toggleProjectSort('${col.key}')" style="min-width: ${col.minW}"
+            class="py-2.5 px-3 cursor-pointer hover:bg-stone-200/70 dark:hover:bg-stone-700/70 transition-colors whitespace-nowrap ${col.align === 'right' ? 'text-right' : 'text-left'}">
+            <span>${col.label}</span>
+            <span class="text-[10px] ${isSorted ? 'text-mms-copper' : 'text-stone-400'}">${arrow}</span>
+          </th>`;
+      }).join('');
+
+      filterRow.innerHTML = PROJECT_TABLE_COLUMNS.map(col => `
+        <th class="p-1.5">
+          <input type="text"
+            list="projColList_${col.key}"
+            value="${escapeHtml(projColFilters[col.key] || '')}"
+            oninput="updateProjectColFilter('${col.key}', this.value)"
+            onchange="updateProjectColFilter('${col.key}', this.value)"
+            placeholder="Filter..."
+            class="w-full px-2 py-1 rounded border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 text-[11px] font-normal text-stone-700 dark:text-stone-200 focus:outline-none focus:border-mms-copper" />
+          <datalist id="projColList_${col.key}"></datalist>
+        </th>
+      `).join('');
+    }
+
+    function populateProjectDetailFilters() {
+      PROJECT_TABLE_COLUMNS.forEach(col => {
+        const dl = document.getElementById('projColList_' + col.key);
+        if (!dl) return;
+        const uniqueVals = [...new Set(
+          selectedProjectItems.map(it => String(it[col.key] ?? '').trim()).filter(v => v && v !== '-')
+        )].sort().slice(0, 150);
+        dl.innerHTML = uniqueVals.map(v => `<option value="${escapeHtml(v)}"></option>`).join('');
+      });
+    }
+
+    function toggleProjectSort(key) {
+      if (projSortKey === key) {
+        projSortDir = projSortDir === 'asc' ? 'desc' : 'asc';
+      } else {
+        projSortKey = key;
+        projSortDir = 'asc';
+      }
+      buildProjectDetailHeaders();
+      populateProjectDetailFilters();
+      renderProjectDetailTable();
+    }
+
+    function updateProjectColFilter(key, val) {
+      projColFilters[key] = val.trim().toLowerCase();
+      renderProjectDetailTable();
+    }
+
     function renderProjectDetailTable() {
       const q = (document.getElementById('projDetailSearch')?.value || '').trim().toLowerCase();
       const src = document.getElementById('projDetailSourceFilter')?.value || '';
@@ -1778,11 +2056,31 @@
       selectedProjectFiltered = selectedProjectItems.filter(it => {
         if (src && it.source !== src) return false;
         if (kpi && it.kpiStatus !== kpi) return false;
+
+        for (const [colKey, fVal] of Object.entries(projColFilters)) {
+          if (!fVal) continue;
+          const cellVal = String(it[colKey] ?? '').toLowerCase();
+          if (!cellVal.includes(fVal)) return false;
+        }
+
         if (q) {
-          const hay = `${it.prNo} ${it.poNo} ${it.itemCode} ${it.description} ${it.supplier} ${it.generalStatus}`.toLowerCase();
+          const hay = `${it.source} ${it.prNo} ${it.poNo} ${it.itemCode} ${it.description} ${it.supplier} ${it.generalStatus} ${it.dropPoint} ${it.hubTransit}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
+      });
+
+      selectedProjectFiltered.sort((a, b) => {
+        let va = a[projSortKey] ?? '';
+        let vb = b[projSortKey] ?? '';
+        if (typeof va === 'number' && typeof vb === 'number') {
+          return projSortDir === 'asc' ? va - vb : vb - va;
+        }
+        va = String(va).toLowerCase();
+        vb = String(vb).toLowerCase();
+        if (va < vb) return projSortDir === 'asc' ? -1 : 1;
+        if (va > vb) return projSortDir === 'asc' ? 1 : -1;
+        return 0;
       });
 
       document.getElementById('projDetailFilteredCount').textContent = selectedProjectFiltered.length;
@@ -1791,7 +2089,7 @@
       if (!selectedProjectFiltered.length) {
         tbody.innerHTML = `
           <tr>
-            <td colspan="14" class="py-10 text-center text-stone-500 font-medium">
+            <td colspan="${PROJECT_TABLE_COLUMNS.length}" class="py-10 text-center text-stone-500 font-medium">
               Tidak ada material PO/PR yang cocok dengan filter pada project ini.
             </td>
           </tr>`;
@@ -1799,31 +2097,9 @@
       }
 
       tbody.innerHTML = selectedProjectFiltered.map((it, idx) => {
-        const pct = Math.min(100, Number(it.progress || 0));
-        return `
-          <tr onclick="openDetailModal(selectedProjectFiltered[${idx}])" class="cursor-pointer hover:bg-amber-50/40 dark:hover:bg-stone-800/60 transition-colors">
-            <td class="py-2.5 px-3 font-extrabold ${it.source === 'MMS' ? 'text-mms-copper' : 'text-stone-700 dark:text-stone-300'}">${it.source}</td>
-            <td class="py-2.5 px-3 font-semibold text-stone-700 dark:text-stone-300 whitespace-nowrap">${escapeHtml(it.prNo)}</td>
-            <td class="py-2.5 px-3 font-bold text-stone-900 dark:text-white whitespace-nowrap">${escapeHtml(it.poNo)}</td>
-            <td class="py-2.5 px-3 whitespace-nowrap">${renderKpiBadge(it.kpiStatus)}</td>
-            <td class="py-2.5 px-3 font-semibold text-stone-800 dark:text-stone-200 whitespace-nowrap">${escapeHtml(it.generalStatus)}</td>
-            <td class="py-2.5 px-3 whitespace-nowrap">
-              <div class="flex items-center gap-1.5">
-                <div class="w-12 h-1.5 bg-stone-200 dark:bg-stone-700 rounded-full overflow-hidden">
-                  <div class="h-full bg-mms-copper" style="width: ${pct}%"></div>
-                </div>
-                <span class="font-bold text-stone-700 dark:text-stone-300">${pct}%</span>
-              </div>
-            </td>
-            <td class="py-2.5 px-3 font-mono text-[11px] text-stone-600 dark:text-stone-400 whitespace-nowrap">${escapeHtml(it.itemCode)}</td>
-            <td class="py-2.5 px-3 text-stone-800 dark:text-stone-100 font-medium">${escapeHtml(it.description)}</td>
-            <td class="py-2.5 px-3 text-right whitespace-nowrap font-semibold">${it.orderedQty} / ${it.deliveredQty} ${escapeHtml(it.uom)}</td>
-            <td class="py-2.5 px-3 text-stone-700 dark:text-stone-300">${escapeHtml(it.supplier)}</td>
-            <td class="py-2.5 px-3 whitespace-nowrap">${escapeHtml(it.dropPoint || '-')} ${it.hubTransit ? '→ ' + escapeHtml(it.hubTransit) : ''}</td>
-            <td class="py-2.5 px-3 whitespace-nowrap font-bold text-stone-800 dark:text-stone-100">${escapeHtml(it.etaSite || '-')}</td>
-            <td class="py-2.5 px-3 whitespace-nowrap font-bold text-emerald-700 dark:text-emerald-400">${escapeHtml(it.ataSite || '-')}</td>
-            <td class="py-2.5 px-3 text-stone-600 dark:text-stone-400">${escapeHtml([it.remark1, it.remark2].filter(Boolean).join(' | ') || '-')}</td>
-          </tr>`;
+        const hl = (val) => escapeHtml(val);
+        const cellsHtml = PROJECT_TABLE_COLUMNS.map(col => renderDynamicCell(it, col, hl)).join('');
+        return `<tr onclick="openDetailModal(selectedProjectFiltered[${idx}])" class="cursor-pointer hover:bg-amber-50/40 dark:hover:bg-stone-800/60 transition-colors">${cellsHtml}</tr>`;
       }).join('');
     }
 
