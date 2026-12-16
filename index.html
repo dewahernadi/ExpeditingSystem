@@ -1041,8 +1041,6 @@
         applyBootstrap(bootRes, false);
         setSyncState('online', bootRes.demo ? 'Demo Mode' : bootRes.updatedAt);
 
-        // Tahap 2: Muat data tabel MMS & SCM secara paralel (terpisah per sheet agar tidak pernah timeout)
-        const [mmsRes, scmRes] = await Promise.all([
         // Tahap 2: Muat data tabel MMS & SCM secara berurutan agar kuota memori Google Apps Script tidak bertabrakan
         const mmsRes = await callApi({ action: 'getSheetData', source: 'MMS', includeCompleted: 'false', nocache: nocacheFlag }, 45000);
         if (mmsRes?.ok) {
