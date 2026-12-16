@@ -1043,14 +1043,14 @@
 
         // Tahap 2: Muat data tabel MMS & SCM secara paralel (terpisah per sheet agar tidak pernah timeout)
         const [mmsRes, scmRes] = await Promise.all([
-          callApi({ action: 'getSheetData', source: 'MMS', includeCompleted: 'false', nocache: nocacheFlag }, 45000),
-          callApi({ action: 'getSheetData', source: 'SCM', includeCompleted: 'false', nocache: nocacheFlag }, 45000)
-        ]);
-
+        // Tahap 2: Muat data tabel MMS & SCM secara berurutan agar kuota memori Google Apps Script tidak bertabrakan
+        const mmsRes = await callApi({ action: 'getSheetData', source: 'MMS', includeCompleted: 'false', nocache: nocacheFlag }, 45000);
         if (mmsRes?.ok) {
           mmsItems = unpackCompactItems(mmsRes.items || [], mmsRes.fields, 'MMS');
           try { localStorage.setItem(CACHE_KEYS.MMS, JSON.stringify(mmsItems)); } catch (e) {}
         }
+
+        const scmRes = await callApi({ action: 'getSheetData', source: 'SCM', includeCompleted: 'false', nocache: nocacheFlag }, 45000);
         if (scmRes?.ok) {
           scmItems = unpackCompactItems(scmRes.items || [], scmRes.fields, 'SCM');
           try { localStorage.setItem(CACHE_KEYS.SCM, JSON.stringify(scmItems)); } catch (e) {}
