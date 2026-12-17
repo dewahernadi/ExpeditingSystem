@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Merdeka Copper Gold — Expediting Portal</title>
+  <title>Merdeka Mining Servis — Expediting Portal</title>
 
-  <!-- Inline SVG Favicon: Merdeka Copper Gold -->
+  <!-- Inline SVG Favicon: Merdeka Mining Servis -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 108'%3E%3Cpath d='M39.5 6.8 C43.2 0.8 50.8 1.2 54.4 7.2 L65.2 25.0 C61.2 20.6 54.4 20.8 50.6 26.2 L26.2 66.8 C22.8 72.5 14.8 73.2 10.6 68.0 L1.8 50.6 C5.8 54.2 11.4 53.0 14.6 47.6 Z' fill='%239B4318'/%3E%3Cpath d='M58.4 33.0 C62.2 27.0 69.8 27.4 73.4 33.4 L85.2 53.0 C81.2 48.6 74.4 48.8 70.6 54.2 L42.4 100.8 C38.8 106.6 30.8 107.2 26.6 101.8 L16.2 84.4 C20.4 88.0 26.0 86.8 29.2 81.4 Z' fill='%23B4A76C'/%3E%3Cpath d='M81.5 55.0 C86.0 62.5 89.2 70.0 91.0 77.2 C93.0 85.4 90.8 94.5 84.2 99.8 C77.6 105.0 68.0 105.4 61.2 100.2 C54.5 95.0 52.0 85.8 55.6 78.2 C58.6 71.8 65.4 68.6 72.2 69.8 C78.4 70.8 83.2 66.2 81.5 55.0 Z' fill='%23A8AAAD'/%3E%3C/svg%3E" />
 
   <!-- Fonts -->
@@ -76,11 +76,11 @@
   <!-- TOP NAVIGATION BAR -->
   <header class="sticky top-0 z-40 bg-white/95 dark:bg-[#1B1815]/95 backdrop-blur border-b border-mms-border dark:border-stone-800 shadow-sm">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-      <!-- Brand Logo: MERDEKA COPPER GOLD -->
+      <!-- Brand Logo: MERDEKA MINING SERVIS -->
       <a href="javascript:void(0)" onclick="switchTab('general')" class="flex items-center gap-2.5 shrink-0 select-none">
         <div class="flex flex-col leading-none">
           <span class="font-display font-extrabold tracking-tight text-lg text-stone-800 dark:text-white">MERDEKA</span>
-          <span class="text-[9.5px] font-bold tracking-[0.22em] text-stone-500 dark:text-stone-400 mt-0.5">COPPER GOLD</span>
+          <span class="text-[9.5px] font-bold tracking-[0.22em] text-stone-500 dark:text-stone-400 mt-0.5">MINING SERVIS</span>
         </div>
         <svg viewBox="0 0 100 108" class="w-8 h-9 shrink-0" aria-hidden="true">
           <path d="M39.5 6.8 C43.2 0.8 50.8 1.2 54.4 7.2 L65.2 25.0 C61.2 20.6 54.4 20.8 50.6 26.2 L26.2 66.8 C22.8 72.5 14.8 73.2 10.6 68.0 L1.8 50.6 C5.8 54.2 11.4 53.0 14.6 47.6 Z" fill="#9B4318"/>
@@ -146,7 +146,7 @@
         </div>
 
         <div class="relative z-10 max-w-3xl">
-          <p class="text-[11px] font-bold uppercase tracking-[0.2em] text-mms-gold mb-1.5">Merdeka Copper Gold • Expediting Portal</p>
+          <p class="text-[11px] font-bold uppercase tracking-[0.2em] text-mms-gold mb-1.5">Merdeka Mining Servis • Expediting Portal</p>
           <h1 id="expeditingHeroTitle" class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight">Expediting &amp; Material Tracking</h1>
           <p id="expeditingHeroSubtitle" class="text-xs sm:text-sm text-stone-300 mt-1.5">Pantau pergerakan PO &amp; PR secara terstruktur dari MMS &amp; Sulawesi Cahaya Mineral (SCM).</p>
 
@@ -257,8 +257,8 @@
               <option value="ALL">Semua Dept</option>
             </select>
             <label class="inline-flex items-center gap-1.5 text-xs text-stone-600 dark:text-stone-300 cursor-pointer ml-1">
-              <input id="toggleCompleted" type="checkbox" onchange="applyTableFilters()" class="rounded border-stone-300 text-mms-copper focus:ring-mms-copper" />
-              <span>Tampilkan Completed</span>
+              <input id="toggleCompleted" type="checkbox" checked onchange="applyTableFilters()" class="rounded border-stone-300 text-mms-copper focus:ring-mms-copper" />
+              <span>Tampilkan Completed / PO Lama</span>
             </label>
           </div>
           <div class="flex flex-wrap items-center gap-2 shrink-0">
@@ -304,7 +304,7 @@
           </svg>
         </div>
         <div class="relative z-10 max-w-2xl">
-          <p class="text-[11px] font-bold uppercase tracking-[0.2em] text-mms-gold mb-1.5">Merdeka Copper Gold • Project Directory</p>
+          <p class="text-[11px] font-bold uppercase tracking-[0.2em] text-mms-gold mb-1.5">Merdeka Mining Servis • Project Directory</p>
           <h1 class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight">Project Procurement</h1>
           <p class="text-xs sm:text-sm text-stone-300 mt-1.5">Pantau progres pengadaan, jumlah PO/PR, target kedatangan, dan status setiap proyek MMS &amp; Sulawesi Cahaya Mineral.</p>
         </div>
@@ -388,7 +388,7 @@
           </svg>
         </div>
         <div class="relative z-10 max-w-2xl">
-          <p class="text-[11px] font-bold uppercase tracking-[0.2em] text-mms-gold mb-1.5">Merdeka Copper Gold • Master Catalog</p>
+          <p class="text-[11px] font-bold uppercase tracking-[0.2em] text-mms-gold mb-1.5">Merdeka Mining Servis • Master Catalog</p>
           <h1 class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight">Master Item Catalog</h1>
           <p class="text-xs sm:text-sm text-stone-300 mt-1.5">Daftar unik seluruh Item Code, Item Description, dan UoM dari expediting report MMS dan Sulawesi Cahaya Mineral (SCM).</p>
         </div>
@@ -478,7 +478,7 @@
   <!-- FOOTER -->
   <footer class="mt-auto border-t border-mms-border dark:border-stone-800 bg-white/70 dark:bg-[#1B1815]/70">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-stone-500 dark:text-stone-400">
-      <span>© 2026 <strong class="text-stone-700 dark:text-stone-200">Merdeka Copper Gold</strong> — Expediting Portal</span>
+      <span>© 2026 <strong class="text-stone-700 dark:text-stone-200">Merdeka Mining Servis</strong> — Expediting Portal</span>
       <span>Database: Pronto MMS &amp; Sulawesi Cahaya Mineral (SCM)</span>
     </div>
   </footer>
@@ -493,9 +493,12 @@
       { key: 'source', label: 'Source', default: true },
       { key: 'poNo', label: 'PO No', default: true },
       { key: 'prNo', label: 'PR No', default: true },
+      { key: 'user', label: 'User', default: true },
       { key: 'itemCode', label: 'Item Code', default: true },
       { key: 'description', label: 'Description', default: true },
-      { key: 'orderedQty', label: 'Qty Order', default: true },
+      { key: 'orderedQty', label: 'Ordered Qty', default: true },
+      { key: 'backorderQty', label: 'Backorder Qty', default: true },
+      { key: 'deliveredQty', label: 'Delivered Qty', default: true },
       { key: 'uom', label: 'UoM', default: true },
       { key: 'supplier', label: 'Supplier', default: true },
       { key: 'department', label: 'Department', default: false },
@@ -596,7 +599,8 @@
         };
 
         const encSheet = encodeURIComponent(targetSheet);
-        script.src = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:json;responseHandler:${cbName}&sheet=${encSheet}&_t=${Date.now()}`;
+        // Tambahkan tq=select * agar tidak terpengaruh filter aktif di Spreadsheet
+        script.src = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:json;responseHandler:${cbName}&tq=${encodeURIComponent('select *')}&sheet=${encSheet}&_t=${Date.now()}`;
         document.head.appendChild(script);
       });
       return tryFetch(0);
@@ -650,6 +654,7 @@
           source,
           poNo,
           prNo,
+          user: cellVal(r, 3),
           department: cellVal(r, 4),
           generalStatus: gs,
           progress,
@@ -658,6 +663,8 @@
           itemCode,
           description: desc,
           orderedQty: isScm ? cellVal(r, 21) : cellVal(r, 20),
+          backorderQty: isScm ? cellVal(r, 22) : cellVal(r, 21),
+          deliveredQty: isScm ? cellVal(r, 23) : cellVal(r, 22),
           uom: isScm ? cellVal(r, 24) : cellVal(r, 23),
           dropPoint: isScm ? (cellVal(r, 25) || cellVal(r, 36)) : cellVal(r, 24),
           etaSite,
@@ -1147,7 +1154,7 @@
       const uniquePrs = [...new Set(items.map(i => i.prNo).filter(Boolean))].join(', ');
 
       const aoa = [
-        ['MERDEKA COPPER GOLD — EXPEDITING REPORT'],
+        ['MERDEKA MINING SERVIS — EXPEDITING REPORT'],
         ['Konteks / Project', title],
         ['Tanggal Cut-Off / Snapshot', lastSnapshotLabel || formatNowLabel()],
         ['Total Line Item', items.length],
@@ -1176,7 +1183,7 @@
       doc.rect(0, 0, doc.internal.pageSize.getWidth(), 54, 'F');
       doc.setTextColor(194, 155, 82);
       doc.setFontSize(14);
-      doc.text('MERDEKA COPPER GOLD — EXPEDITING REPORT', 30, 26);
+      doc.text('MERDEKA MINING SERVIS — EXPEDITING REPORT', 30, 26);
       doc.setTextColor(255, 255, 255);
       doc.setFontSize(9);
       doc.text(`${title}  |  Cut-Off Snapshot: ${lastSnapshotLabel || formatNowLabel()}  |  Total: ${items.length} item`, 30, 42);
@@ -1198,7 +1205,7 @@
       if (!list.length) { showToast('Tidak ada item untuk di-export.'); return; }
       const srcName = currentItemSource === 'SCM' ? 'Sulawesi Cahaya Mineral (Pronto SCM 2023-2026)' : 'MMS (Pronto MMS 2024-2026)';
       const aoa = [
-        ['MERDEKA COPPER GOLD — MASTER ITEM CATALOG'],
+        ['MERDEKA MINING SERVIS — MASTER ITEM CATALOG'],
         ['Sumber Sheet', srcName],
         ['Tanggal Cut-Off / Export', lastSnapshotLabel || formatNowLabel()],
         ['Total Item Unik', list.length],
@@ -1224,7 +1231,7 @@
       doc.rect(0, 0, doc.internal.pageSize.getWidth(), 54, 'F');
       doc.setTextColor(194, 155, 82);
       doc.setFontSize(13);
-      doc.text('MERDEKA COPPER GOLD — MASTER ITEM CATALOG', 30, 26);
+      doc.text('MERDEKA MINING SERVIS — MASTER ITEM CATALOG', 30, 26);
       doc.setTextColor(255, 255, 255);
       doc.setFontSize(8.5);
       doc.text(`${srcName}  |  Cut-Off: ${lastSnapshotLabel || formatNowLabel()}  |  Total: ${list.length} item unik`, 30, 42);
