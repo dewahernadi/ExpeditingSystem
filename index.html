@@ -1,23 +1,20 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Merdeka Mining Servis — Expediting & PO Tracking Portal</title>
+  <title>Merdeka Copper Gold — Expediting Portal</title>
 
-  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <!-- Inline SVG Favicon: Merdeka Copper Gold -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 108'%3E%3Cpath d='M39.5 6.8 C43.2 0.8 50.8 1.2 54.4 7.2 L65.2 25.0 C61.2 20.6 54.4 20.8 50.6 26.2 L26.2 66.8 C22.8 72.5 14.8 73.2 10.6 68.0 L1.8 50.6 C5.8 54.2 11.4 53.0 14.6 47.6 Z' fill='%239B4318'/%3E%3Cpath d='M58.4 33.0 C62.2 27.0 69.8 27.4 73.4 33.4 L85.2 53.0 C81.2 48.6 74.4 48.8 70.6 54.2 L42.4 100.8 C38.8 106.6 30.8 107.2 26.6 101.8 L16.2 84.4 C20.4 88.0 26.0 86.8 29.2 81.4 Z' fill='%23B4A76C'/%3E%3Cpath d='M81.5 55.0 C86.0 62.5 89.2 70.0 91.0 77.2 C93.0 85.4 90.8 94.5 84.2 99.8 C77.6 105.0 68.0 105.4 61.2 100.2 C54.5 95.0 52.0 85.8 55.6 78.2 C58.6 71.8 65.4 68.6 72.2 69.8 C78.4 70.8 83.2 66.2 81.5 55.0 Z' fill='%23A8AAAD'/%3E%3C/svg%3E" />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-
-  <!-- SheetJS (Export Excel) & jsPDF + AutoTable (Export PDF) -->
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
-
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -25,18 +22,17 @@
         extend: {
           fontFamily: {
             sans: ['Inter', 'sans-serif'],
-            display: ['Plus Jakarta Sans', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif']
           },
           colors: {
             mms: {
-              copper: '#C86D2D',
-              copperDark: '#A8551E',
-              gold: '#D8A34A',
-              cream: '#FAF8F5',
-              sand: '#F3EFEA',
-              border: '#E6DFD6',
-              ink: '#1E1B18',
-              muted: '#6E655D'
+              bg: '#FAF7F2',
+              surface: '#FFFFFF',
+              border: '#E8E0D5',
+              copper: '#9A4319',
+              copperDark: '#7C3513',
+              gold: '#C29B52',
+              dark: '#2A1F18'
             }
           }
         }
@@ -44,1492 +40,1034 @@
     };
   </script>
 
+  <!-- Export Libraries: SheetJS (Excel) & jsPDF + AutoTable (PDF) -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+
   <style>
-    body {
-      background-color: #FAF8F5;
-      color: #1E1B18;
-      font-family: 'Inter', sans-serif;
+    body { font-family: 'Inter', sans-serif; }
+    .active-tab {
+      color: #9A4319 !important;
+      border-bottom: 3px solid #9A4319;
     }
-    .dark body {
-      background-color: #141210;
-      color: #F5F2EE;
+    .dark .active-tab {
+      color: #C29B52 !important;
+      border-bottom-color: #C29B52;
     }
-    .font-display {
-      font-family: 'Plus Jakarta Sans', sans-serif;
+    .subtab-active {
+      background-color: #2A1F18;
+      color: #FFFFFF;
+      border-color: #2A1F18;
     }
-    ::-webkit-scrollbar {
-      width: 7px;
-      height: 7px;
+    .dark .subtab-active {
+      background-color: #C29B52;
+      color: #1B1815;
+      border-color: #C29B52;
     }
-    ::-webkit-scrollbar-track {
-      background: transparent;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #D6CEC3;
-      border-radius: 9999px;
-    }
-    .dark ::-webkit-scrollbar-thumb {
-      background: #3A332D;
-    }
-    .tab-active {
-      color: #C86D2D;
-      border-bottom: 2.5px solid #C86D2D;
-    }
+    .custom-scrollbar::-webkit-scrollbar { height: 7px; width: 7px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: #D6CBC0; border-radius: 9999px; }
+    .dark .custom-scrollbar::-webkit-scrollbar-thumb { background: #44403C; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col antialiased transition-colors duration-200">
+<body class="bg-mms-bg dark:bg-[#12100E] text-stone-800 dark:text-stone-100 min-h-screen flex flex-col transition-colors duration-200">
 
-  <!-- ===================================================================== -->
-  <!-- KONFIGURASI DATABASE GOOGLE SPREADSHEET                               -->
-  <!-- ===================================================================== -->
-  <script>
-    const SPREADSHEET_ID = '1_n5DFj9cnrDdAt9cF8tQ6H1J03Ij7vn5del0XpG9S-E';
-    // Kosongkan APPS_SCRIPT_URL agar langsung memakai jalur cepat Google Sheets (tanpa tunggu timeout 30 detik),
-    // atau isi dengan URL /exec hasil Deploy Web App jika ingin memakai Apps Script.
-    const APPS_SCRIPT_URL = '';
-
-    const SHEET_NAMES = {
-      MMS: 'Pronto MMS 2024-2026',
-      SCM: 'Pronto SCM 2023-2026'
-    };
-
-    const CACHE_KEYS = {
-      BOOTSTRAP: 'mms_portal_bootstrap_v9',
-      MMS: 'mms_portal_mms_v9',
-      SCM: 'mms_portal_scm_v9',
-      COLUMNS: 'mms_portal_cols_v9',
-      LAST_POST: 'mms_portal_sync_snapshot_v9'
-    };
-  </script>
-
-  <!-- ===================================================================== -->
-  <!-- TOP NAVIGATION BAR (LOGO MERDEKA MINING SERVIS)                       -->
-  <!-- ===================================================================== -->
-  <header class="sticky top-0 z-40 bg-white/95 dark:bg-[#1B1815]/95 backdrop-blur border-b border-mms-border dark:border-stone-800">
-    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-
-      <!-- Brand Logo Merdeka Mining Servis -->
-      <a href="#" onclick="switchTab('general'); return false;" class="flex items-center gap-2.5 shrink-0 group">
-        <div class="leading-none">
-          <div class="font-display font-extrabold text-[19px] tracking-[0.04em] text-[#58595B] dark:text-stone-100">
-            MERDEKA
-          </div>
-          <div class="text-[9.5px] font-medium tracking-[0.18em] text-[#6D6E71] dark:text-stone-400 uppercase mt-0.5">
-            MINING SERVIS
-          </div>
+  <!-- TOP NAVIGATION BAR -->
+  <header class="sticky top-0 z-40 bg-white/95 dark:bg-[#1B1815]/95 backdrop-blur border-b border-mms-border dark:border-stone-800 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <!-- Brand Logo: MERDEKA COPPER GOLD -->
+      <a href="javascript:void(0)" onclick="switchTab('general')" class="flex items-center gap-2.5 shrink-0 select-none">
+        <div class="flex flex-col leading-none">
+          <span class="font-display font-extrabold tracking-tight text-lg text-stone-800 dark:text-white">MERDEKA</span>
+          <span class="text-[9.5px] font-bold tracking-[0.22em] text-stone-500 dark:text-stone-400 mt-0.5">COPPER GOLD</span>
         </div>
-        <!-- Merdeka Group Ribbon Mark (Copper, Gold, Silver Teardrop) -->
-        <svg class="w-9 h-9 shrink-0 -mt-0.5" viewBox="0 0 210 230" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Merdeka Group Icon">
-          <!-- Copper Ribbon (Top Left) -->
-          <path d="M88 12 C98 1 113 4 121 16 L142 51 C144 54 141 57 138 53 C130 44 120 45 112 56 L54 140 C43 156 22 157 11 141 L1 110 C0 107 3 105 6 109 C12 117 20 116 27 106 L80 23 C83 18 85 15 88 12 Z" fill="#9A4319"/>
-          <!-- Gold Ribbon (Center) -->
-          <path d="M128 74 C138 63 153 66 161 78 L183 114 C185 117 182 120 179 116 C171 107 161 108 153 119 L91 209 C80 225 58 226 47 210 L34 179 C33 176 36 174 39 178 C45 186 53 185 60 175 L120 85 C123 80 125 77 128 74 Z" fill="#B5A66B"/>
-          <!-- Silver/Nickel Teardrop (Bottom Right) -->
-          <path d="M186 126 C188 124 191 125 193 128 C208 150 211 181 197 204 C185 225 158 231 139 216 C122 203 120 178 134 160 C144 148 160 144 175 148 C186 150 193 141 186 126 Z" fill="#A6A8AB"/>
+        <svg viewBox="0 0 100 108" class="w-8 h-9 shrink-0" aria-hidden="true">
+          <path d="M39.5 6.8 C43.2 0.8 50.8 1.2 54.4 7.2 L65.2 25.0 C61.2 20.6 54.4 20.8 50.6 26.2 L26.2 66.8 C22.8 72.5 14.8 73.2 10.6 68.0 L1.8 50.6 C5.8 54.2 11.4 53.0 14.6 47.6 Z" fill="#9B4318"/>
+          <path d="M58.4 33.0 C62.2 27.0 69.8 27.4 73.4 33.4 L85.2 53.0 C81.2 48.6 74.4 48.8 70.6 54.2 L42.4 100.8 C38.8 106.6 30.8 107.2 26.6 101.8 L16.2 84.4 C20.4 88.0 26.0 86.8 29.2 81.4 Z" fill="#B4A76C"/>
+          <path d="M81.5 55.0 C86.0 62.5 89.2 70.0 91.0 77.2 C93.0 85.4 90.8 94.5 84.2 99.8 C77.6 105.0 68.0 105.4 61.2 100.2 C54.5 95.0 52.0 85.8 55.6 78.2 C58.6 71.8 65.4 68.6 72.2 69.8 C78.4 70.8 83.2 66.2 81.5 55.0 Z" fill="#A8AAAD"/>
         </svg>
       </a>
 
-      <!-- Navigation Tabs -->
-      <nav class="hidden md:flex items-center gap-7 h-full">
-        <button type="button" id="nav-general" onclick="switchTab('general')" class="tab-active h-full inline-flex items-center text-sm font-semibold transition-colors cursor-pointer">
-          General Tracking
+      <!-- 3 Main Tabs -->
+      <nav class="hidden md:flex items-center gap-1 h-full">
+        <button type="button" onclick="switchTab('general')" data-tab="tracking" class="nav-tab active-tab h-full px-5 text-sm font-semibold text-stone-700 dark:text-stone-200 hover:text-mms-copper transition cursor-pointer">
+          Expediting
         </button>
-        <button type="button" id="nav-mms" onclick="switchTab('mms')" class="h-full inline-flex items-center text-sm font-medium text-stone-600 dark:text-stone-300 hover:text-mms-copper transition-colors cursor-pointer">
-          MMS Tracking
+        <button type="button" onclick="switchTab('projects')" data-tab="projects" class="nav-tab h-full px-5 text-sm font-semibold text-stone-600 dark:text-stone-400 hover:text-mms-copper transition cursor-pointer">
+          Project
         </button>
-        <button type="button" id="nav-scm" onclick="switchTab('scm')" class="h-full inline-flex items-center text-sm font-medium text-stone-600 dark:text-stone-300 hover:text-mms-copper transition-colors cursor-pointer">
-          SCM Tracking
-        </button>
-        <button type="button" id="nav-projects" onclick="switchTab('projects')" class="h-full inline-flex items-center text-sm font-medium text-stone-600 dark:text-stone-300 hover:text-mms-copper transition-colors cursor-pointer">
-          Project Procurement
+        <button type="button" onclick="switchTab('items')" data-tab="items" class="nav-tab h-full px-5 text-sm font-semibold text-stone-600 dark:text-stone-400 hover:text-mms-copper transition cursor-pointer">
+          Item
         </button>
       </nav>
 
-      <!-- Right Controls: Sync Snapshot Pill, Quick Search, Dark Mode, Site Badge -->
-      <div class="flex items-center gap-2 sm:gap-3">
-        <!-- Sync Snapshot Pill -->
-        <button type="button" id="syncPostBtn" onclick="triggerManualSyncPost()" title="Klik untuk mengambil Sync Snapshot terbaru sekarang" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-mms-sand dark:bg-stone-800 border border-mms-border dark:border-stone-700 text-xs font-medium text-stone-700 dark:text-stone-200 hover:border-mms-copper transition cursor-pointer">
-          <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-500 animate-ping"></span>
-          <span id="syncText" class="whitespace-nowrap">Memuat Snapshot...</span>
-          <span class="hidden sm:inline text-[10px] font-bold text-mms-copper pl-1 border-l border-mms-border dark:border-stone-700">Sync Ulang</span>
-          <svg id="syncIcon" class="w-3.5 h-3.5 text-stone-500 animate-spin" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-          </svg>
-        </button>
-
-        <!-- Quick Focus Search Icon -->
-        <button type="button" onclick="focusHeroSearch()" title="Cari PR / PO" class="p-2 rounded-full text-stone-600 dark:text-stone-300 hover:bg-mms-sand dark:hover:bg-stone-800 transition cursor-pointer">
-          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
-          </svg>
-        </button>
-
-        <!-- Dark Mode Toggle -->
-        <button type="button" onclick="toggleDarkMode()" title="Ubah Tema Terang / Gelap" class="p-2 rounded-full text-stone-600 dark:text-stone-300 hover:bg-mms-sand dark:hover:bg-stone-800 transition cursor-pointer">
-          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
-          </svg>
-        </button>
-
-        <!-- Site Badge -->
-        <div class="hidden xl:inline-flex items-center gap-1.5 pl-2 border-l border-mms-border dark:border-stone-700 text-xs font-semibold text-stone-600 dark:text-stone-300">
-          <svg class="w-3.5 h-3.5 text-mms-copper" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9 9 0 100-18 9 9 0 000 18zm0 0c2.5 0 4.5-4.03 4.5-9S14.5 3 12 3m0 18c-2.5 0-4.5-4.03-4.5-9S9.5 3 12 3m-9 9h18" />
-          </svg>
-          <span>SITE KONAWE</span>
+      <!-- Right Controls: Sync Snapshot + Dark Mode -->
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="flex items-center gap-2 bg-stone-100 dark:bg-stone-800/80 border border-stone-200 dark:border-stone-700 rounded-full pl-3 pr-1.5 py-1">
+          <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-500 animate-pulse shrink-0"></span>
+          <span id="syncText" class="text-[11px] sm:text-xs font-medium text-stone-700 dark:text-stone-200 whitespace-nowrap">Menyiapkan...</span>
+          <button type="button" onclick="syncSnapshot(true)" id="syncBtn" title="Ambil Sync Snapshot terbaru dari Spreadsheet" class="inline-flex items-center gap-1 text-[11px] font-bold text-mms-copper dark:text-mms-gold bg-white dark:bg-stone-900 hover:bg-mms-bg px-2.5 py-1 rounded-full border border-stone-200 dark:border-stone-700 transition cursor-pointer whitespace-nowrap">
+            <svg id="syncIcon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            <span class="hidden sm:inline">Sync Ulang</span>
+          </button>
         </div>
+        <button type="button" onclick="toggleDarkMode()" title="Ganti tema terang/gelap" class="p-2 rounded-full hover:bg-stone-100 dark:hover:bg-stone-800 text-stone-600 dark:text-stone-300 transition cursor-pointer">
+          <svg class="w-4 h-4 dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+          <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+        </button>
       </div>
     </div>
 
-    <!-- Mobile Navigation Bar -->
-    <div class="flex md:hidden items-center justify-around border-t border-mms-border dark:border-stone-800 bg-white dark:bg-[#1B1815] px-2 py-1.5 text-xs">
-      <button type="button" id="mnav-general" onclick="switchTab('general')" class="px-2.5 py-1.5 rounded-lg font-semibold text-mms-copper bg-mms-sand">General</button>
-      <button type="button" id="mnav-mms" onclick="switchTab('mms')" class="px-2.5 py-1.5 rounded-lg font-medium text-stone-600 dark:text-stone-300">MMS</button>
-      <button type="button" id="mnav-scm" onclick="switchTab('scm')" class="px-2.5 py-1.5 rounded-lg font-medium text-stone-600 dark:text-stone-300">SCM</button>
-      <button type="button" id="mnav-projects" onclick="switchTab('projects')" class="px-2.5 py-1.5 rounded-lg font-medium text-stone-600 dark:text-stone-300">Projects</button>
+    <!-- Mobile 3 Main Tabs -->
+    <div class="md:hidden flex border-t border-mms-border dark:border-stone-800 px-2">
+      <button type="button" onclick="switchTab('general')" data-tab="tracking" class="nav-tab active-tab flex-1 py-2.5 text-xs font-semibold text-stone-600 dark:text-stone-300">Expediting</button>
+      <button type="button" onclick="switchTab('projects')" data-tab="projects" class="nav-tab flex-1 py-2.5 text-xs font-semibold text-stone-600 dark:text-stone-300">Project</button>
+      <button type="button" onclick="switchTab('items')" data-tab="items" class="nav-tab flex-1 py-2.5 text-xs font-semibold text-stone-600 dark:text-stone-300">Item</button>
     </div>
   </header>
 
-  <!-- Diagnostic Error Banner -->
-  <div id="syncErrorBanner" class="hidden bg-rose-50 dark:bg-rose-950/60 border-b border-rose-200 dark:border-rose-800 px-4 py-3">
-    <div class="max-w-[1440px] mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-      <div class="text-xs text-rose-800 dark:text-rose-200">
-        <span class="font-bold">Koneksi ke Google Spreadsheet Terhambat:</span>
-        <span id="syncErrorDetail">Memeriksa izin akses Spreadsheet...</span>
-      </div>
-      <div class="flex items-center gap-2 shrink-0">
-        <a id="syncTestLink" href="https://docs.google.com/spreadsheets/d/1_n5DFj9cnrDdAt9cF8tQ6H1J03Ij7vn5del0XpG9S-E/edit" target="_blank" class="px-3 py-1.5 rounded-lg bg-white dark:bg-stone-800 border border-rose-300 dark:border-rose-700 text-xs font-semibold text-rose-700 dark:text-rose-200 hover:bg-rose-100 transition">
-          Buka Spreadsheet ↗
-        </a>
-        <button type="button" onclick="forceRefresh()" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-semibold hover:bg-rose-700 transition cursor-pointer">
-          Coba Lagi
-        </button>
-      </div>
-    </div>
-  </div>
+  <!-- MAIN CONTENT -->
+  <main class="flex-1 w-full">
 
-  <!-- ===================================================================== -->
-  <!-- MAIN CONTENT AREA                                                     -->
-  <!-- ===================================================================== -->
-  <main class="flex-1">
+    <!-- =========================================================
+         A. EXPEDITING (Persistent Dark Banner + 3 Sub-Modes)
+         ========================================================= -->
+    <section id="view-expediting" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5">
+      <!-- Persistent Dark Brown Hero Banner -->
+      <div class="relative overflow-hidden rounded-3xl bg-[#2A1F18] text-white p-6 sm:p-8 shadow-xl border border-[#3E2E23]">
+        <!-- Oversized Single-Tone Copper Gold Watermark -->
+        <div class="pointer-events-none select-none absolute -right-14 -bottom-24 w-72 h-72 sm:w-96 sm:h-96 opacity-[0.11]" aria-hidden="true">
+          <svg viewBox="0 0 100 108" fill="none" class="w-full h-full">
+            <path d="M39.5 6.8 C43.2 0.8 50.8 1.2 54.4 7.2 L65.2 25.0 C61.2 20.6 54.4 20.8 50.6 26.2 L26.2 66.8 C22.8 72.5 14.8 73.2 10.6 68.0 L1.8 50.6 C5.8 54.2 11.4 53.0 14.6 47.6 Z" fill="#C29B52"/>
+            <path d="M58.4 33.0 C62.2 27.0 69.8 27.4 73.4 33.4 L85.2 53.0 C81.2 48.6 74.4 48.8 70.6 54.2 L42.4 100.8 C38.8 106.6 30.8 107.2 26.6 101.8 L16.2 84.4 C20.4 88.0 26.0 86.8 29.2 81.4 Z" fill="#C29B52"/>
+            <path d="M81.5 55.0 C86.0 62.5 89.2 70.0 91.0 77.2 C93.0 85.4 90.8 94.5 84.2 99.8 C77.6 105.0 68.0 105.4 61.2 100.2 C54.5 95.0 52.0 85.8 55.6 78.2 C58.6 71.8 65.4 68.6 72.2 69.8 C78.4 70.8 83.2 66.2 81.5 55.0 Z" fill="#C29B52"/>
+          </svg>
+        </div>
 
-    <!-- =================================================================== -->
-    <!-- VIEW 1: GENERAL TRACKING (HERO SEARCH + KPI + SERVER CARDS)         -->
-    <!-- =================================================================== -->
-    <section id="view-general" class="block">
-      <!-- Dark Warm Hero Banner with Oversized Single-Tone Copper-Gold Watermark -->
-      <div class="relative bg-gradient-to-r from-[#231D18] via-[#342B23] to-[#1F1A15] py-12 sm:py-16 px-4 sm:px-6 lg:px-8 overflow-hidden">
-        <div class="absolute inset-0 opacity-15 bg-[radial-gradient(#D8A34A_1px,transparent_1px)] [background-size:20px_20px] pointer-events-none"></div>
+        <div class="relative z-10 max-w-3xl">
+          <p class="text-[11px] font-bold uppercase tracking-[0.2em] text-mms-gold mb-1.5">Merdeka Copper Gold • Expediting Portal</p>
+          <h1 id="expeditingHeroTitle" class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight">Expediting &amp; Material Tracking</h1>
+          <p id="expeditingHeroSubtitle" class="text-xs sm:text-sm text-stone-300 mt-1.5">Pantau pergerakan PO &amp; PR secara terstruktur dari MMS &amp; Sulawesi Cahaya Mineral (SCM).</p>
 
-        <!-- Oversized Cropped Copper-Gold Watermark (Right) -->
-        <svg class="pointer-events-none select-none absolute -right-10 -bottom-24 sm:-right-6 sm:-bottom-32 w-[350px] h-[380px] sm:w-[490px] sm:h-[530px] opacity-[0.10] text-[#D8A34A]" viewBox="0 0 210 230" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <path d="M88 12 C98 1 113 4 121 16 L142 51 C144 54 141 57 138 53 C130 44 120 45 112 56 L54 140 C43 156 22 157 11 141 L1 110 C0 107 3 105 6 109 C12 117 20 116 27 106 L80 23 C83 18 85 15 88 12 Z"/>
-          <path d="M128 74 C138 63 153 66 161 78 L183 114 C185 117 182 120 179 116 C171 107 161 108 153 119 L91 209 C80 225 58 226 47 210 L34 179 C33 176 36 174 39 178 C45 186 53 185 60 175 L120 85 C123 80 125 77 128 74 Z"/>
-          <path d="M186 126 C188 124 191 125 193 128 C208 150 211 181 197 204 C185 225 158 231 139 216 C122 203 120 178 134 160 C144 148 160 144 175 148 C186 150 193 141 186 126 Z"/>
-        </svg>
-
-        <!-- Oversized Cropped Copper-Gold Watermark (Left) -->
-        <svg class="pointer-events-none select-none hidden md:block absolute -left-24 -top-24 w-[360px] h-[390px] opacity-[0.05] text-[#D8A34A]" viewBox="0 0 210 230" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <path d="M88 12 C98 1 113 4 121 16 L142 51 C144 54 141 57 138 53 C130 44 120 45 112 56 L54 140 C43 156 22 157 11 141 L1 110 C0 107 3 105 6 109 C12 117 20 116 27 106 L80 23 C83 18 85 15 88 12 Z"/>
-          <path d="M128 74 C138 63 153 66 161 78 L183 114 C185 117 182 120 179 116 C171 107 161 108 153 119 L91 209 C80 225 58 226 47 210 L34 179 C33 176 36 174 39 178 C45 186 53 185 60 175 L120 85 C123 80 125 77 128 74 Z"/>
-          <path d="M186 126 C188 124 191 125 193 128 C208 150 211 181 197 204 C185 225 158 231 139 216 C122 203 120 178 134 160 C144 148 160 144 175 148 C186 150 193 141 186 126 Z"/>
-        </svg>
-
-        <div class="relative z-10 max-w-5xl mx-auto text-center">
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[#E5B869] text-[11px] font-semibold tracking-wider uppercase mb-3">
-            Expediting &amp; Supply Chain Monitoring
+          <!-- Collapsible Hero Search Bar (Visible on General Tracking, Smoothly collapses on MMS/SCM) -->
+          <div id="trackingHeroSearchWrap" class="transition-all duration-500 ease-in-out overflow-hidden max-h-[260px] opacity-100 mt-5">
+            <form onsubmit="handleGeneralSearch(event)" class="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-2 flex flex-col sm:flex-row gap-2">
+              <input id="generalPrInput" type="text" placeholder="Nomor PR (contoh: 1024...)" class="flex-1 bg-white dark:bg-[#1B1815] text-stone-900 dark:text-white rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-mms-gold" />
+              <input id="generalPoInput" type="text" placeholder="Nomor PO (contoh: 5997...)" class="flex-1 bg-white dark:bg-[#1B1815] text-stone-900 dark:text-white rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-mms-gold" />
+              <button type="submit" class="px-6 py-2.5 rounded-xl bg-mms-copper hover:bg-mms-copperDark text-white font-bold text-sm transition cursor-pointer whitespace-nowrap">
+                Lacak
+              </button>
+            </form>
           </div>
-          <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-white tracking-tight mb-6">
-            Lacak Status Purchase Order &amp; Material Request
-          </h1>
-
-          <!-- Hero Search Bar -->
-          <form onsubmit="handleGeneralSearch(event)" class="bg-white dark:bg-[#1B1815] rounded-3xl sm:rounded-full p-2.5 shadow-2xl border border-white/20 flex flex-col sm:flex-row items-stretch sm:items-center gap-2 max-w-4xl mx-auto">
-            <!-- Input PR -->
-            <div class="flex-1 flex items-center gap-3 px-4 py-2 text-left">
-              <div class="w-9 h-9 rounded-full bg-amber-50 dark:bg-stone-800 flex items-center justify-center text-mms-copper shrink-0">
-                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                </svg>
-              </div>
-              <div class="w-full">
-                <label for="inputPr" class="block text-[10px] font-bold uppercase tracking-wider text-stone-400">
-                  NOMOR PR / PRF
-                </label>
-                <input id="inputPr" type="text" placeholder="Nomor PR (contoh: 15941)" class="w-full bg-transparent text-sm font-semibold text-stone-900 dark:text-white placeholder-stone-400 focus:outline-none" />
-              </div>
-            </div>
-
-            <div class="hidden sm:block w-px h-9 bg-stone-200 dark:bg-stone-700"></div>
-
-            <!-- Input PO -->
-            <div class="flex-1 flex items-center gap-3 px-4 py-2 text-left">
-              <div class="w-9 h-9 rounded-full bg-amber-50 dark:bg-stone-800 flex items-center justify-center text-mms-copper shrink-0">
-                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
-                </svg>
-              </div>
-              <div class="w-full">
-                <label for="inputPo" class="block text-[10px] font-bold uppercase tracking-wider text-stone-400">
-                  NOMOR PO
-                </label>
-                <input id="inputPo" type="text" placeholder="Nomor PO (contoh: 40100)" class="w-full bg-transparent text-sm font-semibold text-stone-900 dark:text-white placeholder-stone-400 focus:outline-none" />
-              </div>
-            </div>
-
-            <!-- Submit Button -->
-            <button type="submit" class="px-7 py-3.5 rounded-2xl sm:rounded-full bg-mms-copper hover:bg-mms-copperDark text-white font-semibold text-sm inline-flex items-center justify-center gap-2 shadow-md transition shrink-0 cursor-pointer">
-              <span>Lacak</span>
-              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
-              </svg>
-            </button>
-          </form>
         </div>
       </div>
 
-      <!-- Content Container -->
-      <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+      <!-- Sub-Navigation Mode Pills -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="switchTab('general')" id="subtab-general" class="subtab-active px-4 py-2 rounded-full text-xs sm:text-sm font-semibold border border-mms-border dark:border-stone-700 transition cursor-pointer">
+            General Tracking
+          </button>
+          <button type="button" onclick="switchTab('mms')" id="subtab-mms" class="px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-white dark:bg-[#1B1815] text-stone-700 dark:text-stone-300 border border-mms-border dark:border-stone-700 hover:border-mms-copper transition cursor-pointer">
+            MMS Tracking
+          </button>
+          <button type="button" onclick="switchTab('scm')" id="subtab-scm" class="px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-white dark:bg-[#1B1815] text-stone-700 dark:text-stone-300 border border-mms-border dark:border-stone-700 hover:border-mms-copper transition cursor-pointer">
+            SCM Tracking
+          </button>
+        </div>
+        <span id="snapshotInfoText" class="text-[11px] font-medium text-stone-500 dark:text-stone-400">
+          Status Snapshot: Menyiapkan data...
+        </span>
+      </div>
 
-        <!-- Hasil Pelacakan General Tracking -->
-        <div id="generalSearchResultSection" class="hidden bg-white dark:bg-[#1B1815] rounded-2xl border border-mms-border dark:border-stone-800 shadow-sm overflow-hidden">
-          <div class="p-5 sm:p-6 border-b border-mms-border dark:border-stone-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <!-- SUB-VIEW 1: GENERAL TRACKING -->
+      <div id="subview-general" class="space-y-5">
+        <!-- Simple 4-Column Delivery Summary Bar -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          <div class="bg-white dark:bg-[#1B1815] rounded-2xl p-4 border border-mms-border dark:border-stone-800 shadow-sm flex items-center justify-between">
             <div>
-              <h2 id="generalSearchTitle" class="font-display text-lg font-bold text-stone-900 dark:text-white">
-                Hasil Pelacakan
-              </h2>
-              <p id="generalSearchSubtitle" class="text-xs text-stone-500 mt-0.5">
-                0 item ditemukan
-              </p>
+              <p class="text-[10px] font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">Active PO / PR</p>
+              <p id="kpiActive" class="text-2xl font-extrabold text-stone-900 dark:text-white mt-0.5">-</p>
+            </div>
+            <span class="w-9 h-9 rounded-xl bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 flex items-center justify-center font-bold text-xs">ALL</span>
+          </div>
+          <div class="bg-white dark:bg-[#1B1815] rounded-2xl p-4 border border-mms-border dark:border-stone-800 shadow-sm flex items-center justify-between">
+            <div>
+              <p class="text-[10px] font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">On Track</p>
+              <p id="kpiOnTrack" class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5">-</p>
+            </div>
+            <span class="w-9 h-9 rounded-xl bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 flex items-center justify-center font-bold text-xs">OK</span>
+          </div>
+          <div class="bg-white dark:bg-[#1B1815] rounded-2xl p-4 border border-mms-border dark:border-stone-800 shadow-sm flex items-center justify-between">
+            <div>
+              <p class="text-[10px] font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">Delayed</p>
+              <p id="kpiDelayed" class="text-2xl font-extrabold text-rose-600 dark:text-rose-400 mt-0.5">-</p>
+            </div>
+            <span class="w-9 h-9 rounded-xl bg-rose-100 dark:bg-rose-900/30 text-rose-700 dark:text-rose-300 flex items-center justify-center font-bold text-xs">!</span>
+          </div>
+          <div class="bg-white dark:bg-[#1B1815] rounded-2xl p-4 border border-mms-border dark:border-stone-800 shadow-sm flex items-center justify-between">
+            <div>
+              <p class="text-[10px] font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">Delivered</p>
+              <p id="kpiDelivered" class="text-2xl font-extrabold text-sky-600 dark:text-sky-400 mt-0.5">-</p>
+            </div>
+            <span class="w-9 h-9 rounded-xl bg-sky-100 dark:bg-sky-900/30 text-sky-700 dark:text-sky-300 flex items-center justify-center font-bold text-xs">✓</span>
+          </div>
+        </div>
+
+        <!-- General Search Results Container -->
+        <div id="generalResultBox" class="hidden bg-white dark:bg-[#1B1815] rounded-2xl border border-mms-border dark:border-stone-800 shadow-sm overflow-hidden">
+          <div class="p-4 border-b border-mms-border dark:border-stone-800 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-sm font-bold text-stone-900 dark:text-white">Hasil Pelacakan PO / PR</h2>
+              <p id="generalResultCount" class="text-xs text-stone-500 dark:text-stone-400 mt-0.5">0 item ditemukan</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-              <button type="button" onclick="exportGeneralResults('excel')" class="px-3.5 py-2 rounded-xl bg-mms-copper hover:bg-mms-copperDark text-white text-xs font-semibold transition cursor-pointer">
-                Export Excel
+              <button type="button" onclick="openColumnModal('general')" title="Atur Kolom & Preset" class="p-2 rounded-xl border border-stone-300 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800 text-stone-700 dark:text-stone-200 transition cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
               </button>
-              <button type="button" onclick="exportGeneralResults('pdf')" class="px-3.5 py-2 rounded-xl bg-stone-900 dark:bg-stone-700 hover:bg-stone-800 text-white text-xs font-semibold transition cursor-pointer">
-                Export PDF
-              </button>
-              <button type="button" onclick="closeGeneralSearch()" class="px-3.5 py-2 rounded-xl border border-mms-border dark:border-stone-700 text-xs font-semibold text-stone-600 dark:text-stone-300 hover:bg-mms-sand dark:hover:bg-stone-800 transition cursor-pointer">
-                Tutup ✕
-              </button>
+              <button type="button" onclick="exportToExcel('general')" class="px-3 py-1.5 rounded-xl bg-transparent border border-emerald-600 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 text-xs font-bold transition cursor-pointer">Export Excel</button>
+              <button type="button" onclick="exportToPdf('general')" class="px-3 py-1.5 rounded-xl bg-transparent border border-rose-600 text-rose-700 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-xs font-bold transition cursor-pointer">Export PDF</button>
+              <button type="button" onclick="closeGeneralSearch()" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-stone-500 hover:bg-stone-100 dark:hover:bg-stone-800 transition cursor-pointer">Tutup</button>
             </div>
           </div>
-
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
-              <thead>
-                <tr class="bg-mms-sand/80 dark:bg-stone-900 text-[11px] font-bold uppercase tracking-wider text-stone-600 dark:text-stone-400 border-b border-mms-border dark:border-stone-800">
-                  <th class="py-3 px-3">Server</th>
-                  <th class="py-3 px-3">No PO</th>
-                  <th class="py-3 px-3">No PR</th>
-                  <th class="py-3 px-3">General Status</th>
-                  <th class="py-3 px-3">Progress</th>
-                  <th class="py-3 px-3">KPI</th>
-                  <th class="py-3 px-3">Item Code</th>
-                  <th class="py-3 px-3 min-w-[220px]">Description</th>
-                  <th class="py-3 px-3">Ord / Deliv</th>
-                  <th class="py-3 px-3">Supplier</th>
-                  <th class="py-3 px-3">Drop Point</th>
-                  <th class="py-3 px-3">ATA / ATD DP</th>
-                  <th class="py-3 px-3">Hub Transit</th>
-                  <th class="py-3 px-3">ETA Site</th>
-                  <th class="py-3 px-3">ATA Site</th>
-                  <th class="py-3 px-3 min-w-[160px]">Remarks</th>
-                </tr>
-              </thead>
-              <tbody id="generalSearchBody" class="divide-y divide-mms-border/60 dark:divide-stone-800 text-xs"></tbody>
+          <div class="overflow-x-auto custom-scrollbar">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead id="generalThead" class="bg-stone-50 dark:bg-stone-900/60 text-stone-600 dark:text-stone-300 uppercase text-[10px] tracking-wider border-b border-mms-border dark:border-stone-800"></thead>
+              <tbody id="generalTbody" class="divide-y divide-stone-100 dark:divide-stone-800/70"></tbody>
             </table>
           </div>
         </div>
-
-        <!-- KPI Ringkasan Status -->
-        <div>
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
-            <div>
-              <h2 class="font-display text-lg font-bold text-stone-900 dark:text-white">Ringkasan Status Pengiriman</h2>
-              <p id="lastSyncBanner" class="text-xs text-stone-500">Menyiapkan Sync Snapshot dari Google Spreadsheet...</p>
-            </div>
-            <div class="inline-flex items-center gap-2 text-[11px] text-stone-500 bg-white dark:bg-[#1B1815] px-3 py-1.5 rounded-xl border border-mms-border dark:border-stone-800">
-              <span class="font-semibold text-stone-700 dark:text-stone-300">Status Snapshot:</span>
-              <span id="syncPostModeBadge" class="text-emerald-600 font-semibold">Berhenti Stabil (Hemat Sistem)</span>
-              <button type="button" onclick="triggerManualSyncPost()" class="ml-1 text-mms-copper font-bold hover:underline cursor-pointer">Sync Ulang</button>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <!-- Total Active -->
-            <div class="bg-white dark:bg-[#1B1815] rounded-2xl p-5 border border-mms-border dark:border-stone-800 shadow-sm">
-              <div class="flex items-center justify-between mb-3">
-                <span class="text-xs font-semibold text-stone-500 uppercase tracking-wider">Total Active PO/PR</span>
-                <span class="w-8 h-8 rounded-xl bg-amber-50 dark:bg-stone-800 text-mms-copper flex items-center justify-center font-bold text-xs">ALL</span>
-              </div>
-              <div id="kpiActive" class="font-display text-3xl font-extrabold text-stone-900 dark:text-white">-</div>
-              <div class="text-xs text-stone-500 mt-1">Item aktif berjalan (MMS + SCM)</div>
-            </div>
-
-            <!-- On Track -->
-            <div class="bg-white dark:bg-[#1B1815] rounded-2xl p-5 border border-mms-border dark:border-stone-800 shadow-sm">
-              <div class="flex items-center justify-between mb-3">
-                <span class="text-xs font-semibold text-stone-500 uppercase tracking-wider">On Track</span>
-                <span class="w-8 h-8 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 flex items-center justify-center font-bold text-xs">OK</span>
-              </div>
-              <div id="kpiOnTrack" class="font-display text-3xl font-extrabold text-emerald-600">-</div>
-              <div class="text-xs text-stone-500 mt-1">Sesuai jadwal ETA Site</div>
-            </div>
-
-            <!-- Delayed -->
-            <div class="bg-white dark:bg-[#1B1815] rounded-2xl p-5 border border-mms-border dark:border-stone-800 shadow-sm">
-              <div class="flex items-center justify-between mb-3">
-                <span class="text-xs font-semibold text-stone-500 uppercase tracking-wider">Delayed / Overdue</span>
-                <span class="w-8 h-8 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 flex items-center justify-center font-bold text-xs">!</span>
-              </div>
-              <div id="kpiDelayed" class="font-display text-3xl font-extrabold text-rose-600">-</div>
-              <div class="text-xs text-stone-500 mt-1">Melewati batas ETA Site</div>
-            </div>
-
-            <!-- Delivered / Completed -->
-            <div class="bg-white dark:bg-[#1B1815] rounded-2xl p-5 border border-mms-border dark:border-stone-800 shadow-sm">
-              <div class="flex items-center justify-between mb-3">
-                <span class="text-xs font-semibold text-stone-500 uppercase tracking-wider">Delivered / Completed</span>
-                <span class="w-8 h-8 rounded-xl bg-sky-50 dark:bg-sky-950/50 text-sky-600 flex items-center justify-center font-bold text-xs">✓</span>
-              </div>
-              <div id="kpiDelivered" class="font-display text-3xl font-extrabold text-sky-600">-</div>
-              <div class="text-xs text-stone-500 mt-1">Sudah tiba di Site / Completed</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Database Server Shortcuts -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-          <!-- Card MMS -->
-          <div onclick="switchTab('mms')" class="cursor-pointer group bg-white dark:bg-[#1B1815] rounded-2xl p-6 border border-mms-border dark:border-stone-800 hover:border-mms-copper transition shadow-sm">
-            <div class="flex items-center justify-between mb-4">
-              <span class="px-3 py-1 rounded-full bg-amber-100/80 dark:bg-amber-950/60 text-mms-copper text-xs font-bold">SERVER MMS</span>
-              <span id="cardMmsCount" class="text-xs font-semibold text-stone-500">Memuat...</span>
-            </div>
-            <h3 class="font-display text-lg font-bold text-stone-900 dark:text-white group-hover:text-mms-copper transition">
-              Pronto MMS 2024–2026
-            </h3>
-            <p class="text-xs text-stone-500 mt-1.5 leading-relaxed">
-              Pantau seluruh purchase order &amp; material expediting internal Merdeka Mining Servis.
-            </p>
-          </div>
-
-          <!-- Card SCM -->
-          <div onclick="switchTab('scm')" class="cursor-pointer group bg-white dark:bg-[#1B1815] rounded-2xl p-6 border border-mms-border dark:border-stone-800 hover:border-mms-copper transition shadow-sm">
-            <div class="flex items-center justify-between mb-4">
-              <span class="px-3 py-1 rounded-full bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 text-xs font-bold">SERVER SCM</span>
-              <span id="cardScmCount" class="text-xs font-semibold text-stone-500">Memuat...</span>
-            </div>
-            <h3 class="font-display text-lg font-bold text-stone-900 dark:text-white group-hover:text-mms-copper transition">
-              Pronto SCM 2023–2026
-            </h3>
-            <p class="text-xs text-stone-500 mt-1.5 leading-relaxed">
-              Monitoring pengadaan Supply Chain Management, status transit, dan pengiriman vendor.
-            </p>
-          </div>
-
-          <!-- Card Project Procurement -->
-          <div onclick="switchTab('projects')" class="cursor-pointer group bg-white dark:bg-[#1B1815] rounded-2xl p-6 border border-mms-border dark:border-stone-800 hover:border-mms-copper transition shadow-sm">
-            <div class="flex items-center justify-between mb-4">
-              <span class="px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-xs font-bold">PROJECT VIEW</span>
-              <span class="text-xs font-semibold text-stone-500">MMS + SCM</span>
-            </div>
-            <h3 class="font-display text-lg font-bold text-stone-900 dark:text-white group-hover:text-mms-copper transition">
-              Project Procurement
-            </h3>
-            <p class="text-xs text-stone-500 mt-1.5 leading-relaxed">
-              Kelompokkan seluruh PO &amp; PR berdasarkan Project Description lengkap dengan progres masing-masing proyek.
-            </p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- =================================================================== -->
-    <!-- VIEW 2 & 3: MMS TRACKING / SCM TRACKING TABLE                       -->
-    <!-- =================================================================== -->
-    <section id="view-table" class="hidden max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-5">
-      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div>
-          <span id="tableServerBadge" class="inline-block px-2.5 py-0.5 rounded-md bg-amber-100 text-mms-copper text-[11px] font-bold uppercase tracking-wider mb-1">
-            SERVER MMS
-          </span>
-          <h1 id="tableTitle" class="font-display text-2xl font-extrabold text-stone-900 dark:text-white">
-            MMS Expediting Tracking
-          </h1>
-          <p id="tableSubtitle" class="text-xs text-stone-500 mt-0.5">
-            Menampilkan data dari Pronto MMS 2024-2026
-          </p>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2.5">
-          <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white dark:bg-[#1B1815] border border-mms-border dark:border-stone-700 text-xs font-semibold cursor-pointer select-none">
-            <input id="toggleCompleted" type="checkbox" onchange="handleToggleCompleted(this.checked)" class="rounded text-mms-copper focus:ring-mms-copper" />
-            <span>Tampilkan Completed</span>
-          </label>
-
-          <button type="button" onclick="openColumnModal()" class="px-3.5 py-2 rounded-xl bg-white dark:bg-[#1B1815] border border-mms-border dark:border-stone-700 text-xs font-semibold hover:border-mms-copper transition cursor-pointer">
-            Atur Kolom
-          </button>
-
-          <button type="button" onclick="exportCurrentTable('excel')" class="px-3.5 py-2 rounded-xl bg-mms-copper hover:bg-mms-copperDark text-white text-xs font-semibold transition cursor-pointer">
-            Export Excel
-          </button>
-
-          <button type="button" onclick="exportCurrentTable('pdf')" class="px-3.5 py-2 rounded-xl bg-stone-900 dark:bg-stone-700 hover:bg-stone-800 text-white text-xs font-semibold transition cursor-pointer">
-            Export PDF
-          </button>
-        </div>
       </div>
 
-      <!-- Filter Bar -->
-      <div class="bg-white dark:bg-[#1B1815] rounded-2xl p-4 border border-mms-border dark:border-stone-800 shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-        <input id="tableSearchInput" type="text" oninput="applyTableFilters()" placeholder="Cari PO, PR, Item Code, Description, Supplier..." class="lg:col-span-2 px-3.5 py-2 rounded-xl bg-mms-cream dark:bg-stone-900 border border-mms-border dark:border-stone-700 text-xs focus:outline-none focus:border-mms-copper" />
-
-        <select id="filterKpi" onchange="applyTableFilters()" class="px-3 py-2 rounded-xl bg-mms-cream dark:bg-stone-900 border border-mms-border dark:border-stone-700 text-xs focus:outline-none focus:border-mms-copper">
-          <option value="">Semua KPI Status</option>
-          <option value="On Track">On Track</option>
-          <option value="Delayed">Delayed</option>
-          <option value="Delivered">Delivered</option>
-          <option value="Cancelled">Cancelled</option>
-        </select>
-
-        <select id="filterGeneralStatus" onchange="applyTableFilters()" class="px-3 py-2 rounded-xl bg-mms-cream dark:bg-stone-900 border border-mms-border dark:border-stone-700 text-xs focus:outline-none focus:border-mms-copper">
-          <option value="">Semua General Status</option>
-        </select>
-
-        <select id="filterDepartment" onchange="applyTableFilters()" class="px-3 py-2 rounded-xl bg-mms-cream dark:bg-stone-900 border border-mms-border dark:border-stone-700 text-xs focus:outline-none focus:border-mms-copper">
-          <option value="">Semua Department</option>
-        </select>
-      </div>
-
-      <!-- Data Table -->
-      <div class="bg-white dark:bg-[#1B1815] rounded-2xl border border-mms-border dark:border-stone-800 shadow-sm overflow-hidden">
-        <div class="px-4 py-3 border-b border-mms-border dark:border-stone-800 flex items-center justify-between text-xs text-stone-500">
-          <span id="tableCountInfo">Menampilkan 0 item</span>
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="changeTablePage(-1)" id="btnPrevPage" class="px-2.5 py-1 rounded-lg border border-mms-border dark:border-stone-700 disabled:opacity-40 cursor-pointer">← Prev</button>
-            <span id="tablePageInfo" class="font-semibold text-stone-700 dark:text-stone-300">Hal 1 / 1</span>
-            <button type="button" onclick="changeTablePage(1)" id="btnNextPage" class="px-2.5 py-1 rounded-lg border border-mms-border dark:border-stone-700 disabled:opacity-40 cursor-pointer">Next →</button>
+      <!-- SUB-VIEW 2: MMS & SCM TRACKING TABLE (Direct table, no summary bar) -->
+      <div id="subview-table" class="hidden bg-white dark:bg-[#1B1815] rounded-2xl border border-mms-border dark:border-stone-800 shadow-sm overflow-hidden">
+        <!-- Toolbar -->
+        <div class="p-4 border-b border-mms-border dark:border-stone-800 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2 flex-1">
+            <input id="tableSearchInput" type="text" oninput="applyTableFilters()" placeholder="Cari PO, PR, Item, Vendor, Project..." class="w-full sm:w-64 bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-700 rounded-xl px-3.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-mms-copper" />
+            <select id="tableKpiFilter" onchange="applyTableFilters()" class="bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-700 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-mms-copper">
+              <option value="ALL">Semua KPI</option>
+              <option value="On Track">On Track</option>
+              <option value="Delayed">Delayed</option>
+              <option value="Delivered">Delivered</option>
+              <option value="Cancelled">Cancelled</option>
+            </select>
+            <select id="tableDeptFilter" onchange="applyTableFilters()" class="bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-700 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-mms-copper">
+              <option value="ALL">Semua Dept</option>
+            </select>
+            <label class="inline-flex items-center gap-1.5 text-xs text-stone-600 dark:text-stone-300 cursor-pointer ml-1">
+              <input id="toggleCompleted" type="checkbox" onchange="applyTableFilters()" class="rounded border-stone-300 text-mms-copper focus:ring-mms-copper" />
+              <span>Tampilkan Completed</span>
+            </label>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button type="button" onclick="openColumnModal(currentTab)" title="Atur Kolom & Preset" class="p-2 rounded-xl border border-stone-300 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800 text-stone-700 dark:text-stone-200 transition cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
+            </button>
+            <button type="button" onclick="exportToExcel(currentTab)" class="px-3.5 py-2 rounded-xl bg-transparent border border-emerald-600 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 text-xs font-bold transition cursor-pointer">Export Excel</button>
+            <button type="button" onclick="exportToPdf(currentTab)" class="px-3.5 py-2 rounded-xl bg-transparent border border-rose-600 text-rose-700 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-xs font-bold transition cursor-pointer">Export PDF</button>
           </div>
         </div>
 
-        <div class="overflow-x-auto max-h-[68vh]">
-          <table class="w-full text-left border-collapse">
-            <thead id="mainTableHead" class="sticky top-0 z-10 bg-mms-sand dark:bg-stone-900 text-[11px] font-bold uppercase tracking-wider text-stone-600 dark:text-stone-400 border-b border-mms-border dark:border-stone-800"></thead>
-            <tbody id="mainTableBody" class="divide-y divide-mms-border/60 dark:divide-stone-800 text-xs"></tbody>
+        <!-- Table -->
+        <div class="overflow-x-auto custom-scrollbar">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead id="mainThead" class="bg-stone-50 dark:bg-stone-900/60 text-stone-600 dark:text-stone-300 uppercase text-[10px] tracking-wider border-b border-mms-border dark:border-stone-800"></thead>
+            <tbody id="mainTbody" class="divide-y divide-stone-100 dark:divide-stone-800/70"></tbody>
           </table>
         </div>
+
+        <!-- Pagination -->
+        <div class="p-3.5 border-t border-mms-border dark:border-stone-800 flex flex-wrap items-center justify-between gap-2 text-xs text-stone-600 dark:text-stone-400">
+          <span id="tableCountInfo">Menampilkan 0 data</span>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="changePage(-1)" class="px-3 py-1 rounded-lg border border-stone-200 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800 cursor-pointer">Prev</button>
+            <span id="pageInfo" class="px-2 font-semibold">1 / 1</span>
+            <button type="button" onclick="changePage(1)" class="px-3 py-1 rounded-lg border border-stone-200 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800 cursor-pointer">Next</button>
+          </div>
+        </div>
       </div>
     </section>
 
-    <!-- =================================================================== -->
-    <!-- VIEW 4: PROJECT PROCUREMENT                                         -->
-    <!-- =================================================================== -->
-    <section id="view-projects" class="hidden max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-      <div id="projectDirectoryView" class="space-y-6">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <h1 class="font-display text-2xl font-extrabold text-stone-900 dark:text-white">
-              Project Procurement Directory
-            </h1>
-            <p class="text-xs text-stone-500 mt-0.5">
-              Ringkasan pengadaan berdasarkan Project Description (Gabungan MMS &amp; SCM)
-            </p>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-3">
-            <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white dark:bg-[#1B1815] border border-mms-border dark:border-stone-700 text-xs font-semibold cursor-pointer">
-              <input id="projectToggleCompleted" type="checkbox" onchange="handleProjectToggleCompleted(this.checked)" class="rounded text-mms-copper" />
-              <span>Sertakan Completed</span>
-            </label>
-            <input id="projectSearchInput" type="text" oninput="renderProjectDirectory()" placeholder="Cari nama project..." class="px-3.5 py-2 rounded-xl bg-white dark:bg-[#1B1815] border border-mms-border dark:border-stone-700 text-xs w-60 focus:outline-none focus:border-mms-copper" />
-          </div>
+    <!-- =========================================================
+         B. PROJECT TAB (Directory & Detail View)
+         ========================================================= -->
+    <section id="view-projects" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5">
+      <!-- Project Hero Banner (no search bar) -->
+      <div class="relative overflow-hidden rounded-3xl bg-[#2A1F18] text-white p-6 sm:p-8 shadow-xl border border-[#3E2E23]">
+        <div class="pointer-events-none select-none absolute -right-14 -bottom-24 w-72 h-72 sm:w-96 sm:h-96 opacity-[0.11]" aria-hidden="true">
+          <svg viewBox="0 0 100 108" fill="none" class="w-full h-full">
+            <path d="M39.5 6.8 C43.2 0.8 50.8 1.2 54.4 7.2 L65.2 25.0 C61.2 20.6 54.4 20.8 50.6 26.2 L26.2 66.8 C22.8 72.5 14.8 73.2 10.6 68.0 L1.8 50.6 C5.8 54.2 11.4 53.0 14.6 47.6 Z" fill="#C29B52"/>
+            <path d="M58.4 33.0 C62.2 27.0 69.8 27.4 73.4 33.4 L85.2 53.0 C81.2 48.6 74.4 48.8 70.6 54.2 L42.4 100.8 C38.8 106.6 30.8 107.2 26.6 101.8 L16.2 84.4 C20.4 88.0 26.0 86.8 29.2 81.4 Z" fill="#C29B52"/>
+            <path d="M81.5 55.0 C86.0 62.5 89.2 70.0 91.0 77.2 C93.0 85.4 90.8 94.5 84.2 99.8 C77.6 105.0 68.0 105.4 61.2 100.2 C54.5 95.0 52.0 85.8 55.6 78.2 C58.6 71.8 65.4 68.6 72.2 69.8 C78.4 70.8 83.2 66.2 81.5 55.0 Z" fill="#C29B52"/>
+          </svg>
         </div>
-
-        <!-- Project Summary Cards -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div class="bg-white dark:bg-[#1B1815] rounded-2xl p-5 border border-mms-border dark:border-stone-800">
-            <div id="projStatPoLabel" class="text-xs font-semibold text-stone-500">Total PO Aktif</div>
-            <div id="projStatPo" class="font-display text-2xl font-extrabold text-stone-900 dark:text-white mt-1">-</div>
-          </div>
-          <div class="bg-white dark:bg-[#1B1815] rounded-2xl p-5 border border-mms-border dark:border-stone-800">
-            <div id="projStatPrLabel" class="text-xs font-semibold text-stone-500">Total PR Aktif</div>
-            <div id="projStatPr" class="font-display text-2xl font-extrabold text-stone-900 dark:text-white mt-1">-</div>
-          </div>
-          <div class="bg-white dark:bg-[#1B1815] rounded-2xl p-5 border border-mms-border dark:border-stone-800">
-            <div id="projStatItemsLabel" class="text-xs font-semibold text-stone-500">Total Line Item Aktif</div>
-            <div id="projStatItems" class="font-display text-2xl font-extrabold text-mms-copper mt-1">-</div>
-          </div>
+        <div class="relative z-10 max-w-2xl">
+          <p class="text-[11px] font-bold uppercase tracking-[0.2em] text-mms-gold mb-1.5">Merdeka Copper Gold • Project Directory</p>
+          <h1 class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight">Project Procurement</h1>
+          <p class="text-xs sm:text-sm text-stone-300 mt-1.5">Pantau progres pengadaan, jumlah PO/PR, target kedatangan, dan status setiap proyek MMS &amp; Sulawesi Cahaya Mineral.</p>
         </div>
-
-        <div id="projectCardsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
       </div>
 
-      <!-- Detail View for Selected Project -->
-      <div id="projectDetailView" class="hidden space-y-5">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-[#1B1815] p-5 rounded-2xl border border-mms-border dark:border-stone-800">
-          <div>
-            <button type="button" onclick="closeProjectDetail()" class="text-xs font-semibold text-mms-copper hover:underline mb-1 inline-flex items-center gap-1 cursor-pointer">
-              ← Kembali ke Daftar Project
-            </button>
-            <h2 id="projectDetailTitle" class="font-display text-xl font-extrabold text-stone-900 dark:text-white">
-              Detail Project
-            </h2>
-            <p id="projectDetailSubtitle" class="text-xs text-stone-500 mt-0.5"></p>
+      <!-- Project Directory Container -->
+      <div id="projectDirWrap" class="space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="setProjectFilter('ALL')" data-pf="ALL" class="pf-btn subtab-active px-3.5 py-1.5 rounded-full text-xs font-semibold border border-mms-border dark:border-stone-700 cursor-pointer">All</button>
+            <button type="button" onclick="setProjectFilter('On Progress')" data-pf="On Progress" class="pf-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-[#1B1815] border border-mms-border dark:border-stone-700 cursor-pointer">On Progress</button>
+            <button type="button" onclick="setProjectFilter('Delayed')" data-pf="Delayed" class="pf-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-[#1B1815] border border-mms-border dark:border-stone-700 cursor-pointer">Delayed</button>
+            <button type="button" onclick="setProjectFilter('Completed')" data-pf="Completed" class="pf-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-[#1B1815] border border-mms-border dark:border-stone-700 cursor-pointer">Completed</button>
           </div>
-          <div class="flex flex-wrap items-center gap-2.5">
-            <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-mms-cream dark:bg-stone-900 border border-mms-border dark:border-stone-700 text-xs font-semibold cursor-pointer">
-              <input id="projectDetailToggleCompleted" type="checkbox" onchange="handleProjectToggleCompleted(this.checked)" class="rounded text-mms-copper" />
-              <span>Sertakan Completed</span>
-            </label>
-            <button type="button" onclick="exportProjectDetail('excel')" class="px-3.5 py-2 rounded-xl bg-mms-copper text-white text-xs font-semibold cursor-pointer">
-              Export Excel
-            </button>
+          <div class="flex items-center gap-2">
+            <input id="projectSearchInput" type="text" oninput="renderProjectDirectory()" placeholder="Cari nama project..." class="w-full sm:w-60 bg-white dark:bg-[#1B1815] border border-mms-border dark:border-stone-700 rounded-xl px-3.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-mms-copper" />
+            <select id="projectSortSelect" onchange="renderProjectDirectory()" class="bg-white dark:bg-[#1B1815] border border-mms-border dark:border-stone-700 rounded-xl px-3 py-2 text-xs focus:outline-none">
+              <option value="items">Urutkan: Item Terbanyak</option>
+              <option value="progress">Urutkan: Progres Tertinggi</option>
+              <option value="name">Urutkan: Nama A-Z</option>
+            </select>
           </div>
         </div>
 
-        <div class="bg-white dark:bg-[#1B1815] rounded-2xl border border-mms-border dark:border-stone-800 overflow-x-auto">
-          <table class="w-full text-left border-collapse">
-            <thead class="bg-mms-sand dark:bg-stone-900 text-[11px] font-bold uppercase tracking-wider text-stone-600 dark:text-stone-400 border-b border-mms-border dark:border-stone-800">
+        <div class="bg-white dark:bg-[#1B1815] rounded-2xl border border-mms-border dark:border-stone-800 shadow-sm overflow-x-auto custom-scrollbar">
+          <table class="w-full text-left border-collapse text-xs min-w-[760px]">
+            <thead class="bg-stone-50 dark:bg-stone-900/60 text-stone-500 dark:text-stone-400 uppercase text-[10px] tracking-wider border-b border-mms-border dark:border-stone-800">
               <tr>
-                <th class="py-3 px-3">Server</th>
-                <th class="py-3 px-3">No PO</th>
-                <th class="py-3 px-3">No PR</th>
-                <th class="py-3 px-3">General Status</th>
-                <th class="py-3 px-3">KPI</th>
-                <th class="py-3 px-3">Item Code</th>
-                <th class="py-3 px-3 min-w-[220px]">Description</th>
-                <th class="py-3 px-3">Ord / Deliv</th>
-                <th class="py-3 px-3">Supplier</th>
-                <th class="py-3 px-3">ETA Site</th>
-                <th class="py-3 px-3">ATA Site</th>
-                <th class="py-3 px-3">Remarks</th>
+                <th class="py-3 px-4">Project</th>
+                <th class="py-3 px-4 text-center">Line Item</th>
+                <th class="py-3 px-4 text-center">PO / PR</th>
+                <th class="py-3 px-4">Progress Procurement</th>
+                <th class="py-3 px-4">Target Finish</th>
+                <th class="py-3 px-4">Status</th>
+                <th class="py-3 px-4 text-center">Aksi</th>
               </tr>
             </thead>
-            <tbody id="projectDetailBody" class="divide-y divide-mms-border/60 dark:divide-stone-800 text-xs"></tbody>
+            <tbody id="projectDirTbody" class="divide-y divide-stone-100 dark:divide-stone-800/70"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Project Detail Container -->
+      <div id="projectDetailWrap" class="hidden bg-white dark:bg-[#1B1815] rounded-2xl border border-mms-border dark:border-stone-800 shadow-sm overflow-hidden">
+        <div class="p-4 border-b border-mms-border dark:border-stone-800 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <button type="button" onclick="backToProjectDir()" class="px-3 py-1.5 rounded-xl border border-stone-200 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800 text-xs font-semibold cursor-pointer">← Kembali</button>
+            <div>
+              <h2 id="projectDetailTitle" class="text-sm font-bold text-stone-900 dark:text-white">-</h2>
+              <p id="projectDetailMeta" class="text-xs text-stone-500 dark:text-stone-400">-</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="openColumnModal('projects')" title="Atur Kolom & Preset" class="p-2 rounded-xl border border-stone-300 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800 text-stone-700 dark:text-stone-200 transition cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
+            </button>
+            <button type="button" onclick="exportToExcel('projects')" class="px-3 py-1.5 rounded-xl bg-transparent border border-emerald-600 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 text-xs font-bold cursor-pointer">Export Excel</button>
+            <button type="button" onclick="exportToPdf('projects')" class="px-3 py-1.5 rounded-xl bg-transparent border border-rose-600 text-rose-700 dark:text-rose-400 hover:bg-rose-50 text-xs font-bold cursor-pointer">Export PDF</button>
+          </div>
+        </div>
+        <div class="overflow-x-auto custom-scrollbar">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead id="projectDetailThead" class="bg-stone-50 dark:bg-stone-900/60 text-stone-600 dark:text-stone-300 uppercase text-[10px] tracking-wider border-b border-mms-border dark:border-stone-800"></thead>
+            <tbody id="projectDetailTbody" class="divide-y divide-stone-100 dark:divide-stone-800/70"></tbody>
           </table>
         </div>
       </div>
     </section>
 
+    <!-- =========================================================
+         C. ITEM TAB (Master Unique Catalog: MMS & SCM)
+         ========================================================= -->
+    <section id="view-items" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5">
+      <!-- Item Hero Banner (no search bar) -->
+      <div class="relative overflow-hidden rounded-3xl bg-[#2A1F18] text-white p-6 sm:p-8 shadow-xl border border-[#3E2E23]">
+        <div class="pointer-events-none select-none absolute -right-14 -bottom-24 w-72 h-72 sm:w-96 sm:h-96 opacity-[0.11]" aria-hidden="true">
+          <svg viewBox="0 0 100 108" fill="none" class="w-full h-full">
+            <path d="M39.5 6.8 C43.2 0.8 50.8 1.2 54.4 7.2 L65.2 25.0 C61.2 20.6 54.4 20.8 50.6 26.2 L26.2 66.8 C22.8 72.5 14.8 73.2 10.6 68.0 L1.8 50.6 C5.8 54.2 11.4 53.0 14.6 47.6 Z" fill="#C29B52"/>
+            <path d="M58.4 33.0 C62.2 27.0 69.8 27.4 73.4 33.4 L85.2 53.0 C81.2 48.6 74.4 48.8 70.6 54.2 L42.4 100.8 C38.8 106.6 30.8 107.2 26.6 101.8 L16.2 84.4 C20.4 88.0 26.0 86.8 29.2 81.4 Z" fill="#C29B52"/>
+            <path d="M81.5 55.0 C86.0 62.5 89.2 70.0 91.0 77.2 C93.0 85.4 90.8 94.5 84.2 99.8 C77.6 105.0 68.0 105.4 61.2 100.2 C54.5 95.0 52.0 85.8 55.6 78.2 C58.6 71.8 65.4 68.6 72.2 69.8 C78.4 70.8 83.2 66.2 81.5 55.0 Z" fill="#C29B52"/>
+          </svg>
+        </div>
+        <div class="relative z-10 max-w-2xl">
+          <p class="text-[11px] font-bold uppercase tracking-[0.2em] text-mms-gold mb-1.5">Merdeka Copper Gold • Master Catalog</p>
+          <h1 class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight">Master Item Catalog</h1>
+          <p class="text-xs sm:text-sm text-stone-300 mt-1.5">Daftar unik seluruh Item Code, Item Description, dan UoM dari expediting report MMS dan Sulawesi Cahaya Mineral (SCM).</p>
+        </div>
+      </div>
+
+      <div class="bg-white dark:bg-[#1B1815] rounded-2xl border border-mms-border dark:border-stone-800 shadow-sm overflow-hidden">
+        <div class="p-4 border-b border-mms-border dark:border-stone-800 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="setItemSource('MMS')" id="itemSrc-MMS" class="subtab-active px-4 py-1.5 rounded-full text-xs font-semibold border border-mms-border dark:border-stone-700 cursor-pointer">MMS Items</button>
+            <button type="button" onclick="setItemSource('SCM')" id="itemSrc-SCM" class="px-4 py-1.5 rounded-full text-xs font-semibold bg-stone-50 dark:bg-stone-900 text-stone-700 dark:text-stone-300 border border-mms-border dark:border-stone-700 cursor-pointer">SCM Items (Pronto SCM 2023-2026)</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="itemSearchInput" type="text" oninput="renderItemCatalog()" placeholder="Cari Item Code / Deskripsi..." class="w-full sm:w-56 bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-700 rounded-xl px-3.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-mms-copper" />
+            <select id="itemUomFilter" onchange="renderItemCatalog()" class="bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-700 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-mms-copper">
+              <option value="ALL">Semua UoM</option>
+            </select>
+            <select id="itemSortSelect" onchange="renderItemCatalog()" class="bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-700 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-mms-copper">
+              <option value="code_asc">Urutkan: Item Code A-Z</option>
+              <option value="code_desc">Urutkan: Item Code Z-A</option>
+              <option value="desc_asc">Urutkan: Deskripsi A-Z</option>
+              <option value="desc_desc">Urutkan: Deskripsi Z-A</option>
+            </select>
+            <button type="button" onclick="exportItemsExcel()" class="px-3 py-2 rounded-xl bg-transparent border border-emerald-600 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 text-xs font-bold transition cursor-pointer">Export Excel</button>
+            <button type="button" onclick="exportItemsPdf()" class="px-3 py-2 rounded-xl bg-transparent border border-rose-600 text-rose-700 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-xs font-bold transition cursor-pointer">Export PDF</button>
+          </div>
+        </div>
+        <div class="overflow-x-auto custom-scrollbar">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead class="bg-stone-50 dark:bg-stone-900/60 text-stone-600 dark:text-stone-300 uppercase text-[10px] tracking-wider border-b border-mms-border dark:border-stone-800">
+              <tr>
+                <th class="py-3 px-4 w-14 text-center">No</th>
+                <th class="py-3 px-4 w-44">Item Code</th>
+                <th class="py-3 px-4">Item Description</th>
+                <th class="py-3 px-4 w-28 text-center">UoM</th>
+              </tr>
+            </thead>
+            <tbody id="itemCatalogTbody" class="divide-y divide-stone-100 dark:divide-stone-800/70"></tbody>
+          </table>
+        </div>
+        <div class="p-3.5 border-t border-mms-border dark:border-stone-800 text-xs text-stone-500 dark:text-stone-400 flex items-center justify-between">
+          <span id="itemCatalogCount">0 item unik</span>
+          <span class="text-[11px]">Sumber: Pronto MMS &amp; Sulawesi Cahaya Mineral</span>
+        </div>
+      </div>
+    </section>
   </main>
 
-  <!-- ===================================================================== -->
-  <!-- MODAL ATUR KOLOM TABEL                                                -->
-  <!-- ===================================================================== -->
-  <div id="columnModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white dark:bg-[#1B1815] rounded-2xl max-w-lg w-full p-6 border border-mms-border dark:border-stone-700 shadow-2xl space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="font-display text-lg font-bold text-stone-900 dark:text-white">Atur Kolom Tabel</h3>
-        <button type="button" onclick="closeColumnModal()" class="text-stone-400 hover:text-stone-700 text-sm font-bold cursor-pointer">✕</button>
+  <!-- COLUMN CUSTOMIZER & PRESET MODAL -->
+  <div id="columnModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-[#1B1815] border border-mms-border dark:border-stone-700 rounded-2xl shadow-2xl w-full max-w-lg max-h-[85vh] flex flex-col">
+      <div class="p-4 border-b border-mms-border dark:border-stone-800 flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-bold text-stone-900 dark:text-white">Atur Kolom &amp; Preset</h3>
+          <p id="colModalContextLabel" class="text-[11px] text-stone-500 dark:text-stone-400">Pilih kolom yang ingin ditampilkan</p>
+        </div>
+        <button type="button" onclick="closeColumnModal()" class="p-1.5 rounded-lg hover:bg-stone-100 dark:hover:bg-stone-800 text-stone-500 cursor-pointer">✕</button>
       </div>
-      <div id="columnCheckboxList" class="grid grid-cols-2 gap-2 max-h-72 overflow-y-auto py-2 text-xs"></div>
-      <div class="flex items-center justify-between pt-3 border-t border-mms-border dark:border-stone-800">
-        <button type="button" onclick="resetDefaultColumns()" class="text-xs font-semibold text-stone-500 hover:text-mms-copper cursor-pointer">Reset Default</button>
-        <button type="button" onclick="saveColumnSelection()" class="px-4 py-2 rounded-xl bg-mms-copper text-white text-xs font-semibold cursor-pointer">Simpan Tampilan</button>
+      <div class="p-4 overflow-y-auto custom-scrollbar space-y-4 flex-1">
+        <!-- Preset Controls -->
+        <div class="bg-stone-50 dark:bg-stone-900/60 p-3 rounded-xl border border-stone-200 dark:border-stone-800 space-y-2">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-stone-500">Preset Tersimpan</p>
+          <div class="flex flex-wrap gap-2">
+            <select id="presetSelect" class="flex-1 bg-white dark:bg-[#1B1815] border border-stone-300 dark:border-stone-700 rounded-lg px-2.5 py-1.5 text-xs">
+              <option value="">-- Pilih Preset --</option>
+            </select>
+            <button type="button" onclick="loadSelectedPreset()" class="px-3 py-1.5 rounded-lg bg-stone-800 dark:bg-stone-700 text-white text-xs font-semibold cursor-pointer">Muat</button>
+            <button type="button" onclick="deleteSelectedPreset()" class="px-3 py-1.5 rounded-lg border border-rose-500 text-rose-600 text-xs font-semibold cursor-pointer">Hapus</button>
+          </div>
+          <div class="flex gap-2">
+            <input id="presetNameInput" type="text" placeholder="Nama preset baru (mis: Ringkas Expediter)" class="flex-1 bg-white dark:bg-[#1B1815] border border-stone-300 dark:border-stone-700 rounded-lg px-2.5 py-1.5 text-xs" />
+            <button type="button" onclick="saveCurrentAsPreset()" class="px-3 py-1.5 rounded-lg bg-mms-copper text-white text-xs font-semibold cursor-pointer">Simpan Preset</button>
+          </div>
+        </div>
+        <!-- Column Checkboxes -->
+        <div id="columnCheckboxes" class="grid grid-cols-2 gap-2"></div>
+      </div>
+      <div class="p-4 border-t border-mms-border dark:border-stone-800 flex justify-end gap-2">
+        <button type="button" onclick="resetDefaultColumns()" class="px-3.5 py-1.5 rounded-xl border border-stone-300 dark:border-stone-700 text-xs font-semibold cursor-pointer">Reset Default</button>
+        <button type="button" onclick="applyColumnModal()" class="px-4 py-1.5 rounded-xl bg-mms-copper hover:bg-mms-copperDark text-white text-xs font-bold cursor-pointer">Terapkan</button>
       </div>
     </div>
   </div>
 
-  <!-- Toast Notification -->
-  <div id="toastBox" class="hidden fixed bottom-5 right-5 z-50 bg-stone-900 text-white text-xs font-medium px-4 py-3 rounded-xl shadow-xl border border-stone-700"></div>
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-[#2A1F18] text-white text-xs font-medium px-4 py-3 rounded-xl shadow-xl border border-mms-gold/40 max-w-sm"></div>
 
-  <!-- ===================================================================== -->
-  <!-- FOOTER                                                                -->
-  <!-- ===================================================================== -->
-  <footer class="border-t border-mms-border dark:border-stone-800 bg-white dark:bg-[#1B1815] py-5 px-4 sm:px-6 lg:px-8 mt-12">
-    <div class="max-w-[1440px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-stone-500">
-      <div>© 2026 <span class="font-semibold text-stone-700 dark:text-stone-300">PT Merdeka Mining Servis</span> — Expediting &amp; Supply Chain Portal</div>
-      <div>Terhubung langsung ke Database Pronto MMS &amp; SCM</div>
+  <!-- FOOTER -->
+  <footer class="mt-auto border-t border-mms-border dark:border-stone-800 bg-white/70 dark:bg-[#1B1815]/70">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-stone-500 dark:text-stone-400">
+      <span>© 2026 <strong class="text-stone-700 dark:text-stone-200">Merdeka Copper Gold</strong> — Expediting Portal</span>
+      <span>Database: Pronto MMS &amp; Sulawesi Cahaya Mineral (SCM)</span>
     </div>
   </footer>
 
-  <!-- ===================================================================== -->
-  <!-- MAIN APPLICATION SCRIPT                                               -->
-  <!-- ===================================================================== -->
+  <!-- APPLICATION SCRIPT -->
   <script>
+    const SPREADSHEET_ID = '1_n5DFj9cnrDdAt9cF8tQ6H1J03Ij7vn5del0XpG9S-E';
+    const SHEET_MMS_NAME = 'Pronto MMS 2024-2026';
+    const SHEET_SCM_NAME = 'Pronto SCM 2023-2026';
+
+    const ALL_COLUMNS = [
+      { key: 'source', label: 'Source', default: true },
+      { key: 'poNo', label: 'PO No', default: true },
+      { key: 'prNo', label: 'PR No', default: true },
+      { key: 'itemCode', label: 'Item Code', default: true },
+      { key: 'description', label: 'Description', default: true },
+      { key: 'orderedQty', label: 'Qty Order', default: true },
+      { key: 'uom', label: 'UoM', default: true },
+      { key: 'supplier', label: 'Supplier', default: true },
+      { key: 'department', label: 'Department', default: false },
+      { key: 'projectDesc', label: 'Project', default: true },
+      { key: 'etaSite', label: 'ETA Site', default: true },
+      { key: 'ataSite', label: 'ATA Site', default: false },
+      { key: 'dropPoint', label: 'Drop Point', default: false },
+      { key: 'kpiStatus', label: 'KPI', default: true },
+      { key: 'remark1', label: 'Remark', default: false }
+    ];
+
     let mmsItems = [];
     let scmItems = [];
-    let allHistoryMmsItems = null;
-    let allHistoryScmItems = null;
-    let currentTableItems = [];
     let filteredTableItems = [];
     let generalSearchResults = [];
     let currentProjectDetailItems = [];
     let currentTab = 'general';
+    let currentProjectFilter = 'ALL';
+    let currentItemSource = 'MMS';
     let selectedProjectName = null;
-    let isInitialSyncDone = false;
     let currentPage = 1;
     const PAGE_SIZE = 50;
+    let lastSnapshotLabel = '';
+    let activeColumnContext = 'mms';
 
-    // State Sync Snapshot (Checkpoint Tanggal & Jam)
-    let isSyncInProgress = false;
-    let lastSyncPostTimestamp = null;
+    const DEFAULT_VISIBLE = ALL_COLUMNS.filter(c => c.default).map(c => c.key);
 
-    function formatSnapshotDateTime(dateObj) {
-      const d = dateObj || new Date();
-      const tgl = d.toLocaleDateString('id-ID', {
-        day: '2-digit',
-        month: 'short',
-        year: 'numeric'
-      });
-      const jam = d.toLocaleTimeString('id-ID', {
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit'
-      });
+    function getVisibleCols(ctx) {
+      try {
+        const saved = localStorage.getItem('mcg_cols_' + ctx);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {}
+      return [...DEFAULT_VISIBLE];
+    }
+
+    function setVisibleCols(ctx, cols) {
+      try { localStorage.setItem('mcg_cols_' + ctx, JSON.stringify(cols)); } catch (e) {}
+    }
+
+    function formatNowLabel() {
+      const d = new Date();
+      const tgl = d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+      const jam = d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
       return `${tgl}, ${jam}`;
     }
 
-    // Definisi Kolom Tabel
-    const ALL_COLUMNS = [
-      { key: 'poNo', label: 'No PO', default: true },
-      { key: 'poNote', label: 'PO Note', default: false },
-      { key: 'prNo', label: 'No PR', default: true },
-      { key: 'user', label: 'User', default: false },
-      { key: 'department', label: 'Department', default: true },
-      { key: 'generalStatus', label: 'General Status', default: true },
-      { key: 'progress', label: 'Progress', default: true },
-      { key: 'kpiStatus', label: 'KPI', default: true },
-      { key: 'prioritas', label: 'Prioritas', default: false },
-      { key: 'projectCode', label: 'Project Code', default: false },
-      { key: 'projectDesc', label: 'Project Description', default: true },
-      { key: 'orderDate', label: 'Order Date', default: false },
-      { key: 'buyer', label: 'Buyer', default: false },
-      { key: 'supplier', label: 'Supplier', default: true },
-      { key: 'prontoStatus', label: 'Pronto Status', default: false },
-      { key: 'itemCode', label: 'Item Code', default: true },
-      { key: 'description', label: 'Description', default: true },
-      { key: 'qtySummary', label: 'Ord / Deliv', default: true },
-      { key: 'uom', label: 'UOM', default: false },
-      { key: 'dropPoint', label: 'Drop Point', default: true },
-      { key: 'dpDates', label: 'ATA / ATD DP', default: false },
-      { key: 'hubTransit', label: 'Hub Transit', default: true },
-      { key: 'etaSite', label: 'ETA Site', default: true },
-      { key: 'ataSite', label: 'ATA Site', default: true },
-      { key: 'remarks', label: 'Remarks', default: true }
-    ];
-
-    let activeTableColumns = ALL_COLUMNS.filter(c => c.default);
-
-    function loadSavedColumns() {
-      try {
-        const saved = JSON.parse(localStorage.getItem(CACHE_KEYS.COLUMNS) || 'null');
-        if (Array.isArray(saved) && saved.length > 0) {
-          activeTableColumns = ALL_COLUMNS.filter(c => saved.includes(c.key));
-        }
-      } catch (e) {}
-    }
-
     function showToast(msg) {
-      const box = document.getElementById('toastBox');
-      box.textContent = msg;
-      box.classList.remove('hidden');
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => box.classList.add('hidden'), 3500);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 3500);
     }
 
     function toggleDarkMode() {
       document.documentElement.classList.toggle('dark');
+      try {
+        localStorage.setItem('mcg_theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+      } catch (e) {}
     }
 
-    function focusHeroSearch() {
-      switchTab('general');
-      setTimeout(() => document.getElementById('inputPo')?.focus(), 100);
+    // ==================== GVIZ SNAPSHOT LOADER ====================
+    function fetchSheetGviz(sheetName, fallbackNames = []) {
+      const candidates = [sheetName, ...fallbackNames];
+      const tryFetch = (idx) => new Promise((resolve, reject) => {
+        const targetSheet = candidates[idx];
+        const cbName = '__gvizCb_' + Math.random().toString(36).slice(2);
+        const script = document.createElement('script');
+        const timeout = setTimeout(() => {
+          cleanup();
+          if (idx + 1 < candidates.length) resolve(tryFetch(idx + 1));
+          else reject(new Error('Timeout membaca ' + targetSheet));
+        }, 30000);
+
+        function cleanup() {
+          clearTimeout(timeout);
+          delete window[cbName];
+          if (script.parentNode) script.parentNode.removeChild(script);
+        }
+
+        window[cbName] = function(res) {
+          cleanup();
+          if (!res || res.status === 'error' || !res.table || !Array.isArray(res.table.rows)) {
+            if (idx + 1 < candidates.length) resolve(tryFetch(idx + 1));
+            else reject(new Error('Sheet tidak ditemukan atau format tidak valid: ' + targetSheet));
+            return;
+          }
+          resolve(res.table.rows);
+        };
+
+        script.onerror = function() {
+          cleanup();
+          if (idx + 1 < candidates.length) resolve(tryFetch(idx + 1));
+          else reject(new Error('Gagal mengakses Google Spreadsheet. Pastikan akses Share: Anyone with the link (Viewer).'));
+        };
+
+        const encSheet = encodeURIComponent(targetSheet);
+        script.src = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:json;responseHandler:${cbName}&sheet=${encSheet}&_t=${Date.now()}`;
+        document.head.appendChild(script);
+      });
+      return tryFetch(0);
     }
 
-    function setSyncState(state, detailStr) {
+    function cellVal(row, idx) {
+      const c = row && row.c && row.c[idx];
+      if (!c) return '';
+      return c.f !== undefined && c.f !== null ? String(c.f).trim() : (c.v !== undefined && c.v !== null ? String(c.v).trim() : '');
+    }
+
+    function parseGvizDate(str) {
+      if (!str || str === '-' || str === '0') return '';
+      const m = str.match(/Date\((\d+),(\d+),(\d+)\)/);
+      if (m) {
+        const yyyy = m[1];
+        const mm = String(parseInt(m[2], 10) + 1).padStart(2, '0');
+        const dd = String(m[3]).padStart(2, '0');
+        return `${yyyy}-${mm}-${dd}`;
+      }
+      return str;
+    }
+
+    function normalizeGvizRows(rows, source) {
+      const todayStr = new Date().toISOString().slice(0, 10);
+      const isScm = source === 'SCM';
+      const out = [];
+
+      for (let i = 0; i < rows.length; i++) {
+        const r = rows[i];
+        const poNo = cellVal(r, 0);
+        const prNo = cellVal(r, 2);
+        const itemCode = isScm ? cellVal(r, 19) : cellVal(r, 18);
+        const desc = isScm ? cellVal(r, 20) : cellVal(r, 19);
+        if (!poNo && !prNo && !itemCode && !desc) continue;
+
+        const gs = cellVal(r, 5).toUpperCase();
+        const ps = (isScm ? cellVal(r, 17) : cellVal(r, 16)).toUpperCase();
+        const etaSite = parseGvizDate(isScm ? cellVal(r, 31) : cellVal(r, 30));
+        const ataSite = parseGvizDate(isScm ? cellVal(r, 32) : cellVal(r, 31));
+
+        let kpiStatus = 'On Track';
+        if (gs === 'CANCELLED' || ps === 'CANCELLED') kpiStatus = 'Cancelled';
+        else if (gs === 'COMPLETED' || ps === 'COMPLETED' || (ataSite && ataSite !== '-')) kpiStatus = 'Delivered';
+        else if (etaSite && /^\d{4}-\d{2}-\d{2}$/.test(etaSite) && etaSite < todayStr) kpiStatus = 'Delayed';
+
+        const progRaw = parseFloat(cellVal(r, 6).replace(/[^0-9.]/g, ''));
+        const progress = isNaN(progRaw) ? 0 : (progRaw <= 1 && cellVal(r, 6).indexOf('%') === -1 ? Math.round(progRaw * 100) : Math.round(progRaw));
+
+        out.push({
+          source,
+          poNo,
+          prNo,
+          department: cellVal(r, 4),
+          generalStatus: gs,
+          progress,
+          projectDesc: (isScm ? (cellVal(r, 11) || cellVal(r, 10)) : cellVal(r, 10)) || 'General / Unassigned',
+          supplier: isScm ? cellVal(r, 16) : cellVal(r, 15),
+          itemCode,
+          description: desc,
+          orderedQty: isScm ? cellVal(r, 21) : cellVal(r, 20),
+          uom: isScm ? cellVal(r, 24) : cellVal(r, 23),
+          dropPoint: isScm ? (cellVal(r, 25) || cellVal(r, 36)) : cellVal(r, 24),
+          etaSite,
+          ataSite,
+          remark1: isScm ? cellVal(r, 33) : cellVal(r, 32),
+          kpiStatus
+        });
+      }
+      return out;
+    }
+
+    async function syncSnapshot(manual) {
       const dot = document.getElementById('syncDot');
       const txt = document.getElementById('syncText');
       const icon = document.getElementById('syncIcon');
-      const banner = document.getElementById('lastSyncBanner');
-      const modeBadge = document.getElementById('syncPostModeBadge');
-      const errBanner = document.getElementById('syncErrorBanner');
-      const errDetail = document.getElementById('syncErrorDetail');
+      const info = document.getElementById('snapshotInfoText');
 
-      if (state === 'loading') {
-        dot.className = 'w-2 h-2 rounded-full bg-amber-500 animate-ping';
-        txt.textContent = 'Mengambil Snapshot...';
-        icon.classList.add('animate-spin');
-        if (modeBadge) {
-          modeBadge.textContent = 'Menarik Data Baru...';
-          modeBadge.className = 'text-amber-600 font-semibold';
-        }
-      } else if (state === 'online') {
-        dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
-        txt.textContent = `Snapshot: ${detailStr}`;
-        icon.classList.remove('animate-spin');
-        if (errBanner) errBanner.classList.add('hidden');
-        if (modeBadge) {
-          modeBadge.textContent = 'Terkunci & Berhenti Stabil';
-          modeBadge.className = 'text-emerald-600 font-semibold';
-        }
-        if (banner) {
-          banner.textContent = `Data terkunci pada Snapshot ${detailStr} WITA • Klik "Sync Ulang" untuk menarik update terbaru`;
-        }
-      } else {
-        dot.className = 'w-2 h-2 rounded-full bg-rose-500';
-        txt.textContent = 'Offline';
-        icon.classList.remove('animate-spin');
-        if (modeBadge) {
-          modeBadge.textContent = 'Terputus';
-          modeBadge.className = 'text-rose-600 font-semibold';
-        }
-        if (errBanner) errBanner.classList.remove('hidden');
-        if (errDetail) {
-          errDetail.textContent = (detailStr || 'Gagal membaca Spreadsheet') +
-            ' — Pastikan Google Spreadsheet sudah di-Share: Anyone with the link (Viewer).';
-        }
-      }
-    }
-
-    // =========================================================================
-    // PARSER & PEMBACA DATA LANGSUNG GOOGLE SPREADSHEET (GVIZ JSONP)
-    // =========================================================================
-    function parseGvizDate(cell) {
-      if (!cell) return '';
-      const raw = cell.v;
-      const fmt = cell.f || '';
-      if (raw === null || raw === undefined || raw === '') return '';
-      if (typeof raw === 'string') {
-        const dm = raw.match(/^Date\((\d+),(\d+),(\d+)/);
-        if (dm) {
-          const y = dm[1];
-          const m = String(Number(dm[2]) + 1).padStart(2, '0');
-          const d = String(Number(dm[3])).padStart(2, '0');
-          return `${y}-${m}-${d}`;
-        }
-        const s = raw.trim();
-        if (s === '-' || s === '0') return '';
-        return formatTextDate(s);
-      }
-      if (fmt) return formatTextDate(fmt.trim());
-      return String(raw);
-    }
-
-    function formatTextDate(s) {
-      const m = s.match(/^(\d{1,2})-([A-Za-z]{3})-(\d{2,4})$/);
-      if (m) {
-        const months = { jan:'01', feb:'02', mar:'03', apr:'04', may:'05', jun:'06', jul:'07', aug:'08', sep:'09', oct:'10', nov:'11', dec:'12' };
-        const mm = months[m[2].toLowerCase()];
-        if (mm) {
-          const dd = ('0' + m[1]).slice(-2);
-          const yyyy = m[3].length === 2 ? '20' + m[3] : m[3];
-          return `${yyyy}-${mm}-${dd}`;
-        }
-      }
-      return s;
-    }
-
-    function gvizStr(c) {
-      if (!c) return '';
-      const val = (c.f !== undefined && c.f !== null && c.f !== '') ? c.f : c.v;
-      if (val === null || val === undefined) return '';
-      return String(val).replace(/\s+/g, ' ').trim();
-    }
-
-    function gvizNum(c) {
-      if (!c || c.v === null || c.v === undefined || c.v === '') return 0;
-      const n = Number(c.v);
-      return isNaN(n) ? 0 : n;
-    }
-
-    function normalizeGvizRow(cells, rowNum, source, todayStr) {
-      if (!Array.isArray(cells)) return null;
-      const poNo = gvizStr(cells[0]);
-      const prNo = gvizStr(cells[2]);
-      const itemCode = source === 'SCM' ? gvizStr(cells[19]) : gvizStr(cells[18]);
-      const desc = source === 'SCM' ? gvizStr(cells[20]) : gvizStr(cells[19]);
-      if (!poNo && !prNo && !itemCode && !desc) return null;
-
-      let rawProg = cells[6] ? Number(cells[6].v) : 0;
-      if (isNaN(rawProg)) rawProg = 0;
-      const progress = rawProg <= 1 && rawProg > 0 ? Math.round(rawProg * 100) : Math.round(rawProg);
-
-      let item;
-      if (source === 'SCM') {
-        item = {
-          id: 'SCM-' + rowNum,
-          rowNum,
-          source: 'SCM',
-          poNo,
-          poNote: gvizStr(cells[1]),
-          prNo,
-          user: gvizStr(cells[3]),
-          department: gvizStr(cells[4]),
-          generalStatus: gvizStr(cells[5]).toUpperCase(),
-          progress,
-          prioritas: gvizStr(cells[7]),
-          projectCode: gvizStr(cells[8]),
-          mainProject: gvizStr(cells[9]),
-          projectDesc: gvizStr(cells[11]) || gvizStr(cells[10]),
-          allocation: gvizStr(cells[12]),
-          orderDate: parseGvizDate(cells[13]),
-          buyer: gvizStr(cells[15]),
-          supplier: gvizStr(cells[16]),
-          prontoStatus: gvizStr(cells[17]),
-          itemCode,
-          description: desc,
-          orderedQty: gvizNum(cells[21]),
-          backorderQty: gvizNum(cells[22]),
-          deliveredQty: gvizNum(cells[23]),
-          uom: gvizStr(cells[24]),
-          dropPoint: gvizStr(cells[25]) || gvizStr(cells[36]),
-          ataDp: parseGvizDate(cells[26]),
-          atdDp: parseGvizDate(cells[27]),
-          hubTransit: gvizStr(cells[28]),
-          ataHt: parseGvizDate(cells[29]),
-          atdHt: parseGvizDate(cells[30]),
-          etaSite: parseGvizDate(cells[31]),
-          ataSite: parseGvizDate(cells[32]),
-          remark1: gvizStr(cells[33]),
-          remark2: gvizStr(cells[34])
-        };
-      } else {
-        item = {
-          id: 'MMS-' + rowNum,
-          rowNum,
-          source: 'MMS',
-          poNo,
-          poNote: gvizStr(cells[1]),
-          prNo,
-          user: gvizStr(cells[3]),
-          department: gvizStr(cells[4]),
-          generalStatus: gvizStr(cells[5]).toUpperCase(),
-          progress,
-          prioritas: gvizStr(cells[7]),
-          projectCode: gvizStr(cells[8]),
-          mainProject: gvizStr(cells[9]),
-          projectDesc: gvizStr(cells[10]),
-          allocation: gvizStr(cells[11]),
-          orderDate: parseGvizDate(cells[12]),
-          buyer: gvizStr(cells[14]),
-          supplier: gvizStr(cells[15]),
-          prontoStatus: gvizStr(cells[16]),
-          itemCode,
-          description: desc,
-          orderedQty: gvizNum(cells[20]),
-          backorderQty: gvizNum(cells[21]),
-          deliveredQty: gvizNum(cells[22]),
-          uom: gvizStr(cells[23]),
-          dropPoint: gvizStr(cells[24]),
-          ataDp: parseGvizDate(cells[25]),
-          atdDp: parseGvizDate(cells[26]),
-          hubTransit: gvizStr(cells[27]),
-          ataHt: parseGvizDate(cells[28]),
-          atdHt: parseGvizDate(cells[29]),
-          etaSite: parseGvizDate(cells[30]),
-          ataSite: parseGvizDate(cells[31]),
-          remark1: gvizStr(cells[32]),
-          remark2: gvizStr(cells[33])
-        };
-      }
-
-      const gs = item.generalStatus;
-      const ps = item.prontoStatus.toUpperCase();
-      if (gs === 'CANCELLED' || ps === 'CANCELLED') {
-        item.kpiStatus = 'Cancelled';
-      } else if (gs === 'COMPLETED' || ps === 'COMPLETED' || (item.ataSite && item.ataSite !== '-')) {
-        item.kpiStatus = 'Delivered';
-      } else if (item.etaSite && /^\d{4}-\d{2}-\d{2}$/.test(item.etaSite) && item.etaSite < todayStr) {
-        item.kpiStatus = 'Delayed';
-      } else {
-        item.kpiStatus = 'On Track';
-      }
-      return item;
-    }
-
-    function unpackCompactItems(rows, fields, source) {
-      if (!Array.isArray(rows) || !Array.isArray(fields)) return [];
-      return rows.map(r => {
-        const obj = { source };
-        for (let i = 0; i < fields.length; i++) {
-          obj[fields[i]] = r[i] !== undefined ? r[i] : '';
-        }
-        return obj;
-      });
-    }
-
-    function callAppsScriptJsonp(params, timeoutMs) {
-      return new Promise((resolve, reject) => {
-        if (!APPS_SCRIPT_URL || !APPS_SCRIPT_URL.startsWith('http')) {
-          return reject(new Error('APPS_SCRIPT_URL belum diatur'));
-        }
-        const cbName = 'mmsAsCb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
-        const script = document.createElement('script');
-        script.async = true;
-        let settled = false;
-
-        const timer = setTimeout(() => {
-          if (settled) return;
-          settled = true;
-          cleanup();
-          reject(new Error('Timeout Apps Script'));
-        }, timeoutMs || 25000);
-
-        function cleanup() {
-          clearTimeout(timer);
-          try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
-          if (script.parentNode) script.parentNode.removeChild(script);
-        }
-
-        window[cbName] = function(data) {
-          if (settled) return;
-          settled = true;
-          cleanup();
-          if (!data || data.ok === false) {
-            reject(new Error((data && data.error) ? data.error : 'Apps Script mengembalikan error'));
-          } else {
-            resolve(data);
-          }
-        };
-
-        script.onerror = function() {
-          if (settled) return;
-          settled = true;
-          cleanup();
-          reject(new Error('Gagal memuat Apps Script /exec'));
-        };
-
-        const qs = new URLSearchParams({
-          ...params,
-          callback: cbName,
-          _cb: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`
-        });
-        script.src = `${APPS_SCRIPT_URL}?${qs.toString()}`;
-        document.head.appendChild(script);
-      });
-    }
-
-    async function fetchSheetViaAppsScript(source) {
-      const targetSrc = String(source || 'MMS').toUpperCase();
-      let offset = 0;
-      const limit = 1200;
-      let hasMore = true;
-      const allItems = [];
-      const activeItems = [];
-      let onTrack = 0, delayed = 0, delivered = 0, cancelled = 0;
-
-      while (hasMore) {
-        const res = await callAppsScriptJsonp({
-          action: 'getSheetChunk',
-          source: targetSrc,
-          includeCompleted: 'true',
-          offset: String(offset),
-          limit: String(limit),
-          nocache: 'true'
-        }, 30000);
-
-        const items = unpackCompactItems(res.items || [], res.fields || [], targetSrc);
-        for (let i = 0; i < items.length; i++) {
-          const it = items[i];
-          allItems.push(it);
-          if (it.kpiStatus === 'Cancelled') {
-            cancelled++;
-          } else if (it.kpiStatus === 'Delivered') {
-            delivered++;
-          } else {
-            activeItems.push(it);
-            if (it.kpiStatus === 'Delayed') delayed++;
-            else onTrack++;
-          }
-        }
-
-        if (res.hasMore && typeof res.nextOffset === 'number' && res.nextOffset > offset) {
-          offset = res.nextOffset;
-        } else {
-          hasMore = false;
-        }
-      }
-
-      return {
-        allItems,
-        activeItems,
-        stats: { total: allItems.length, active: activeItems.length, onTrack, delayed, delivered, cancelled }
-      };
-    }
-
-    function fetchSheetViaGviz(source) {
-      return new Promise((resolve, reject) => {
-        const targetSrc = String(source || 'MMS').toUpperCase();
-        const sheetName = SHEET_NAMES[targetSrc] || SHEET_NAMES.MMS;
-        const handlerName = 'mmsGvizCb_' + targetSrc + '_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
-        const script = document.createElement('script');
-        script.async = true;
-        let settled = false;
-
-        const timer = setTimeout(() => {
-          if (settled) return;
-          settled = true;
-          cleanup();
-          reject(new Error(`Timeout membaca tab "${sheetName}"`));
-        }, 35000);
-
-        function cleanup() {
-          clearTimeout(timer);
-          try { delete window[handlerName]; } catch (e) { window[handlerName] = undefined; }
-          if (script.parentNode) script.parentNode.removeChild(script);
-        }
-
-        window[handlerName] = function(resp) {
-          if (settled) return;
-          settled = true;
-          cleanup();
-          if (!resp || resp.status === 'error') {
-            const msg = (resp && resp.errors && resp.errors[0])
-              ? (resp.errors[0].detailed_message || resp.errors[0].message)
-              : 'Akses ditolak / Tab tidak ditemukan';
-            reject(new Error(msg));
-            return;
-          }
-          const rows = (resp.table && resp.table.rows) ? resp.table.rows : [];
-          const todayStr = new Date().toISOString().slice(0, 10);
-          const allItems = [];
-          const activeItems = [];
-          let onTrack = 0, delayed = 0, delivered = 0, cancelled = 0;
-
-          for (let i = 0; i < rows.length; i++) {
-            const item = normalizeGvizRow(rows[i].c, i + 2, targetSrc, todayStr);
-            if (!item) continue;
-            allItems.push(item);
-            if (item.kpiStatus === 'Cancelled') {
-              cancelled++;
-            } else if (item.kpiStatus === 'Delivered') {
-              delivered++;
-            } else {
-              activeItems.push(item);
-              if (item.kpiStatus === 'Delayed') delayed++;
-              else onTrack++;
-            }
-          }
-
-          resolve({
-            allItems,
-            activeItems,
-            stats: { total: allItems.length, active: activeItems.length, onTrack, delayed, delivered, cancelled }
-          });
-        };
-
-        script.onerror = function() {
-          if (settled) return;
-          settled = true;
-          cleanup();
-          reject(new Error('Gagal terhubung ke Google Sheets (cek Share: Anyone with the link)'));
-        };
-
-        const tqx = encodeURIComponent(`out:json;responseHandler:${handlerName}`);
-        const encodedSheet = encodeURIComponent(sheetName);
-        const cacheBuster = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
-        script.src = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=${tqx}&sheet=${encodedSheet}&headers=1&cb=${cacheBuster}`;
-        document.head.appendChild(script);
-      });
-    }
-
-    async function fetchInitAll(silent) {
-      if (isSyncInProgress) return;
-      isSyncInProgress = true;
-      setSyncState('loading');
+      dot.className = 'w-2 h-2 rounded-full bg-amber-500 animate-ping shrink-0';
+      txt.textContent = 'Syncing...';
+      icon.classList.add('animate-spin');
 
       try {
-        let mmsRes, scmRes;
-        if (APPS_SCRIPT_URL && APPS_SCRIPT_URL.includes('/exec')) {
-          try {
-            [mmsRes, scmRes] = await Promise.all([
-              fetchSheetViaAppsScript('MMS'),
-              fetchSheetViaAppsScript('SCM')
-            ]);
-          } catch (asErr) {
-            [mmsRes, scmRes] = await Promise.all([
-              fetchSheetViaGviz('MMS'),
-              fetchSheetViaGviz('SCM')
-            ]);
-          }
-        } else {
-          // Jalur langsung Google Sheets Visualization API (< 1.5 detik)
-          [mmsRes, scmRes] = await Promise.all([
-            fetchSheetViaGviz('MMS'),
-            fetchSheetViaGviz('SCM')
-          ]);
-        }
+        const [mmsRaw, scmRaw] = await Promise.all([
+          fetchSheetGviz(SHEET_MMS_NAME, ['Pronto MMS 2024 - 2026']),
+          fetchSheetGviz(SHEET_SCM_NAME, ['Pronto SCM 2023 - 2026', 'Pronto SCM'])
+        ]);
+        mmsItems = normalizeGvizRows(mmsRaw, 'MMS');
+        scmItems = normalizeGvizRows(scmRaw, 'SCM');
+        lastSnapshotLabel = formatNowLabel();
 
-        mmsItems = mmsRes.activeItems;
-        scmItems = scmRes.activeItems;
-        allHistoryMmsItems = mmsRes.allItems;
-        allHistoryScmItems = scmRes.allItems;
-        isInitialSyncDone = true;
+        updateKpiCards();
+        populateDeptDropdown();
+        populateItemUomDropdown();
+        if (currentTab === 'mms' || currentTab === 'scm') applyTableFilters();
+        if (currentTab === 'projects') renderProjectDirectory();
+        if (currentTab === 'items') renderItemCatalog();
 
-        const stats = {
-          all: {
-            total: mmsRes.stats.total + scmRes.stats.total,
-            active: mmsRes.stats.active + scmRes.stats.active,
-            onTrack: mmsRes.stats.onTrack + scmRes.stats.onTrack,
-            delayed: mmsRes.stats.delayed + scmRes.stats.delayed,
-            delivered: mmsRes.stats.delivered + scmRes.stats.delivered,
-            cancelled: mmsRes.stats.cancelled + scmRes.stats.cancelled
-          },
-          mms: mmsRes.stats,
-          scm: scmRes.stats
-        };
-
-        const snapshotTimestamp = formatSnapshotDateTime(new Date());
-        lastSyncPostTimestamp = snapshotTimestamp;
-
-        applyBootstrap({ stats, updatedAt: snapshotTimestamp }, false);
-
-        try {
-          localStorage.setItem(CACHE_KEYS.BOOTSTRAP, JSON.stringify({ stats, updatedAt: snapshotTimestamp }));
-          localStorage.setItem(CACHE_KEYS.MMS, JSON.stringify(mmsItems));
-          localStorage.setItem(CACHE_KEYS.SCM, JSON.stringify(scmItems));
-          localStorage.setItem(CACHE_KEYS.LAST_POST, snapshotTimestamp);
-        } catch (e) {}
-
-        if (currentTab === 'mms' || currentTab === 'scm') {
-          const inc = document.getElementById('toggleCompleted')?.checked || false;
-          currentTableItems = currentTab === 'scm'
-            ? (inc ? allHistoryScmItems : scmItems)
-            : (inc ? allHistoryMmsItems : mmsItems);
-          populateDropdownFilters();
-          applyTableFilters();
-        } else if (currentTab === 'projects') {
-          if (selectedProjectName) openProjectDetail(selectedProjectName);
-          else renderProjectDirectory();
-        }
-
-        setSyncState('online', snapshotTimestamp);
-        if (!silent) {
-          showToast(`Snapshot [${snapshotTimestamp}] berhasil dimuat • ${(mmsItems.length + scmItems.length).toLocaleString('id-ID')} item aktif`);
-        }
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500 shrink-0';
+        txt.textContent = lastSnapshotLabel;
+        icon.classList.remove('animate-spin');
+        info.textContent = `Snapshot dikunci: ${lastSnapshotLabel} (Berhenti Stabil)`;
+        if (manual) showToast(`Sync Snapshot selesai (${(mmsItems.length + scmItems.length).toLocaleString('id-ID')} baris dimuat).`);
       } catch (err) {
-        setSyncState('error', err.message);
-        if (!silent) showToast('Sync Snapshot gagal: ' + err.message);
-      } finally {
-        isSyncInProgress = false;
+        dot.className = 'w-2 h-2 rounded-full bg-rose-500 shrink-0';
+        txt.textContent = 'Offline';
+        icon.classList.remove('animate-spin');
+        info.textContent = 'Gagal terhubung ke Google Spreadsheet';
+        showToast(err.message || 'Gagal melakukan Sync Snapshot.');
       }
     }
 
-    function applyBootstrap(res, fromCache) {
-      if (res && res.stats) {
-        const all = res.stats.all || {};
-        document.getElementById('kpiActive').textContent = Number(all.active || 0).toLocaleString('id-ID');
-        document.getElementById('kpiOnTrack').textContent = Number(all.onTrack || 0).toLocaleString('id-ID');
-        document.getElementById('kpiDelayed').textContent = Number(all.delayed || 0).toLocaleString('id-ID');
-        document.getElementById('kpiDelivered').textContent = Number(all.delivered || 0).toLocaleString('id-ID');
-        if (res.stats.mms) document.getElementById('cardMmsCount').textContent = `${Number(res.stats.mms.active || 0).toLocaleString('id-ID')} aktif`;
-        if (res.stats.scm) document.getElementById('cardScmCount').textContent = `${Number(res.stats.scm.active || 0).toLocaleString('id-ID')} aktif`;
+    function updateKpiCards() {
+      const all = mmsItems.concat(scmItems);
+      let active = 0, onTrack = 0, delayed = 0, delivered = 0;
+      for (const it of all) {
+        if (it.kpiStatus === 'Delivered') delivered++;
+        else if (it.kpiStatus === 'Delayed') { delayed++; active++; }
+        else if (it.kpiStatus === 'On Track') { onTrack++; active++; }
       }
-      if (fromCache) {
-        const prevPost = res.updatedAt || 'Sebelumnya';
-        document.getElementById('lastSyncBanner').textContent = `Menampilkan Snapshot [${prevPost}] sembari memperbarui...`;
-      }
+      document.getElementById('kpiActive').textContent = active.toLocaleString('id-ID');
+      document.getElementById('kpiOnTrack').textContent = onTrack.toLocaleString('id-ID');
+      document.getElementById('kpiDelayed').textContent = delayed.toLocaleString('id-ID');
+      document.getElementById('kpiDelivered').textContent = delivered.toLocaleString('id-ID');
     }
 
-    async function triggerManualSyncPost() {
-      isSyncInProgress = false;
-      await fetchInitAll(false);
-    }
-
-    async function forceRefresh() {
-      await triggerManualSyncPost();
-    }
-
-    // =========================================================================
-    // NAVIGASI TAB
-    // =========================================================================
+    // ==================== NAVIGATION ====================
     function switchTab(tab) {
       currentTab = tab;
-      ['general', 'mms', 'scm', 'projects'].forEach(t => {
-        const nav = document.getElementById('nav-' + t);
-        const mnav = document.getElementById('mnav-' + t);
-        if (nav) {
-          if (t === tab) {
-            nav.classList.add('tab-active', 'font-semibold');
-            nav.classList.remove('text-stone-600', 'dark:text-stone-300', 'font-medium');
-          } else {
-            nav.classList.remove('tab-active', 'font-semibold');
-            nav.classList.add('text-stone-600', 'dark:text-stone-300', 'font-medium');
-          }
-        }
-        if (mnav) {
-          if (t === tab) {
-            mnav.className = 'px-2.5 py-1.5 rounded-lg font-semibold text-mms-copper bg-mms-sand';
-          } else {
-            mnav.className = 'px-2.5 py-1.5 rounded-lg font-medium text-stone-600 dark:text-stone-300';
-          }
-        }
+
+      // Update main top nav highlight
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const target = btn.getAttribute('data-tab');
+        const isActive = (target === 'tracking' && (tab === 'general' || tab === 'mms' || tab === 'scm')) || (target === tab);
+        btn.classList.toggle('active-tab', isActive);
       });
 
-      document.getElementById('view-general').classList.toggle('hidden', tab !== 'general');
-      document.getElementById('view-table').classList.toggle('hidden', tab !== 'mms' && tab !== 'scm');
+      // Show/Hide main sections
+      const isExp = tab === 'general' || tab === 'mms' || tab === 'scm';
+      document.getElementById('view-expediting').classList.toggle('hidden', !isExp);
       document.getElementById('view-projects').classList.toggle('hidden', tab !== 'projects');
+      document.getElementById('view-items').classList.toggle('hidden', tab !== 'items');
 
-      if (tab === 'mms' || tab === 'scm') {
-        const isScm = tab === 'scm';
-        document.getElementById('tableServerBadge').textContent = isScm ? 'SERVER SCM' : 'SERVER MMS';
-        document.getElementById('tableTitle').textContent = isScm ? 'SCM Expediting Tracking' : 'MMS Expediting Tracking';
-        document.getElementById('tableSubtitle').textContent = isScm
-          ? 'Menampilkan data dari Pronto SCM 2023-2026'
-          : 'Menampilkan data dari Pronto MMS 2024-2026';
-        const inc = document.getElementById('toggleCompleted').checked;
-        loadSheetTable(isScm ? 'SCM' : 'MMS', inc);
+      // Smooth collapsible hero search bar
+      const searchWrap = document.getElementById('trackingHeroSearchWrap');
+      if (tab === 'general') {
+        searchWrap.classList.remove('max-h-0', 'opacity-0', 'mt-0', 'pointer-events-none');
+        searchWrap.classList.add('max-h-[260px]', 'opacity-100', 'mt-5');
+      } else {
+        searchWrap.classList.remove('max-h-[260px]', 'opacity-100', 'mt-5');
+        searchWrap.classList.add('max-h-0', 'opacity-0', 'mt-0', 'pointer-events-none');
+      }
+
+      if (isExp) {
+        ['general', 'mms', 'scm'].forEach(st => {
+          const btn = document.getElementById('subtab-' + st);
+          if (!btn) return;
+          btn.classList.toggle('subtab-active', st === tab);
+          btn.classList.toggle('bg-white', st !== tab);
+          btn.classList.toggle('dark:bg-[#1B1815]', st !== tab);
+          btn.classList.toggle('text-stone-700', st !== tab);
+          btn.classList.toggle('dark:text-stone-300', st !== tab);
+        });
+
+        document.getElementById('subview-general').classList.toggle('hidden', tab !== 'general');
+        document.getElementById('subview-table').classList.toggle('hidden', tab === 'general');
+
+        if (tab === 'mms' || tab === 'scm') {
+          currentPage = 1;
+          populateDeptDropdown();
+          applyTableFilters();
+        }
       } else if (tab === 'projects') {
-        closeProjectDetail();
+        backToProjectDir();
         renderProjectDirectory();
+      } else if (tab === 'items') {
+        populateItemUomDropdown();
+        renderItemCatalog();
       }
     }
 
-    // =========================================================================
-    // BADGE & ESCAPE HELPER
-    // =========================================================================
-    function renderKpiBadge(kpi) {
-      if (kpi === 'Delivered') {
-        return `<span class="px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-700 dark:bg-sky-950 dark:text-sky-300 font-semibold text-[11px]">Delivered</span>`;
-      }
-      if (kpi === 'Delayed') {
-        return `<span class="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300 font-semibold text-[11px]">Delayed</span>`;
-      }
-      if (kpi === 'Cancelled') {
-        return `<span class="px-2.5 py-0.5 rounded-full bg-stone-200 text-stone-700 dark:bg-stone-800 dark:text-stone-300 font-semibold text-[11px]">Cancelled</span>`;
-      }
-      return `<span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300 font-semibold text-[11px]">On Track</span>`;
+    // ==================== BADGE & CELL RENDERING ====================
+    function renderKpiBadge(status) {
+      const s = String(status || 'On Track');
+      let cls = 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300';
+      if (s === 'Delayed') cls = 'bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300';
+      else if (s === 'Delivered') cls = 'bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300';
+      else if (s === 'Cancelled') cls = 'bg-stone-200 text-stone-700 dark:bg-stone-800 dark:text-stone-300';
+      return `<span class="inline-flex items-center whitespace-nowrap px-2.5 py-1 rounded-full text-[10px] font-bold ${cls}">${s}</span>`;
     }
 
-    function escHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
-    // =========================================================================
-    // PENCARIAN GENERAL TRACKING (HERO SEARCH)
-    // =========================================================================
-    async function handleGeneralSearch(e) {
-      if (e) e.preventDefault();
-      const pr = document.getElementById('inputPr').value.trim();
-      const po = document.getElementById('inputPo').value.trim();
-      if (!pr && !po) {
-        showToast('Masukkan Nomor PR atau Nomor PO terlebih dahulu');
-        return;
-      }
+    function renderDynamicTable(theadId, tbodyId, items, ctx) {
+      const cols = getVisibleCols(ctx);
+      const thead = document.getElementById(theadId);
+      const tbody = document.getElementById(tbodyId);
+      if (!thead || !tbody) return;
 
-      const section = document.getElementById('generalSearchResultSection');
-      const tbody = document.getElementById('generalSearchBody');
-      section.classList.remove('hidden');
+      thead.innerHTML = '<tr>' + cols.map(k => {
+        const def = ALL_COLUMNS.find(c => c.key === k) || { label: k };
+        return `<th class="py-3 px-3 whitespace-nowrap">${escapeHtml(def.label)}</th>`;
+      }).join('') + '</tr>';
 
-      if (!isInitialSyncDone && (!mmsItems.length && !scmItems.length)) {
-        tbody.innerHTML = `<tr><td colspan="16" class="py-10 text-center text-stone-500 font-medium">Menarik data terbaru dari Spreadsheet...</td></tr>`;
-        await fetchInitAll(true);
-      }
-
-      const fullPool = [
-        ...(allHistoryMmsItems || mmsItems),
-        ...(allHistoryScmItems || scmItems)
-      ];
-      const matched = fullPool.filter(it => {
-        const matchPr = !pr || String(it.prNo || '').toLowerCase().includes(pr.toLowerCase());
-        const matchPo = !po || String(it.poNo || '').toLowerCase().includes(po.toLowerCase());
-        return matchPr && matchPo;
-      });
-      generalSearchResults = matched;
-      renderGeneralSearchResult(pr, po, matched);
-    }
-
-    function renderGeneralSearchResult(pr, po, items) {
-      const labelParts = [];
-      if (pr) labelParts.push(`PR: "${pr}"`);
-      if (po) labelParts.push(`PO: "${po}"`);
-      document.getElementById('generalSearchTitle').textContent = `Hasil Pelacakan (${labelParts.join(' • ')})`;
-      document.getElementById('generalSearchSubtitle').textContent = `${items.length.toLocaleString('id-ID')} item ditemukan (Aktif & Riwayat)`;
-
-      const tbody = document.getElementById('generalSearchBody');
-      if (items.length === 0) {
-        tbody.innerHTML = `
-          <tr>
-            <td colspan="16" class="py-12 px-4 text-center">
-              <div class="font-display font-bold text-rose-600 text-sm">Nomor PO/PR tersebut belum terdaftar</div>
-              <div class="text-xs text-stone-500 mt-1">Tidak ditemukan pada database aktif maupun riwayat MMS &amp; SCM.</div>
-            </td>
-          </tr>`;
+      if (!items.length) {
+        tbody.innerHTML = `<tr><td colspan="${cols.length}" class="py-10 text-center text-stone-400">Tidak ada data yang ditampilkan.</td></tr>`;
         return;
       }
 
       tbody.innerHTML = items.map(it => {
-        const remarks = [it.remark1, it.remark2].filter(Boolean).join(' | ') || '-';
-        const dpDates = [it.ataDp, it.atdDp].filter(Boolean).join(' / ') || '-';
-        return `
-          <tr class="hover:bg-mms-sand/40 dark:hover:bg-stone-800/40">
-            <td class="py-3 px-3 font-bold text-mms-copper">${escHtml(it.source)}</td>
-            <td class="py-3 px-3 font-semibold text-stone-900 dark:text-white">${escHtml(it.poNo || '-')}</td>
-            <td class="py-3 px-3">${escHtml(it.prNo || '-')}</td>
-            <td class="py-3 px-3 font-medium">${escHtml(it.generalStatus || '-')}</td>
-            <td class="py-3 px-3">${it.progress || 0}%</td>
-            <td class="py-3 px-3">${renderKpiBadge(it.kpiStatus)}</td>
-            <td class="py-3 px-3 font-mono text-[11px]">${escHtml(it.itemCode || '-')}</td>
-            <td class="py-3 px-3">${escHtml(it.description || '-')}</td>
-            <td class="py-3 px-3 whitespace-nowrap">${it.orderedQty} / ${it.deliveredQty} ${escHtml(it.uom)}</td>
-            <td class="py-3 px-3">${escHtml(it.supplier || '-')}</td>
-            <td class="py-3 px-3">${escHtml(it.dropPoint || '-')}</td>
-            <td class="py-3 px-3 whitespace-nowrap">${escHtml(dpDates)}</td>
-            <td class="py-3 px-3">${escHtml(it.hubTransit || '-')}</td>
-            <td class="py-3 px-3 whitespace-nowrap font-medium">${escHtml(it.etaSite || '-')}</td>
-            <td class="py-3 px-3 whitespace-nowrap font-semibold text-emerald-600">${escHtml(it.ataSite || '-')}</td>
-            <td class="py-3 px-3 text-stone-500">${escHtml(remarks)}</td>
-          </tr>`;
+        return '<tr class="hover:bg-stone-50/80 dark:hover:bg-stone-800/40 transition">' + cols.map(k => {
+          if (k === 'kpiStatus') return `<td class="py-2.5 px-3 whitespace-nowrap">${renderKpiBadge(it[k])}</td>`;
+          if (k === 'source') return `<td class="py-2.5 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded bg-stone-100 dark:bg-stone-800 text-[10px] font-bold">${escapeHtml(it.source)}</span></td>`;
+          if (k === 'description' || k === 'projectDesc') return `<td class="py-2.5 px-3 min-w-[200px] max-w-[300px] truncate" title="${escapeHtml(it[k])}">${escapeHtml(it[k] || '-')}</td>`;
+          return `<td class="py-2.5 px-3 whitespace-nowrap">${escapeHtml(it[k] || '-')}</td>`;
+        }).join('') + '</tr>';
       }).join('');
     }
 
-    function closeGeneralSearch() {
-      document.getElementById('generalSearchResultSection').classList.add('hidden');
-    }
-
-    function exportGeneralResults(type) {
-      if (!generalSearchResults.length) return showToast('Tidak ada data hasil pencarian untuk di-export');
-      exportItems(generalSearchResults, 'Hasil_Pelacakan_MMS_SCM', type);
-    }
-
-    // =========================================================================
-    // TABEL MMS & SCM TRACKING
-    // =========================================================================
-    async function loadSheetTable(source, includeCompleted) {
-      const tbody = document.getElementById('mainTableBody');
-      renderMainTableHeaders();
-
-      if (!isInitialSyncDone && (!mmsItems.length && !scmItems.length)) {
-        tbody.innerHTML = `<tr><td colspan="${activeTableColumns.length}" class="py-12 text-center text-stone-400">Memuat data ${source} dari Google Spreadsheet...</td></tr>`;
-        await fetchInitAll(true);
+    // ==================== GENERAL SEARCH ====================
+    function handleGeneralSearch(e) {
+      e.preventDefault();
+      const pr = (document.getElementById('generalPrInput').value || '').trim().toLowerCase();
+      const po = (document.getElementById('generalPoInput').value || '').trim().toLowerCase();
+      if (!pr && !po) {
+        showToast('Masukkan Nomor PR atau Nomor PO terlebih dahulu.');
+        return;
       }
+      if (currentTab !== 'general') switchTab('general');
 
-      if (includeCompleted) {
-        currentTableItems = source === 'SCM' ? (allHistoryScmItems || scmItems) : (allHistoryMmsItems || mmsItems);
-      } else {
-        currentTableItems = source === 'SCM' ? scmItems : mmsItems;
-      }
-      populateDropdownFilters();
-      applyTableFilters();
-    }
-
-    function handleToggleCompleted(checked) {
-      const src = currentTab === 'scm' ? 'SCM' : 'MMS';
-      loadSheetTable(src, checked);
-    }
-
-    function populateDropdownFilters() {
-      const gsSet = new Set();
-      const deptSet = new Set();
-      currentTableItems.forEach(it => {
-        if (it.generalStatus) gsSet.add(it.generalStatus);
-        if (it.department) deptSet.add(it.department);
+      const all = mmsItems.concat(scmItems);
+      generalSearchResults = all.filter(it => {
+        if (pr && String(it.prNo || '').toLowerCase().indexOf(pr) === -1) return false;
+        if (po && String(it.poNo || '').toLowerCase().indexOf(po) === -1) return false;
+        return true;
       });
 
-      const gsSel = document.getElementById('filterGeneralStatus');
-      const prevGs = gsSel.value;
-      gsSel.innerHTML = `<option value="">Semua General Status</option>` +
-        Array.from(gsSet).sort().map(s => `<option value="${escHtml(s)}">${escHtml(s)}</option>`).join('');
-      gsSel.value = prevGs;
+      document.getElementById('generalResultBox').classList.remove('hidden');
+      document.getElementById('generalResultCount').textContent = `${generalSearchResults.length.toLocaleString('id-ID')} item ditemukan`;
+      renderDynamicTable('generalThead', 'generalTbody', generalSearchResults.slice(0, 200), 'general');
+    }
 
-      const deptSel = document.getElementById('filterDepartment');
-      const prevDept = deptSel.value;
-      deptSel.innerHTML = `<option value="">Semua Department</option>` +
-        Array.from(deptSet).sort().map(d => `<option value="${escHtml(d)}">${escHtml(d)}</option>`).join('');
-      deptSel.value = prevDept;
+    function closeGeneralSearch() {
+      document.getElementById('generalResultBox').classList.add('hidden');
+    }
+
+    // ==================== MMS & SCM TABLE ====================
+    function populateDeptDropdown() {
+      const sel = document.getElementById('tableDeptFilter');
+      if (!sel) return;
+      const src = currentTab === 'scm' ? scmItems : mmsItems;
+      const depts = [...new Set(src.map(it => it.department).filter(Boolean))].sort();
+      sel.innerHTML = '<option value="ALL">Semua Dept</option>' + depts.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('');
     }
 
     function applyTableFilters() {
-      const q = (document.getElementById('tableSearchInput')?.value || '').trim().toLowerCase();
-      const kpi = document.getElementById('filterKpi')?.value || '';
-      const gs = document.getElementById('filterGeneralStatus')?.value || '';
-      const dept = document.getElementById('filterDepartment')?.value || '';
+      const q = (document.getElementById('tableSearchInput').value || '').trim().toLowerCase();
+      const kpi = document.getElementById('tableKpiFilter').value;
+      const dept = document.getElementById('tableDeptFilter').value;
+      const showDone = document.getElementById('toggleCompleted').checked;
+      const sourceArr = currentTab === 'scm' ? scmItems : mmsItems;
 
-      filteredTableItems = currentTableItems.filter(it => {
-        if (kpi && it.kpiStatus !== kpi) return false;
-        if (gs && it.generalStatus !== gs) return false;
-        if (dept && it.department !== dept) return false;
+      filteredTableItems = sourceArr.filter(it => {
+        if (!showDone && (it.kpiStatus === 'Delivered' || it.kpiStatus === 'Cancelled')) return false;
+        if (kpi !== 'ALL' && it.kpiStatus !== kpi) return false;
+        if (dept !== 'ALL' && it.department !== dept) return false;
         if (q) {
-          const hay = `${it.poNo} ${it.prNo} ${it.itemCode} ${it.description} ${it.supplier} ${it.projectDesc} ${it.user}`.toLowerCase();
-          if (!hay.includes(q)) return false;
+          const hay = `${it.poNo} ${it.prNo} ${it.itemCode} ${it.description} ${it.supplier} ${it.projectDesc}`.toLowerCase();
+          if (hay.indexOf(q) === -1) return false;
         }
         return true;
       });
 
-      currentPage = 1;
-      renderMainTableBody();
-    }
-
-    function renderMainTableHeaders() {
-      const thead = document.getElementById('mainTableHead');
-      thead.innerHTML = `<tr>${activeTableColumns.map(c => `<th class="py-3 px-3 whitespace-nowrap">${escHtml(c.label)}</th>`).join('')}</tr>`;
-    }
-
-    function renderMainTableBody() {
-      const tbody = document.getElementById('mainTableBody');
-      const total = filteredTableItems.length;
-      const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+      const totalPages = Math.max(1, Math.ceil(filteredTableItems.length / PAGE_SIZE));
       if (currentPage > totalPages) currentPage = totalPages;
-
       const start = (currentPage - 1) * PAGE_SIZE;
-      const pageItems = filteredTableItems.slice(start, start + PAGE_SIZE);
+      const slice = filteredTableItems.slice(start, start + PAGE_SIZE);
 
-      document.getElementById('tableCountInfo').textContent = `Menampilkan ${pageItems.length} dari ${total.toLocaleString('id-ID')} item`;
-      document.getElementById('tablePageInfo').textContent = `Hal ${currentPage} / ${totalPages}`;
-      document.getElementById('btnPrevPage').disabled = currentPage <= 1;
-      document.getElementById('btnNextPage').disabled = currentPage >= totalPages;
+      renderDynamicTable('mainThead', 'mainTbody', slice, currentTab);
+      document.getElementById('tableCountInfo').textContent = `Menampilkan ${slice.length} dari ${filteredTableItems.length.toLocaleString('id-ID')} data`;
+      document.getElementById('pageInfo').textContent = `${currentPage} / ${totalPages}`;
+    }
 
-      if (pageItems.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="${activeTableColumns.length}" class="py-12 text-center text-stone-400">Tidak ada item yang sesuai filter.</td></tr>`;
+    function changePage(delta) {
+      const totalPages = Math.max(1, Math.ceil(filteredTableItems.length / PAGE_SIZE));
+      currentPage = Math.min(totalPages, Math.max(1, currentPage + delta));
+      applyTableFilters();
+    }
+
+    // ==================== PROJECT PROCUREMENT ====================
+    function setProjectFilter(f) {
+      currentProjectFilter = f;
+      document.querySelectorAll('.pf-btn').forEach(b => {
+        const active = b.getAttribute('data-pf') === f;
+        b.classList.toggle('subtab-active', active);
+        b.classList.toggle('bg-white', !active);
+        b.classList.toggle('dark:bg-[#1B1815]', !active);
+      });
+      renderProjectDirectory();
+    }
+
+    function renderProjectDirectory() {
+      const map = new Map();
+      const all = mmsItems.concat(scmItems);
+      for (const it of all) {
+        const name = it.projectDesc || 'General / Unassigned';
+        if (!map.has(name)) {
+          map.set(name, { name, items: [], pos: new Set(), prs: new Set(), delivered: 0, delayed: 0, maxEta: '' });
+        }
+        const g = map.get(name);
+        g.items.push(it);
+        if (it.poNo) g.pos.add(it.poNo);
+        if (it.prNo) g.prs.add(it.prNo);
+        if (it.kpiStatus === 'Delivered') g.delivered++;
+        if (it.kpiStatus === 'Delayed') g.delayed++;
+        if (it.etaSite && it.etaSite > g.maxEta) g.maxEta = it.etaSite;
+      }
+
+      const q = (document.getElementById('projectSearchInput').value || '').trim().toLowerCase();
+      const sortBy = document.getElementById('projectSortSelect').value;
+
+      let list = [...map.values()].map(g => {
+        const pct = g.items.length ? Math.round((g.delivered / g.items.length) * 100) : 0;
+        let status = 'On Progress';
+        if (pct === 100) status = 'Completed';
+        else if (g.delayed > 0) status = 'Delayed';
+        return { ...g, pct, status };
+      });
+
+      if (currentProjectFilter !== 'ALL') list = list.filter(g => g.status === currentProjectFilter);
+      if (q) list = list.filter(g => g.name.toLowerCase().indexOf(q) !== -1);
+
+      if (sortBy === 'items') list.sort((a, b) => b.items.length - a.items.length);
+      else if (sortBy === 'progress') list.sort((a, b) => b.pct - a.pct);
+      else list.sort((a, b) => a.name.localeCompare(b.name));
+
+      const tbody = document.getElementById('projectDirTbody');
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="7" class="py-10 text-center text-stone-400">Tidak ada project ditemukan.</td></tr>';
         return;
       }
 
-      tbody.innerHTML = pageItems.map(it => {
-        const tds = activeTableColumns.map(col => {
-          switch (col.key) {
-            case 'poNo':
-              return `<td class="py-2.5 px-3 font-semibold text-stone-900 dark:text-white whitespace-nowrap">${escHtml(it.poNo || '-')}</td>`;
-            case 'kpiStatus':
-              return `<td class="py-2.5 px-3 whitespace-nowrap">${renderKpiBadge(it.kpiStatus)}</td>`;
-            case 'progress':
-              return `<td class="py-2.5 px-3 whitespace-nowrap">${it.progress || 0}%</td>`;
-            case 'qtySummary':
-              return `<td class="py-2.5 px-3 whitespace-nowrap">${it.orderedQty} / ${it.deliveredQty} ${escHtml(it.uom)}</td>`;
-            case 'dpDates':
-              return `<td class="py-2.5 px-3 whitespace-nowrap">${escHtml([it.ataDp, it.atdDp].filter(Boolean).join(' / ') || '-')}</td>`;
-            case 'remarks':
-              return `<td class="py-2.5 px-3 min-w-[160px] text-stone-500">${escHtml([it.remark1, it.remark2].filter(Boolean).join(' | ') || '-')}</td>`;
-            case 'description':
-              return `<td class="py-2.5 px-3 min-w-[220px]">${escHtml(it.description || '-')}</td>`;
-            default:
-              return `<td class="py-2.5 px-3">${escHtml(it[col.key] || '-')}</td>`;
-          }
-        }).join('');
-        return `<tr class="hover:bg-mms-sand/40 dark:hover:bg-stone-800/40">${tds}</tr>`;
+      tbody.innerHTML = list.slice(0, 100).map(g => {
+        const badgeCls = g.status === 'Completed'
+          ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300'
+          : g.status === 'Delayed'
+            ? 'bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300'
+            : 'bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300';
+        return `
+          <tr class="hover:bg-stone-50/80 dark:hover:bg-stone-800/40 transition">
+            <td class="py-3.5 px-4 font-bold text-stone-900 dark:text-white">${escapeHtml(g.name)}</td>
+            <td class="py-3.5 px-4 text-center font-semibold">${g.items.length.toLocaleString('id-ID')}</td>
+            <td class="py-3.5 px-4 text-center whitespace-nowrap text-stone-600 dark:text-stone-300">PO: ${g.pos.size} | PR: ${g.prs.size}</td>
+            <td class="py-3.5 px-4 min-w-[160px]">
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-xs w-9">${g.pct}%</span>
+                <div class="flex-1 h-2 rounded-full bg-stone-200 dark:bg-stone-800 overflow-hidden">
+                  <div class="h-full rounded-full ${g.pct === 100 ? 'bg-emerald-500' : 'bg-mms-copper'}" style="width:${g.pct}%"></div>
+                </div>
+              </div>
+            </td>
+            <td class="py-3.5 px-4 whitespace-nowrap text-stone-600 dark:text-stone-300">${escapeHtml(g.maxEta || '-')}</td>
+            <td class="py-3.5 px-4 whitespace-nowrap"><span class="inline-flex items-center whitespace-nowrap px-2.5 py-1 rounded-full text-[10px] font-bold ${badgeCls}">${g.status}</span></td>
+            <td class="py-3.5 px-4 text-center">
+              <button type="button" onclick="openProjectDetail('${encodeURIComponent(g.name)}')" class="p-1.5 rounded-lg border border-stone-200 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800 cursor-pointer">›</button>
+            </td>
+          </tr>`;
       }).join('');
     }
 
-    function changeTablePage(delta) {
-      currentPage += delta;
-      renderMainTableBody();
+    function openProjectDetail(encName) {
+      selectedProjectName = decodeURIComponent(encName);
+      const all = mmsItems.concat(scmItems);
+      currentProjectDetailItems = all.filter(it => (it.projectDesc || 'General / Unassigned') === selectedProjectName);
+      document.getElementById('projectDirWrap').classList.add('hidden');
+      document.getElementById('projectDetailWrap').classList.remove('hidden');
+      document.getElementById('projectDetailTitle').textContent = selectedProjectName;
+      document.getElementById('projectDetailMeta').textContent = `${currentProjectDetailItems.length} item`;
+      renderDynamicTable('projectDetailThead', 'projectDetailTbody', currentProjectDetailItems, 'projects');
     }
 
-    function exportCurrentTable(type) {
-      if (!filteredTableItems.length) return showToast('Tidak ada data untuk di-export');
-      const label = currentTab === 'scm' ? 'SCM_Tracking' : 'MMS_Tracking';
-      exportItems(filteredTableItems, label, type);
+    function backToProjectDir() {
+      selectedProjectName = null;
+      document.getElementById('projectDetailWrap').classList.add('hidden');
+      document.getElementById('projectDirWrap').classList.remove('hidden');
     }
 
-    // =========================================================================
-    // MODAL ATUR KOLOM
-    // =========================================================================
-    function openColumnModal() {
-      const list = document.getElementById('columnCheckboxList');
-      const activeKeys = new Set(activeTableColumns.map(c => c.key));
-      list.innerHTML = ALL_COLUMNS.map(c => `
-        <label class="flex items-center gap-2 p-2 rounded-lg hover:bg-mms-sand dark:hover:bg-stone-800 cursor-pointer">
-          <input type="checkbox" value="${c.key}" ${activeKeys.has(c.key) ? 'checked' : ''} class="col-opt rounded text-mms-copper" />
-          <span>${escHtml(c.label)}</span>
-        </label>
-      `).join('');
+    // ==================== ITEM CATALOG (UNIQUE LIST) ====================
+    let filteredCatalogItems = [];
+
+    function setItemSource(src) {
+      currentItemSource = src;
+      ['MMS', 'SCM'].forEach(s => {
+        const b = document.getElementById('itemSrc-' + s);
+        b.classList.toggle('subtab-active', s === src);
+        b.classList.toggle('bg-stone-50', s !== src);
+        b.classList.toggle('dark:bg-stone-900', s !== src);
+        b.classList.toggle('text-stone-700', s !== src);
+        b.classList.toggle('dark:text-stone-300', s !== src);
+      });
+      populateItemUomDropdown();
+      renderItemCatalog();
+    }
+
+    function populateItemUomDropdown() {
+      const sel = document.getElementById('itemUomFilter');
+      if (!sel) return;
+      const base = getUniqueItems(currentItemSource);
+      const uoms = [...new Set(base.map(i => i.uom).filter(u => u && u !== '-'))].sort();
+      const prev = sel.value;
+      sel.innerHTML = '<option value="ALL">Semua UoM</option>' + uoms.map(u => `<option value="${escapeHtml(u)}">${escapeHtml(u)}</option>`).join('');
+      if (uoms.includes(prev)) sel.value = prev;
+    }
+
+    function getUniqueItems(src) {
+      const arr = src === 'SCM' ? scmItems : mmsItems;
+      const seen = new Map();
+      for (const it of arr) {
+        const key = `${it.itemCode}||${it.description}`;
+        if (!it.itemCode && !it.description) continue;
+        if (!seen.has(key)) seen.set(key, { itemCode: it.itemCode || '-', description: it.description || '-', uom: it.uom || '-' });
+      }
+      return [...seen.values()];
+    }
+
+    function renderItemCatalog() {
+      const q = (document.getElementById('itemSearchInput').value || '').trim().toLowerCase();
+      const uomFilter = document.getElementById('itemUomFilter')?.value || 'ALL';
+      const sortMode = document.getElementById('itemSortSelect')?.value || 'code_asc';
+
+      let list = getUniqueItems(currentItemSource);
+      if (uomFilter !== 'ALL') list = list.filter(it => it.uom === uomFilter);
+      if (q) list = list.filter(it => `${it.itemCode} ${it.description} ${it.uom}`.toLowerCase().indexOf(q) !== -1);
+
+      list.sort((a, b) => {
+        if (sortMode === 'code_desc') return b.itemCode.localeCompare(a.itemCode);
+        if (sortMode === 'desc_asc') return a.description.localeCompare(b.description);
+        if (sortMode === 'desc_desc') return b.description.localeCompare(a.description);
+        return a.itemCode.localeCompare(b.itemCode);
+      });
+
+      filteredCatalogItems = list;
+      const srcLabel = currentItemSource === 'SCM' ? 'Pronto SCM 2023-2026' : 'Pronto MMS 2024-2026';
+      document.getElementById('itemCatalogCount').textContent = `${list.length.toLocaleString('id-ID')} item unik (${srcLabel})`;
+      const tbody = document.getElementById('itemCatalogTbody');
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="4" class="py-10 text-center text-stone-400">Tidak ada item ditemukan.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = list.slice(0, 300).map((it, idx) => `
+        <tr class="hover:bg-stone-50/80 dark:hover:bg-stone-800/40">
+          <td class="py-2.5 px-4 text-center text-stone-400">${idx + 1}</td>
+          <td class="py-2.5 px-4 font-mono font-semibold text-stone-800 dark:text-stone-200">${escapeHtml(it.itemCode)}</td>
+          <td class="py-2.5 px-4">${escapeHtml(it.description)}</td>
+          <td class="py-2.5 px-4 text-center">${escapeHtml(it.uom)}</td>
+        </tr>`).join('');
+    }
+
+    // ==================== COLUMN CUSTOMIZER & PRESETS ====================
+    function openColumnModal(ctx) {
+      activeColumnContext = ctx;
+      document.getElementById('colModalContextLabel').textContent = `Tab aktif: ${ctx.toUpperCase()}`;
+      const current = getVisibleCols(ctx);
+      document.getElementById('columnCheckboxes').innerHTML = ALL_COLUMNS.map(c => `
+        <label class="flex items-center gap-2 p-2 rounded-lg border border-stone-200 dark:border-stone-800 text-xs cursor-pointer">
+          <input type="checkbox" value="${c.key}" ${current.includes(c.key) ? 'checked' : ''} class="col-chk rounded text-mms-copper" />
+          <span>${escapeHtml(c.label)}</span>
+        </label>`).join('');
+      refreshPresetDropdown();
       document.getElementById('columnModal').classList.remove('hidden');
     }
 
@@ -1537,234 +1075,180 @@
       document.getElementById('columnModal').classList.add('hidden');
     }
 
+    function applyColumnModal() {
+      const cols = [...document.querySelectorAll('.col-chk:checked')].map(el => el.value);
+      if (!cols.length) { showToast('Pilih minimal 1 kolom.'); return; }
+      setVisibleCols(activeColumnContext, cols);
+      closeColumnModal();
+      if (activeColumnContext === 'general') renderDynamicTable('generalThead', 'generalTbody', generalSearchResults.slice(0, 200), 'general');
+      else if (activeColumnContext === 'projects' && selectedProjectName) renderDynamicTable('projectDetailThead', 'projectDetailTbody', currentProjectDetailItems, 'projects');
+      else applyTableFilters();
+      showToast('Susunan kolom berhasil diterapkan.');
+    }
+
     function resetDefaultColumns() {
-      activeTableColumns = ALL_COLUMNS.filter(c => c.default);
-      localStorage.removeItem(CACHE_KEYS.COLUMNS);
-      closeColumnModal();
-      renderMainTableHeaders();
-      renderMainTableBody();
+      setVisibleCols(activeColumnContext, [...DEFAULT_VISIBLE]);
+      openColumnModal(activeColumnContext);
     }
 
-    function saveColumnSelection() {
-      const checked = Array.from(document.querySelectorAll('.col-opt:checked')).map(el => el.value);
-      if (!checked.length) return showToast('Pilih minimal 1 kolom');
-      activeTableColumns = ALL_COLUMNS.filter(c => checked.includes(c.key));
-      try { localStorage.setItem(CACHE_KEYS.COLUMNS, JSON.stringify(checked)); } catch (e) {}
-      closeColumnModal();
-      renderMainTableHeaders();
-      renderMainTableBody();
+    function getPresets() {
+      try { return JSON.parse(localStorage.getItem('mcg_col_presets') || '{}'); } catch (e) { return {}; }
     }
 
-    // =========================================================================
-    // PROJECT PROCUREMENT (DIREKTORI & DETAIL PER PROJECT DESC)
-    // =========================================================================
-    async function handleProjectToggleCompleted(checked) {
-      const c1 = document.getElementById('projectToggleCompleted');
-      const c2 = document.getElementById('projectDetailToggleCompleted');
-      if (c1) c1.checked = checked;
-      if (c2) c2.checked = checked;
-
-      const lblPo = document.getElementById('projStatPoLabel');
-      const lblPr = document.getElementById('projStatPrLabel');
-      const lblItems = document.getElementById('projStatItemsLabel');
-      if (lblPo) lblPo.textContent = checked ? 'Total Semua PO (Aktif + Completed)' : 'Total PO Aktif';
-      if (lblPr) lblPr.textContent = checked ? 'Total Semua PR (Aktif + Completed)' : 'Total PR Aktif';
-      if (lblItems) lblItems.textContent = checked ? 'Total Semua Line Item' : 'Total Line Item Aktif';
-
-      if (checked && (!allHistoryMmsItems || !allHistoryScmItems)) {
-        await fetchInitAll(true);
-      }
-
-      if (selectedProjectName) {
-        openProjectDetail(selectedProjectName);
-      } else {
-        renderProjectDirectory();
-      }
+    function refreshPresetDropdown() {
+      const presets = getPresets();
+      const sel = document.getElementById('presetSelect');
+      sel.innerHTML = '<option value="">-- Pilih Preset --</option>' + Object.keys(presets).map(name => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join('');
     }
 
-    function getProjectItemPool() {
-      const includeCompleted = document.getElementById('projectToggleCompleted')?.checked || false;
-      if (includeCompleted) {
-        return [...(allHistoryMmsItems || mmsItems), ...(allHistoryScmItems || scmItems)];
-      }
-      return [...mmsItems, ...scmItems];
+    function saveCurrentAsPreset() {
+      const name = (document.getElementById('presetNameInput').value || '').trim();
+      if (!name) { showToast('Masukkan nama preset terlebih dahulu.'); return; }
+      const cols = [...document.querySelectorAll('.col-chk:checked')].map(el => el.value);
+      const presets = getPresets();
+      presets[name] = cols;
+      localStorage.setItem('mcg_col_presets', JSON.stringify(presets));
+      document.getElementById('presetNameInput').value = '';
+      refreshPresetDropdown();
+      showToast(`Preset "${name}" tersimpan.`);
     }
 
-    function renderProjectDirectory() {
-      const pool = getProjectItemPool();
-      const q = (document.getElementById('projectSearchInput')?.value || '').trim().toLowerCase();
+    function loadSelectedPreset() {
+      const name = document.getElementById('presetSelect').value;
+      const presets = getPresets();
+      if (!name || !presets[name]) return;
+      const cols = presets[name];
+      document.querySelectorAll('.col-chk').forEach(el => el.checked = cols.includes(el.value));
+      showToast(`Preset "${name}" dimuat. Klik Terapkan.`);
+    }
 
-      const poSet = new Set();
-      const prSet = new Set();
-      const map = new Map();
+    function deleteSelectedPreset() {
+      const name = document.getElementById('presetSelect').value;
+      if (!name) return;
+      const presets = getPresets();
+      delete presets[name];
+      localStorage.setItem('mcg_col_presets', JSON.stringify(presets));
+      refreshPresetDropdown();
+      showToast(`Preset "${name}" dihapus.`);
+    }
 
-      pool.forEach(it => {
-        if (it.poNo) poSet.add(it.poNo);
-        if (it.prNo) prSet.add(it.prNo);
-        const projName = (it.projectDesc || it.mainProject || 'Tanpa Nama Project').trim();
-        if (!map.has(projName)) {
-          map.set(projName, {
-            name: projName,
-            items: [],
-            pos: new Set(),
-            prs: new Set(),
-            delayed: 0,
-            delivered: 0
-          });
-        }
-        const entry = map.get(projName);
-        entry.items.push(it);
-        if (it.poNo) entry.pos.add(it.poNo);
-        if (it.prNo) entry.prs.add(it.prNo);
-        if (it.kpiStatus === 'Delayed') entry.delayed++;
-        if (it.kpiStatus === 'Delivered') entry.delivered++;
+    // ==================== BRANDED EXPORT (EXCEL & PDF) ====================
+    function getExportDataset(ctx) {
+      if (ctx === 'general') return { title: 'General Tracking', items: generalSearchResults };
+      if (ctx === 'projects') return { title: selectedProjectName || 'Project Detail', items: currentProjectDetailItems };
+      return { title: `${ctx.toUpperCase()} Tracking`, items: filteredTableItems };
+    }
+
+    function exportToExcel(ctx) {
+      const { title, items } = getExportDataset(ctx);
+      if (!items.length) { showToast('Tidak ada data untuk di-export.'); return; }
+      const cols = getVisibleCols(ctx);
+      const uniquePos = [...new Set(items.map(i => i.poNo).filter(Boolean))].join(', ');
+      const uniquePrs = [...new Set(items.map(i => i.prNo).filter(Boolean))].join(', ');
+
+      const aoa = [
+        ['MERDEKA COPPER GOLD — EXPEDITING REPORT'],
+        ['Konteks / Project', title],
+        ['Tanggal Cut-Off / Snapshot', lastSnapshotLabel || formatNowLabel()],
+        ['Total Line Item', items.length],
+        ['Daftar PO Unik', uniquePos.slice(0, 500) || '-'],
+        ['Daftar PR Unik', uniquePrs.slice(0, 500) || '-'],
+        [],
+        cols.map(k => (ALL_COLUMNS.find(c => c.key === k) || { label: k }).label)
+      ];
+      items.forEach(it => aoa.push(cols.map(k => it[k] || '')));
+
+      const ws = XLSX.utils.aoa_to_sheet(aoa);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Expediting');
+      XLSX.writeFile(wb, `Merdeka_Expediting_${ctx}_${Date.now()}.xlsx`);
+      showToast('Export Excel berhasil.');
+    }
+
+    function exportToPdf(ctx) {
+      const { title, items } = getExportDataset(ctx);
+      if (!items.length) { showToast('Tidak ada data untuk di-export.'); return; }
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' });
+      const cols = getVisibleCols(ctx);
+
+      doc.setFillColor(42, 31, 24);
+      doc.rect(0, 0, doc.internal.pageSize.getWidth(), 54, 'F');
+      doc.setTextColor(194, 155, 82);
+      doc.setFontSize(14);
+      doc.text('MERDEKA COPPER GOLD — EXPEDITING REPORT', 30, 26);
+      doc.setTextColor(255, 255, 255);
+      doc.setFontSize(9);
+      doc.text(`${title}  |  Cut-Off Snapshot: ${lastSnapshotLabel || formatNowLabel()}  |  Total: ${items.length} item`, 30, 42);
+
+      doc.autoTable({
+        startY: 66,
+        head: [cols.map(k => (ALL_COLUMNS.find(c => c.key === k) || { label: k }).label)],
+        body: items.slice(0, 500).map(it => cols.map(k => String(it[k] || '-'))),
+        styles: { fontSize: 7, cellPadding: 3 },
+        headStyles: { fillColor: [154, 67, 25], textColor: 255 }
       });
 
-      document.getElementById('projStatPo').textContent = poSet.size.toLocaleString('id-ID');
-      document.getElementById('projStatPr').textContent = prSet.size.toLocaleString('id-ID');
-      document.getElementById('projStatItems').textContent = pool.length.toLocaleString('id-ID');
-
-      const projects = Array.from(map.values())
-        .filter(p => !q || p.name.toLowerCase().includes(q))
-        .sort((a, b) => b.items.length - a.items.length);
-
-      const grid = document.getElementById('projectCardsGrid');
-      if (projects.length === 0) {
-        grid.innerHTML = `<div class="col-span-full py-12 text-center text-xs text-stone-400">Tidak ada project ditemukan.</div>`;
-        return;
-      }
-
-      grid.innerHTML = projects.map(p => `
-        <div onclick="openProjectDetail('${escHtml(p.name).replace(/'/g, "\\'")}')" class="cursor-pointer bg-white dark:bg-[#1B1815] rounded-2xl p-5 border border-mms-border dark:border-stone-800 hover:border-mms-copper transition shadow-sm flex flex-col justify-between gap-4">
-          <div>
-            <div class="flex items-center justify-between gap-2 mb-2">
-              <span class="px-2.5 py-0.5 rounded-full bg-amber-50 dark:bg-stone-800 text-mms-copper text-[11px] font-bold">
-                ${p.items.length} Line Item
-              </span>
-              ${p.delayed > 0 ? `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-bold">${p.delayed} Delayed</span>` : ''}
-            </div>
-            <h3 class="font-display font-bold text-sm text-stone-900 dark:text-white line-clamp-2">
-              ${escHtml(p.name)}
-            </h3>
-          </div>
-          <div class="pt-3 border-t border-mms-border/70 dark:border-stone-800 flex items-center justify-between text-xs text-stone-500">
-            <span>PO: <strong class="text-stone-800 dark:text-stone-200">${p.pos.size}</strong></span>
-            <span>PR: <strong class="text-stone-800 dark:text-stone-200">${p.prs.size}</strong></span>
-            <span class="text-mms-copper font-semibold">Lihat Detail →</span>
-          </div>
-        </div>
-      `).join('');
+      doc.save(`Merdeka_Expediting_${ctx}_${Date.now()}.pdf`);
+      showToast('Export PDF berhasil.');
     }
 
-    function openProjectDetail(projectName) {
-      selectedProjectName = projectName;
-      const pool = getProjectItemPool();
-      currentProjectDetailItems = pool.filter(it => (it.projectDesc || it.mainProject || 'Tanpa Nama Project').trim() === projectName);
-
-      document.getElementById('projectDirectoryView').classList.add('hidden');
-      document.getElementById('projectDetailView').classList.remove('hidden');
-      document.getElementById('projectDetailTitle').textContent = projectName;
-      document.getElementById('projectDetailSubtitle').textContent = `${currentProjectDetailItems.length} item ditemukan`;
-
-      const tbody = document.getElementById('projectDetailBody');
-      tbody.innerHTML = currentProjectDetailItems.map(it => `
-        <tr class="hover:bg-mms-sand/40 dark:hover:bg-stone-800/40">
-          <td class="py-2.5 px-3 font-bold text-mms-copper">${escHtml(it.source)}</td>
-          <td class="py-2.5 px-3 font-semibold">${escHtml(it.poNo || '-')}</td>
-          <td class="py-2.5 px-3">${escHtml(it.prNo || '-')}</td>
-          <td class="py-2.5 px-3">${escHtml(it.generalStatus || '-')}</td>
-          <td class="py-2.5 px-3">${renderKpiBadge(it.kpiStatus)}</td>
-          <td class="py-2.5 px-3 font-mono text-[11px]">${escHtml(it.itemCode || '-')}</td>
-          <td class="py-2.5 px-3">${escHtml(it.description || '-')}</td>
-          <td class="py-2.5 px-3 whitespace-nowrap">${it.orderedQty} / ${it.deliveredQty} ${escHtml(it.uom)}</td>
-          <td class="py-2.5 px-3">${escHtml(it.supplier || '-')}</td>
-          <td class="py-2.5 px-3 whitespace-nowrap">${escHtml(it.etaSite || '-')}</td>
-          <td class="py-2.5 px-3 whitespace-nowrap text-emerald-600 font-semibold">${escHtml(it.ataSite || '-')}</td>
-          <td class="py-2.5 px-3 text-stone-500">${escHtml([it.remark1, it.remark2].filter(Boolean).join(' | ') || '-')}</td>
-        </tr>
-      `).join('');
+    function exportItemsExcel() {
+      const list = filteredCatalogItems.length ? filteredCatalogItems : getUniqueItems(currentItemSource);
+      if (!list.length) { showToast('Tidak ada item untuk di-export.'); return; }
+      const srcName = currentItemSource === 'SCM' ? 'Sulawesi Cahaya Mineral (Pronto SCM 2023-2026)' : 'MMS (Pronto MMS 2024-2026)';
+      const aoa = [
+        ['MERDEKA COPPER GOLD — MASTER ITEM CATALOG'],
+        ['Sumber Sheet', srcName],
+        ['Tanggal Cut-Off / Export', lastSnapshotLabel || formatNowLabel()],
+        ['Total Item Unik', list.length],
+        [],
+        ['No', 'Item Code', 'Item Description', 'UoM']
+      ];
+      list.forEach((it, i) => aoa.push([i + 1, it.itemCode, it.description, it.uom]));
+      const ws = XLSX.utils.aoa_to_sheet(aoa);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Items');
+      XLSX.writeFile(wb, `Merdeka_Items_${currentItemSource}_${Date.now()}.xlsx`);
+      showToast('Export Excel Master Item berhasil.');
     }
 
-    function closeProjectDetail() {
-      selectedProjectName = null;
-      document.getElementById('projectDetailView').classList.add('hidden');
-      document.getElementById('projectDirectoryView').classList.remove('hidden');
+    function exportItemsPdf() {
+      const list = filteredCatalogItems.length ? filteredCatalogItems : getUniqueItems(currentItemSource);
+      if (!list.length) { showToast('Tidak ada item untuk di-export.'); return; }
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'a4' });
+      const srcName = currentItemSource === 'SCM' ? 'Sulawesi Cahaya Mineral (Pronto SCM 2023-2026)' : 'MMS (Pronto MMS 2024-2026)';
+
+      doc.setFillColor(42, 31, 24);
+      doc.rect(0, 0, doc.internal.pageSize.getWidth(), 54, 'F');
+      doc.setTextColor(194, 155, 82);
+      doc.setFontSize(13);
+      doc.text('MERDEKA COPPER GOLD — MASTER ITEM CATALOG', 30, 26);
+      doc.setTextColor(255, 255, 255);
+      doc.setFontSize(8.5);
+      doc.text(`${srcName}  |  Cut-Off: ${lastSnapshotLabel || formatNowLabel()}  |  Total: ${list.length} item unik`, 30, 42);
+
+      doc.autoTable({
+        startY: 66,
+        head: [['No', 'Item Code', 'Item Description', 'UoM']],
+        body: list.slice(0, 600).map((it, i) => [i + 1, it.itemCode, it.description, it.uom]),
+        styles: { fontSize: 7.5, cellPadding: 3 },
+        headStyles: { fillColor: [154, 67, 25], textColor: 255 },
+        columnStyles: { 0: { cellWidth: 32, halign: 'center' }, 1: { cellWidth: 105 }, 3: { cellWidth: 48, halign: 'center' } }
+      });
+
+      doc.save(`Merdeka_Items_${currentItemSource}_${Date.now()}.pdf`);
+      showToast('Export PDF Master Item berhasil.');
     }
 
-    function exportProjectDetail(type) {
-      if (!currentProjectDetailItems.length) return showToast('Tidak ada data project untuk di-export');
-      exportItems(currentProjectDetailItems, 'Project_' + (selectedProjectName || 'Detail').slice(0, 25), type);
-    }
-
-    // =========================================================================
-    // EXPORT EXCEL & PDF
-    // =========================================================================
-    function exportItems(items, filenameBase, type) {
-      const rows = items.map(it => ({
-        Server: it.source,
-        'No PO': it.poNo,
-        'No PR': it.prNo,
-        Department: it.department,
-        'General Status': it.generalStatus,
-        'Progress (%)': it.progress,
-        'KPI Status': it.kpiStatus,
-        'Project Description': it.projectDesc,
-        'Item Code': it.itemCode,
-        Description: it.description,
-        'Ordered Qty': it.orderedQty,
-        'Delivered Qty': it.deliveredQty,
-        UOM: it.uom,
-        Supplier: it.supplier,
-        'Drop Point': it.dropPoint,
-        'Hub Transit': it.hubTransit,
-        'ETA Site': it.etaSite,
-        'ATA Site': it.ataSite,
-        Remarks: [it.remark1, it.remark2].filter(Boolean).join(' | ')
-      }));
-
-      const dateSuffix = new Date().toISOString().slice(0, 10);
-      if (type === 'excel') {
-        const ws = XLSX.utils.json_to_sheet(rows);
-        const wb = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(wb, ws, 'Expediting');
-        XLSX.writeFile(wb, `${filenameBase}_${dateSuffix}.xlsx`);
-        showToast('File Excel berhasil diunduh');
-      } else {
-        const { jsPDF } = window.jspdf;
-        const doc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' });
-        doc.setFontSize(12);
-        doc.text(`Merdeka Mining Servis — ${filenameBase}`, 40, 32);
-        doc.autoTable({
-          startY: 44,
-          head: [['Server', 'No PO', 'No PR', 'Status', 'KPI', 'Item Code', 'Description', 'Supplier', 'ETA Site', 'ATA Site']],
-          body: items.slice(0, 300).map(it => [
-            it.source, it.poNo, it.prNo, it.generalStatus, it.kpiStatus,
-            it.itemCode, it.description, it.supplier, it.etaSite, it.ataSite
-          ]),
-          styles: { fontSize: 7 }
-        });
-        doc.save(`${filenameBase}_${dateSuffix}.pdf`);
-        showToast('File PDF berhasil diunduh');
-      }
-    }
-
-    // =========================================================================
-    // INISIALISASI HALAMAN (1X SNAPSHOT SAAT BUKA, BERHENTI STABIL)
-    // =========================================================================
-    window.addEventListener('DOMContentLoaded', () => {
-      loadSavedColumns();
-
+    // ==================== BOOT ====================
+    document.addEventListener('DOMContentLoaded', () => {
       try {
-        const cachedBoot = JSON.parse(localStorage.getItem(CACHE_KEYS.BOOTSTRAP) || 'null');
-        const cachedMms = JSON.parse(localStorage.getItem(CACHE_KEYS.MMS) || 'null');
-        const cachedScm = JSON.parse(localStorage.getItem(CACHE_KEYS.SCM) || 'null');
-        if (cachedBoot) applyBootstrap(cachedBoot, true);
-        if (Array.isArray(cachedMms)) mmsItems = cachedMms;
-        if (Array.isArray(cachedScm)) scmItems = cachedScm;
+        if (localStorage.getItem('mcg_theme') === 'dark') document.documentElement.classList.add('dark');
       } catch (e) {}
-
-      // Ambil 1 Sync Snapshot saat halaman dibuka, lalu berhenti stabil sampai user klik "Sync Ulang"
-      fetchInitAll(true);
+      switchTab('general');
+      syncSnapshot(false);
     });
   </script>
 </body>
